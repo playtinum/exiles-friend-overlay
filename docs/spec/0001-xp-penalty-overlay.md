@@ -16,10 +16,10 @@ Scope: PoE2 only, Windows only, Steam install only, English game client, persona
 The Overlay is one single-line badge, for example:
 
 ```
-Cemetery of the Eternals · Area 7 · Lvl 6 · Safe 4–10 · XP 100 %
+Cemetery of the Eternals · Area 7 · Lvl 6 · Safe 4–10 · Rec 5 · XP 100 %
 ```
 
-- If the Area has a Recommended Level and Character Level < Recommended Level, append `· Rec. 7`.
+- If the Area has a Recommended Level (and is not a town/hideout), always show it as `Rec 5` directly after the Safe Zone and before XP (no dot after `Rec`; XP stays last). It is muted like the Safe Zone; when the Character Level is known and below it, only that segment is emphasised subtly (state accent colour, no extra icon or width). Areas without a Recommended Level show no such segment.
 - Colour states (subtle: tinted text or accent, semi-transparent dark background, rounded, small; it should look polished but not draw attention):
   - **Neutral (grey)**: town or hideout, Character Level unknown, or no Area seen yet.
   - **Green**: XP Multiplier = 100 %.

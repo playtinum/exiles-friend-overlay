@@ -60,6 +60,7 @@ body {
 .badge > .area { flex: 0 1 auto; min-width: 3ch; padding: 2px 0; margin: -2px 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .state-neutral .area { font-weight: 500; }
 .sep, .muted { color: var(--muted); }
+.badge > .rec-low { color: var(--accent); }
 .xp { color: var(--accent); font-weight: 600; }
 
 body.hidden .badge { opacity: 0; }

@@ -40,8 +40,10 @@ function renderInto(el, vm) {
       segs.push(["num", vm.characterLevel != null ? "Lvl " + vm.characterLevel : "Lvl ?"]);
     }
     if (vm.safeZone) segs.push(["num muted", "Safe " + vm.safeZone.min + "\u2013" + vm.safeZone.max]);
+    if (vm.recommendedLevel != null) {
+      segs.push(["num muted" + (vm.belowRecommended ? " rec-low" : ""), "Rec " + vm.recommendedLevel]);
+    }
     if (vm.xpMultiplier != null) segs.push(["num xp", "XP " + xpPercent(vm.xpMultiplier) + " %"]);
-    if (vm.recommendedLevel != null) segs.push(["num muted", "Rec. " + vm.recommendedLevel]);
   }
   segs.forEach(([cls, text], i) => {
     if (i > 0) add("sep", "\u00b7");
@@ -51,7 +53,7 @@ function renderInto(el, vm) {
 
 const MESSAGE_WAITING = {
   areaName: null, areaLevel: null, characterLevel: null, safeZone: null, xpMultiplier: null,
-  recommendedLevel: null, isTown: false, state: "neutral", message: WAITING_MESSAGE,
+  recommendedLevel: null, belowRecommended: false, isTown: false, state: "neutral", message: WAITING_MESSAGE,
 };
 
 function render(vm) {

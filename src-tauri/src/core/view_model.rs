@@ -51,9 +51,10 @@ pub struct ViewModel {
     pub safe_zone: Option<SafeZone>,
     /// `0.01..=1.0`; `None` in towns/hideouts or when the level is unknown.
     pub xp_multiplier: Option<f64>,
-    /// Set only when it should be displayed: the Area has one and the
-    /// Character Level is known and below it.
+    /// Set whenever the (non-town) Area has one, independent of the Character Level.
     pub recommended_level: Option<f64>,
+    /// True only when the Character Level is known and below `recommended_level`.
+    pub below_recommended: bool,
     /// Town or hideout.
     pub is_town: bool,
     pub state: BadgeState,
@@ -71,6 +72,7 @@ impl ViewModel {
             safe_zone: None,
             xp_multiplier: None,
             recommended_level: None,
+            below_recommended: false,
             is_town: false,
             state: BadgeState::Neutral,
             message: Some(message.to_string()),
@@ -98,6 +100,7 @@ pub fn build_view_model(state: &State) -> ViewModel {
             safe_zone: None,
             xp_multiplier: None,
             recommended_level: None,
+            below_recommended: false,
             is_town: true,
             state: BadgeState::Neutral,
             message: None,
@@ -106,8 +109,10 @@ pub fn build_view_model(state: &State) -> ViewModel {
 
     let (min, max) = safe_zone(area.area_level);
     let xp = character_level.map(|l| xp_multiplier(l, area.area_level));
-    let recommended = recommended_level(&area.area_id)
-        .filter(|&rec| character_level.is_some_and(|l| f64::from(l) < rec));
+    let recommended = recommended_level(&area.area_id);
+    let below_recommended = recommended
+        .zip(character_level)
+        .is_some_and(|(rec, l)| f64::from(l) < rec);
 
     ViewModel {
         area_name,
@@ -116,6 +121,7 @@ pub fn build_view_model(state: &State) -> ViewModel {
         safe_zone: Some(SafeZone { min, max }),
         xp_multiplier: xp,
         recommended_level: recommended,
+        below_recommended,
         is_town: false,
         state: xp.map_or(BadgeState::Neutral, BadgeState::for_multiplier),
         message: None,
@@ -173,7 +179,8 @@ mod tests {
                 "characterLevel": 6,
                 "safeZone": {"min": 4, "max": 10},
                 "xpMultiplier": 1.0,
-                "recommendedLevel": null,
+                "recommendedLevel": 5.0,
+                "belowRecommended": false,
                 "isTown": false,
                 "state": "green",
                 "message": null
@@ -182,27 +189,42 @@ mod tests {
     }
 
     #[test]
-    fn recommended_level_shown_when_below_it() {
+    fn recommended_level_below_it() {
         let v = vm([level_up("Me", 4), area(7, "G1_7")]);
         assert_eq!(v.recommended_level, Some(5.0));
+        assert!(v.below_recommended);
         assert_eq!(to_json(&v)["recommendedLevel"], json!(5.0));
+        assert_eq!(to_json(&v)["belowRecommended"], json!(true));
     }
 
     #[test]
     fn recommended_level_fractional() {
         let v = vm([level_up("Me", 15), area(16, "G2_10_2")]);
         assert_eq!(to_json(&v)["recommendedLevel"], json!(15.5));
+        assert!(v.below_recommended);
     }
 
     #[test]
-    fn recommended_level_hidden_at_or_above_it() {
-        assert_eq!(vm([level_up("Me", 5), area(7, "G1_7")]).recommended_level, None);
-        assert_eq!(vm([level_up("Me", 9), area(7, "G1_7")]).recommended_level, None);
+    fn recommended_level_kept_at_or_above_it() {
+        for level in [5, 9] {
+            let v = vm([level_up("Me", level), area(7, "G1_7")]);
+            assert_eq!(v.recommended_level, Some(5.0));
+            assert!(!v.below_recommended);
+        }
     }
 
     #[test]
-    fn recommended_level_hidden_when_level_unknown() {
-        assert_eq!(vm([area(7, "G1_7")]).recommended_level, None);
+    fn recommended_level_kept_when_level_unknown() {
+        let v = vm([area(7, "G1_7")]);
+        assert_eq!(v.recommended_level, Some(5.0));
+        assert!(!v.below_recommended);
+    }
+
+    #[test]
+    fn no_recommended_level_for_unlisted_area() {
+        let v = vm([level_up("Me", 6), area(7, "X")]);
+        assert_eq!(v.recommended_level, None);
+        assert!(!v.below_recommended);
     }
 
     #[test]
@@ -239,7 +261,8 @@ mod tests {
                 "characterLevel": null,
                 "safeZone": {"min": 4, "max": 10},
                 "xpMultiplier": null,
-                "recommendedLevel": null,
+                "recommendedLevel": 5.0,
+                "belowRecommended": false,
                 "isTown": false,
                 "state": "neutral",
                 "message": null
@@ -259,6 +282,7 @@ mod tests {
                 "safeZone": null,
                 "xpMultiplier": null,
                 "recommendedLevel": null,
+                "belowRecommended": false,
                 "isTown": true,
                 "state": "neutral",
                 "message": null
@@ -293,6 +317,7 @@ mod tests {
                 "safeZone": null,
                 "xpMultiplier": null,
                 "recommendedLevel": null,
+                "belowRecommended": false,
                 "isTown": false,
                 "state": "neutral",
                 "message": "Client Log not found"
