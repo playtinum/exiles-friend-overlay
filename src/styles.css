@@ -1,0 +1,75 @@
+:root {
+  --bg: rgba(14, 12, 10, 0.62);
+  --fg: rgba(236, 228, 214, 0.92);
+  --muted: rgba(236, 228, 214, 0.55);
+  --green: #7fd18b;
+  --yellow: #e8c35a;
+  --red: #e86a5e;
+  --neutral: #a8a49c;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  font: 500 13px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+.badge {
+  --accent: var(--neutral);
+  display: flex;
+  width: fit-content;
+  box-sizing: border-box;
+  max-width: calc(100vw - 12px);
+  align-items: center;
+  gap: 6px;
+  margin: 6px;
+  padding: 7px 12px 7px 10px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 2px solid var(--accent);
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition: opacity 180ms ease, outline-color 120ms ease;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+}
+
+.state-green   { --accent: var(--green); }
+.state-yellow  { --accent: var(--yellow); }
+.state-red     { --accent: var(--red); }
+.state-neutral { --accent: var(--neutral); }
+
+.badge > span { flex: none; }
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+.state-yellow .dot { box-shadow: 0 0 6px rgba(232, 195, 90, 0.8); }
+.state-red .dot { box-shadow: 0 0 7px rgba(232, 106, 94, 0.85); }
+.state-neutral .dot { box-shadow: 0 0 4px rgba(168, 164, 156, 0.45); opacity: 0.8; }
+
+/* Only the Area Name (or message) shrinks; numbers stay visible. */
+.badge > .area { flex: 0 1 auto; min-width: 3ch; padding: 2px 0; margin: -2px 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.state-neutral .area { font-weight: 500; }
+.sep, .muted { color: var(--muted); }
+.xp { color: var(--accent); font-weight: 600; }
+
+body.hidden .badge { opacity: 0; }
+body.edit .badge,
+.gallery-frame.edit .badge { outline-color: rgba(255, 255, 255, 0.5); cursor: move; }
+
+/* Dev-only gallery (browser mock mode; never shown inside Tauri) */
+body.gallery { overflow: auto; background: linear-gradient(135deg, #3a3a40, #2a3036 60%, #34302c); min-height: 100vh; }
+.gallery-list { padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.gallery-row { display: flex; align-items: center; gap: 12px; }
+.gallery-label { flex: none; width: 150px; font: 12px "Segoe UI", sans-serif; color: #cfd2d6; text-align: right; }
+.gallery-frame { flex: none; width: 560px; height: 48px; display: flex; align-items: center; outline: 1px dotted rgba(255, 255, 255, 0.12); }
+.gallery-frame .badge { max-width: calc(560px - 12px); }
