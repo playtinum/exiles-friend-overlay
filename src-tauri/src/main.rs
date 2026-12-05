@@ -1,7 +1,8 @@
 // Exiles Friend (spec 0001, spec 0002): a transparent, click-through,
 // always-on-top Overlay with one small window per enabled Module (XP Penalty,
 // Act Timer), shown only while PoE2 is in the foreground; each window can be
-// dragged on its own while the move hotkey (default Ctrl+Shift) is held.
+// dragged on its own while the move hotkey (default Ctrl+Shift) is held, or,
+// with grouping on (spec 0003), one Group window showing them all.
 // Shows live data derived from the Client Log. A tray menu and a Settings
 // window control it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -15,9 +16,9 @@ mod settings;
 mod tray;
 
 use crate::core::config::ModuleId;
-use crate::core::view_model::{ModuleRow, SettingsModel};
+use crate::core::view_model::{GroupContent, ModuleRow, SettingsModel};
 use live::{Publisher, Shared, SharedState};
-use overlay::Moves;
+use overlay::{Moves, WindowKey};
 use settings::SETTINGS_LABEL;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -34,6 +35,10 @@ struct AppPublisher(AppHandle);
 impl Publisher for AppPublisher {
     fn overlay(&self, module: ModuleId, row: Option<ModuleRow>) {
         let _ = self.0.emit_to(overlay::label(module), "view-model", row);
+    }
+
+    fn group(&self, content: &GroupContent) {
+        let _ = self.0.emit_to(overlay::GROUP_LABEL, "view-model", content);
     }
 
     fn settings_open(&self) -> bool {
@@ -58,9 +63,11 @@ fn main() {
         .manage(actions.clone())
         .invoke_handler(tauri::generate_handler![
             overlay::get_overlay_window,
+            overlay::report_group_size,
             settings::get_settings,
             settings::set_module_enabled,
             settings::set_hotkey,
+            settings::set_layout,
             settings::select_character,
             settings::save_level,
             settings::timer_action,
@@ -83,7 +90,7 @@ fn main() {
             }
 
             let moves: Moves = Arc::default();
-            let windows = overlay::create_enabled(app.handle(), &shared, &moves);
+            let windows = overlay::create_wanted(app.handle(), &shared, &moves);
 
             live::spawn(shared.clone(), actions_rx, AppPublisher(app.handle().clone()));
 
@@ -123,8 +130,13 @@ fn spawn_housekeeping(shared: SharedState, moves: Moves) {
                 if !settled.is_empty() {
                     {
                         let mut s = live::lock(&shared);
-                        for (module, position) in settled {
-                            s.overlay_positions.set(module, position);
+                        for (key, position) in settled {
+                            match key {
+                                WindowKey::Module(module) => s.overlay_positions.set(module, position),
+                                // Only the group moves while grouped; the
+                                // Module positions stay for ungrouping.
+                                WindowKey::Group => s.overlay_positions.set_group_corner(position),
+                            }
                         }
                         s.dirty = true;
                     }

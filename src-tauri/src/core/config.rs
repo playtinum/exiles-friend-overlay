@@ -7,6 +7,7 @@
 //! system part is in `persist.rs`.
 
 use super::hotkey::{ActTimerHotkeys, ActionHotkey, MoveHotkey};
+use super::layout::LayoutConfig;
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
@@ -24,6 +25,8 @@ pub struct Config {
     pub move_hotkey: MoveHotkey,
     pub xp_penalty: XpPenaltyConfig,
     pub act_timer: ActTimerConfig,
+    /// Grouping of the Module windows (spec 0003).
+    pub layout: LayoutConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,6 +51,7 @@ impl Default for Config {
                 enabled: true,
                 hotkeys: ActTimerHotkeys::default(),
             },
+            layout: LayoutConfig::default(),
         }
     }
 }
@@ -75,6 +79,14 @@ impl ModuleId {
         match self {
             ModuleId::XpPenalty => "xpPenalty",
             ModuleId::ActTimer => "actTimer",
+        }
+    }
+
+    /// The name shown to the user.
+    pub fn name(self) -> &'static str {
+        match self {
+            ModuleId::XpPenalty => "XP Penalty",
+            ModuleId::ActTimer => "Act Timer",
         }
     }
 }
@@ -186,6 +198,7 @@ impl Config {
             finish: keys[2],
         }
         .deduplicated();
+        config.layout = LayoutConfig::from_value(value.get("layout"));
         config
     }
 }
@@ -310,6 +323,22 @@ mod tests {
         assert_eq!(c.hotkey_text(HotkeyAction::Finish), "Alt+F");
         assert_eq!(parse(r#"{"modules": 3}"#), Config::default());
         assert_eq!(parse(r#"{"modules": {"actTimer": null}}"#), Config::default());
+    }
+
+    #[test]
+    fn layout_is_read_without_touching_the_other_keys() {
+        use crate::core::layout::{Align, Direction};
+        let c = parse(r#"{"moveHotkey": "Alt", "layout": {"grouped": true, "align": "right", "order": ["actTimer"]}}"#);
+        assert!(c.layout.grouped);
+        assert_eq!((c.layout.direction, c.layout.align), (Direction::Vertical, Align::Right));
+        assert_eq!(c.layout.order, vec![ModuleId::ActTimer, ModuleId::XpPenalty]);
+        assert_eq!(c.move_hotkey, MoveHotkey::parse("Alt").unwrap());
+        // A broken layout block means the default layout, nothing else changes.
+        let c = parse(r#"{"modules": {"actTimer": {"enabled": false}}, "layout": [1]}"#);
+        assert_eq!(c.layout, LayoutConfig::default());
+        assert!(!c.act_timer.enabled);
+        assert_eq!(ModuleId::XpPenalty.name(), "XP Penalty");
+        assert_eq!(ModuleId::ActTimer.name(), "Act Timer");
     }
 
     #[test]

@@ -4,9 +4,11 @@ fn main() {
     let attributes = tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "get_overlay_window",
+            "report_group_size",
             "get_settings",
             "set_module_enabled",
             "set_hotkey",
+            "set_layout",
             "select_character",
             "save_level",
             "timer_action",

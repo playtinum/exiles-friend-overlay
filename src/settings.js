@@ -1,4 +1,4 @@
-// Settings window (spec 0002, "Settings window"). Runs inside Tauri
+// Settings window (spec 0002, "Settings window"; Layout section: spec 0003). Runs inside Tauri
 // (window.__TAURI__) or standalone in a browser with mocked data:
 // settings.html?mock=<name> (see settings-mocks.js). All changes apply
 // immediately. Data goes into the page via textContent only.
@@ -13,6 +13,7 @@ const api = tauri
       get: () => invoke("get_settings"),
       setModule: (module, enabled) => invoke("set_module_enabled", { module, enabled }),
       setHotkey: (action, value) => invoke("set_hotkey", { action, value }),
+      setLayout: (patch) => invoke("set_layout", { patch }),
       select: (name) => invoke("select_character", { name }),
       saveLevel: (level) => invoke("save_level", { level }),
       timer: (action, runId) => invoke("timer_action", { action, runId: runId == null ? null : runId }),
@@ -32,6 +33,7 @@ const api = tauri
         }
         return value.trim().replace(/\s+/g, "").replace(/\b\w/g, (c) => c.toUpperCase());
       },
+      setLayout: async (patch) => console.log("mock set_layout", patch),
       select: async (...a) => console.log("mock select_character", ...a),
       saveLevel: async (...a) => console.log("mock save_level", ...a),
       timer: async (...a) => console.log("mock timer_action", ...a),
@@ -111,6 +113,186 @@ function setButton(btn, label, enabled, armedLabel, key) {
   btn.textContent = on ? armedLabel : label;
   btn.classList.toggle("armed", !!on);
   btn.disabled = !enabled;
+}
+
+// --- Layout (spec 0003) -------------------------------------------------------
+
+// Nominal widths (logical px) of the real badges, for the miniature: the
+// XP Penalty badge is usually the wider one. Unknown Modules get a middle
+// width, so the preview works for Modules added later.
+const BADGE_WIDTHS = { xpPenalty: 380, actTimer: 250 };
+const MINI_HEIGHT = 22;
+const MINI_GAP = 4;
+// While a miniature badge is dragged: { module, order (enabled, live) }.
+let drag = null;
+
+function setSegmented(group, value, disabled) {
+  for (const b of group.querySelectorAll("button")) {
+    b.setAttribute("aria-checked", String(b.dataset.value === value));
+    b.disabled = disabled;
+  }
+}
+
+// The enabled Modules in group order (what the group shows).
+function enabledOrder(layout) {
+  return layout.modules.filter((x) => x.enabled).map((x) => x.module);
+}
+
+// The full order with the enabled Modules rearranged as `enabled`; switched
+// off Modules keep their places.
+function fullOrder(layout, enabled) {
+  const queue = enabled.slice();
+  return layout.modules.map((x) => (x.enabled ? queue.shift() : x.module));
+}
+
+function renderLayout(m, locked) {
+  const layout = m.layout;
+  const grouped = layout.grouped;
+  const section = $("layout-section");
+  section.classList.toggle("grouped", grouped);
+  const sw = $("group-enabled");
+  sw.checked = grouped;
+  sw.disabled = locked;
+  $("layout-apart").hidden = grouped;
+  $("layout-grouped").hidden = !grouped;
+  if (!grouped) return;
+  setSegmented($("direction"), layout.direction, locked);
+  setSegmented($("align"), layout.align, locked);
+  $("align").title = layout.direction === "horizontal"
+    ? "Which edge of the group stays in place when a badge gets wider"
+    : "Align the badges on this edge; it stays in place when a badge gets wider";
+  renderPreview(layout, locked);
+  const off = layout.modules.filter((x) => !x.enabled).map((x) => x.name);
+  const canReorder = !locked && layout.modules.length - off.length > 1;
+  const hint = [];
+  if (off.length && off.length < layout.modules.length) hint.push(off.join(" and ") + (off.length > 1 ? " are" : " is") + " off and left out.");
+  if (canReorder) hint.push("Drag a badge or use the arrows to change the order.");
+  $("layout-hint").textContent = hint.join(" ");
+  $("layout-hint").hidden = !hint.length;
+}
+
+function renderPreview(layout, locked) {
+  const preview = $("layout-preview");
+  const vertical = layout.direction !== "horizontal";
+  preview.className = "preview align-" + layout.align + (locked ? " locked" : "");
+  preview.replaceChildren();
+  const order = drag ? drag.order : enabledOrder(layout);
+  if (!order.length) {
+    preview.appendChild(el("span", "preview-empty", "No Module is on, so the group has no window."));
+    return;
+  }
+  const names = Object.fromEntries(layout.modules.map((x) => [x.module, x.name]));
+  const widths = order.map((mod) => BADGE_WIDTHS[mod] || 300);
+  // Scale the badge widths so the miniature fits the preview.
+  const avail = Math.max(120, (preview.clientWidth || 444) - 24);
+  const scale = vertical
+    ? Math.min(0.5, avail / Math.max(...widths))
+    : Math.min(0.5, (avail - MINI_GAP * (order.length - 1)) / widths.reduce((a, b) => a + b, 0));
+  const box = el("div", "mini-group dir-" + (vertical ? "vertical" : "horizontal") + " align-" + layout.align);
+  order.forEach((mod, i) => {
+    const mini = el("div", "mini" + (drag && drag.module === mod ? " dragging" : ""));
+    mini.dataset.module = mod;
+    mini.setAttribute("role", "listitem");
+    mini.style.width = Math.max(96, Math.round(widths[i] * scale)) + "px";
+    mini.style.height = MINI_HEIGHT + "px";
+    mini.append(el("span", "dot"), el("span", "name", names[mod] || mod));
+    const moves = el("span", "moves");
+    const earlier = el("button", null, vertical ? "↑" : "←");
+    const later = el("button", null, vertical ? "↓" : "→");
+    earlier.type = later.type = "button";
+    earlier.setAttribute("aria-label", "Move " + (names[mod] || mod) + (vertical ? " up" : " left"));
+    later.setAttribute("aria-label", "Move " + (names[mod] || mod) + (vertical ? " down" : " right"));
+    earlier.disabled = locked || i === 0;
+    later.disabled = locked || i === order.length - 1;
+    earlier.addEventListener("click", () => moveModule(mod, -1));
+    later.addEventListener("click", () => moveModule(mod, +1));
+    moves.append(earlier, later);
+    mini.appendChild(moves);
+    box.appendChild(mini);
+  });
+  preview.appendChild(box);
+}
+
+// Saves a layout change. The model is updated right away, so the preview
+// and the switch do not jump back until the Rust side confirms.
+async function saveLayout(patch) {
+  const before = JSON.parse(JSON.stringify(model.layout));
+  if (patch.grouped != null) model.layout.grouped = patch.grouped;
+  if (patch.direction) model.layout.direction = patch.direction;
+  if (patch.align) model.layout.align = patch.align;
+  if (patch.order) {
+    const byId = Object.fromEntries(model.layout.modules.map((x) => [x.module, x]));
+    model.layout.modules = patch.order.map((id) => byId[id]);
+  }
+  render();
+  try {
+    showError("layout-error", "");
+    await api.setLayout(patch);
+  } catch (err) {
+    model.layout = before;
+    render();
+    showError("layout-error", err);
+  }
+}
+
+// Mock mode: a Module switch also changes the Layout section's copy.
+function setLayoutEnabled(mod, on) {
+  const entry = model.layout.modules.find((x) => x.module === mod);
+  if (entry) entry.enabled = on;
+}
+
+function moveModule(mod, step) {
+  const order = enabledOrder(model.layout);
+  const i = order.indexOf(mod);
+  const j = i + step;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  saveLayout({ order: fullOrder(model.layout, order) }).then(() => {
+    // Keep the keyboard focus on the moved badge's button.
+    const mini = document.querySelector('.mini[data-module="' + mod + '"]');
+    const buttons = mini ? mini.querySelectorAll(".moves button") : [];
+    const target = buttons[step < 0 ? 0 : 1];
+    if (target && !target.disabled) target.focus();
+    else if (buttons.length) [...buttons].find((b) => !b.disabled)?.focus();
+  });
+}
+
+// Dragging a miniature badge: it takes the place the pointer is over, live;
+// releasing saves the new order.
+function previewPointerDown(e) {
+  if (e.button !== 0 || !model || model.configError || e.target.closest("button")) return;
+  const mini = e.target.closest(".mini");
+  if (!mini) return;
+  e.preventDefault();
+  drag = { module: mini.dataset.module, order: enabledOrder(model.layout), start: enabledOrder(model.layout) };
+  $("layout-preview").setPointerCapture(e.pointerId);
+  renderPreview(model.layout, false);
+}
+
+function previewPointerMove(e) {
+  if (!drag) return;
+  const vertical = model.layout.direction !== "horizontal";
+  const pos = vertical ? e.clientY : e.clientX;
+  const others = [...document.querySelectorAll(".mini")].filter((n) => n.dataset.module !== drag.module);
+  let index = 0;
+  for (const n of others) {
+    const r = n.getBoundingClientRect();
+    if (pos > (vertical ? r.top + r.height / 2 : r.left + r.width / 2)) index++;
+  }
+  const next = others.map((n) => n.dataset.module);
+  next.splice(index, 0, drag.module);
+  if (next.join() !== drag.order.join()) {
+    drag.order = next;
+    renderPreview(model.layout, false);
+  }
+}
+
+function previewPointerUp() {
+  if (!drag) return;
+  const { order, start } = drag;
+  drag = null;
+  if (order.join() !== start.join()) saveLayout({ order: fullOrder(model.layout, order) });
+  else renderPreview(model.layout, !!model.configError);
 }
 
 // --- Rendering ----------------------------------------------------------------
@@ -229,6 +411,8 @@ function render() {
   $("config-error").hidden = !m.configError;
   $("config-error").textContent = m.configError || "";
 
+  renderLayout(m, locked);
+
   // XP Penalty
   const xpSwitch = $("xp-enabled");
   xpSwitch.checked = m.xpPenalty.enabled;
@@ -327,12 +511,26 @@ async function run(errorId, fn) {
 
 // --- Events -------------------------------------------------------------------
 
+$("group-enabled").addEventListener("change", (e) => saveLayout({ grouped: e.target.checked }));
+for (const [id, key] of [["direction", "direction"], ["align", "align"]]) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled || !model || model.layout[key] === b.dataset.value) return;
+    saveLayout({ [key]: b.dataset.value });
+  });
+}
+$("layout-preview").addEventListener("pointerdown", previewPointerDown);
+$("layout-preview").addEventListener("pointermove", previewPointerMove);
+$("layout-preview").addEventListener("pointerup", previewPointerUp);
+$("layout-preview").addEventListener("pointercancel", previewPointerUp);
+window.addEventListener("resize", () => model && model.layout.grouped && renderPreview(model.layout, !!model.configError));
+
 $("xp-enabled").addEventListener("change", async (e) => {
   const on = e.target.checked;
   try {
     showError("xp-enabled-error", "");
     await api.setModule("xpPenalty", on);
-    if (!tauri) { model.xpPenalty.enabled = on; render(); }
+    if (!tauri) { model.xpPenalty.enabled = on; setLayoutEnabled("xpPenalty", on); render(); }
   } catch (err) {
     e.target.checked = !on;
     showError("xp-enabled-error", err);
@@ -344,7 +542,7 @@ $("timer-enabled").addEventListener("change", async (e) => {
   try {
     showError("timer-enabled-error", "");
     await api.setModule("actTimer", on);
-    if (!tauri) { model.actTimer.enabled = on; render(); }
+    if (!tauri) { model.actTimer.enabled = on; setLayoutEnabled("actTimer", on); render(); }
   } catch (err) {
     e.target.checked = !on;
     showError("timer-enabled-error", err);

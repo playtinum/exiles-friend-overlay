@@ -1,13 +1,17 @@
-// Overlay: one window per enabled Module (XP Penalty, Act Timer); each window
-// shows only its own Module's badge. Runs inside Tauri (window.__TAURI__) or
-// standalone in a browser for UI work (mock mode: index.html = gallery of all
-// states, index.html?mock=<name> = one state with both Module windows).
+// Overlay: one window per enabled Module (XP Penalty, Act Timer), each showing
+// only its own Module's badge, or, with grouping on (spec 0003), one Group
+// window showing every enabled Module's badge. Runs inside Tauri
+// (window.__TAURI__) or standalone in a browser for UI work (mock mode:
+// index.html = gallery of all states, index.html?mock=<name> = one state).
 //
 // Contract with the Rust side (see overlay.rs): after registering its event
 // listeners the page calls `get_overlay_window` once and gets
-// { module, row, visible, edit, hold }; events that arrive later win:
-// `view-model` (this Module's row), `overlay-visible`, `edit-mode`,
-// `hotkey-hold` (Act Timer only).
+// { module, row, visible, edit, hold } (a Module window) or
+// { group: { direction, align, rows: [{ module, row }] }, visible, edit, hold }
+// (the Group window); events that arrive later win: `view-model` (the row, or
+// the group), `overlay-visible`, `edit-mode`, `hotkey-hold` (Act Timer and
+// Group window). The Group window reports its box's size with
+// `report_group_size` whenever it changes; the window is fitted to it.
 const tauri = window.__TAURI__;
 const WAITING_MESSAGE = "Waiting for Path of Exile 2";
 const STATES = ["neutral", "green", "yellow", "red"];
@@ -88,6 +92,7 @@ function renderModule(container, module, row, hold, sinceMs) {
   container.replaceChildren();
   if (!row) return null;
   const el = document.createElement("div");
+  el.setAttribute("data-tauri-drag-region", "");
   if (module === "actTimer") renderTimer(el, row, hold, sinceMs);
   else renderXp(el, row);
   container.appendChild(el);
@@ -156,6 +161,89 @@ function createLiveBadge(container) {
       renderTimerOnly();
       schedule();
     },
+    dispose() {
+      clearTimeout(tick);
+      tick = null;
+    },
+  };
+}
+
+// The Group window's content (spec 0003): every enabled Module's badge in
+// one box, in order, stacked or side by side, 6 px apart. Each Module keeps
+// its live badge (ticking, hold feedback) across updates. `onSize(w, h)`
+// hears the box's size in CSS pixels whenever it changes (the Rust side
+// fits the window to it).
+function createGroup(container, onSize) {
+  const box = document.createElement("div");
+  box.className = "group dir-vertical align-left";
+  box.setAttribute("data-tauri-drag-region", "");
+  container.appendChild(box);
+  const slots = new Map(); // module -> { slot, live }
+  let hold = null;
+  let reported = null;
+
+  function report() {
+    if (!onSize) return;
+    const r = box.getBoundingClientRect();
+    const size = [Math.ceil(r.width), Math.ceil(r.height)];
+    if (reported && reported[0] === size[0] && reported[1] === size[1]) return;
+    reported = size;
+    onSize(size[0], size[1]);
+  }
+  if (onSize && window.ResizeObserver) new ResizeObserver(report).observe(box);
+
+  return {
+    // `group` = { direction, align, rows: [{ module, row }] }.
+    setContent(group) {
+      group = group || { rows: [] };
+      box.className = "group dir-" + (group.direction === "horizontal" ? "horizontal" : "vertical") +
+        " align-" + (group.align === "right" ? "right" : "left");
+      const present = new Set();
+      for (const { module, row } of group.rows || []) {
+        if (!MODULES.includes(module) || present.has(module)) continue;
+        present.add(module);
+        let s = slots.get(module);
+        if (!s) {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          const live = createLiveBadge(slot);
+          live.setModule(module);
+          if (module === "actTimer" && hold) live.setHold(hold);
+          s = { slot, live };
+          slots.set(module, s);
+        }
+        s.live.setRow(row);
+        box.appendChild(s.slot); // (re)appending puts the slots in order
+      }
+      for (const [module, s] of slots) {
+        if (present.has(module)) continue;
+        s.live.dispose();
+        s.slot.remove();
+        slots.delete(module);
+      }
+      report();
+    },
+    setHold(kind) {
+      hold = kind || null;
+      const s = slots.get("actTimer");
+      if (s) s.live.setHold(hold);
+    },
+    visibilityChanged() {
+      for (const s of slots.values()) s.live.visibilityChanged();
+    },
+  };
+}
+
+// A mock's group content, as the Rust side would send it: the rows of the
+// Modules that are on, in the mock's order.
+function mockGroup(vm) {
+  const g = vm._group || {};
+  const given = g.order || [];
+  const order = given.concat(MODULES.filter((m) => !given.includes(m)));
+  return {
+    direction: g.direction || "vertical",
+    align: g.align || "left",
+    rows: order.filter((m) => vm[m]).map((module) => ({ module, row: vm[module] })),
   };
 }
 
@@ -169,21 +257,26 @@ function setEdit(edit) {
 
 const container = document.getElementById("rows");
 
+
 if (tauri) {
   // Hidden until the Rust side says otherwise: never show while the game is
   // not in front.
   setVisible(false);
-  const live = createLiveBadge(container);
+  // What this window shows is known once `get_overlay_window` answered: one
+  // Module's badge, or the Group (spec 0003). Events that arrive before
+  // that are kept and win over the answer.
+  let view = null;
+  const latest = {};
   const seen = { row: false, visible: false, edit: false, hold: false };
   // Listen only to events sent to this window: a plain `event.listen` also
-  // hears what the Rust side sends to the other Module's window.
+  // hears what the Rust side sends to the other Overlay windows.
   const current = tauri.webviewWindow.getCurrentWebviewWindow();
   const listen = (name, handler) => current.listen(name, handler);
   Promise.all([
     listen("overlay-visible", (e) => {
       seen.visible = true;
       setVisible(e.payload);
-      live.visibilityChanged();
+      if (view) view.visibilityChanged();
     }),
     listen("edit-mode", (e) => {
       seen.edit = true;
@@ -191,42 +284,66 @@ if (tauri) {
     }),
     listen("hotkey-hold", (e) => {
       seen.hold = true;
-      live.setHold(e.payload);
+      latest.hold = e.payload;
+      if (view) view.setHold(e.payload);
     }),
     listen("view-model", (e) => {
       seen.row = true;
-      live.setRow(e.payload);
+      latest.payload = e.payload;
+      if (view) view.setPayload(e.payload);
     }),
   ])
     .then(() => tauri.core.invoke("get_overlay_window"))
     .then((w) => {
+      const grouped = w.group !== undefined;
+      if (grouped) {
+        // The Group window: the Rust side fits the window to the box.
+        container.className = "group-host";
+        const report = (width, height) =>
+          tauri.core.invoke("report_group_size", { width, height }).catch((e) => console.error("Exiles Friend Overlay:", e));
+        const group = createGroup(container, report);
+        view = { setPayload: group.setContent, setHold: group.setHold, visibilityChanged: group.visibilityChanged };
+      } else {
+        const live = createLiveBadge(container);
+        live.setModule(w.module);
+        view = { setPayload: live.setRow, setHold: live.setHold, visibilityChanged: live.visibilityChanged };
+      }
       // Events that already arrived are newer than this answer.
-      if (!seen.row) live.setRow(w.row);
-      live.setModule(w.module);
+      view.setPayload(seen.row ? latest.payload : grouped ? w.group : w.row);
       if (!seen.visible) setVisible(w.visible);
       if (!seen.edit) setEdit(w.edit);
-      if (!seen.hold) live.setHold(w.hold);
-      live.visibilityChanged();
+      view.setHold(seen.hold ? latest.hold : w.hold);
+      view.visibilityChanged();
     })
     .catch((e) => console.error("Exiles Friend Overlay:", e));
 } else {
   // Mock mode (dev only, never inside Tauri). A mock holds the rows of both
   // Modules (null = off), `_hold` simulates hotkey-hold, `_edit` the move
-  // hotkey.
+  // hotkey, `_group` = { direction, align, order } shows the Group window.
   const name = new URLSearchParams(location.search).get("mock");
   if (name) {
-    // Both Module windows at their default places, one badge each.
     const vm = MOCKS[name] || { xpPenalty: XP_WAITING, actTimer: null };
     setEdit(vm._edit);
     container.remove();
-    for (const module of MODULES) {
+    if (vm._group) {
+      // The Group window, sized like the real one: the box plus its margin.
       const win = document.createElement("div");
-      win.className = "rows mock-window";
+      win.className = "group-host mock-window";
       document.body.appendChild(win);
-      const live = createLiveBadge(win);
-      live.setRow(vm[module]);
-      live.setModule(module);
-      if (module === "actTimer" && vm._hold) live.setHold(vm._hold);
+      const group = createGroup(win, null);
+      if (vm._hold) group.setHold(vm._hold);
+      group.setContent(mockGroup(vm));
+    } else {
+      // Both Module windows at their default places, one badge each.
+      for (const module of MODULES) {
+        const win = document.createElement("div");
+        win.className = "rows mock-window";
+        document.body.appendChild(win);
+        const live = createLiveBadge(win);
+        live.setRow(vm[module]);
+        live.setModule(module);
+        if (module === "actTimer" && vm._hold) live.setHold(vm._hold);
+      }
     }
   } else {
     document.body.classList.add("gallery");
@@ -241,22 +358,34 @@ if (tauri) {
       const label = document.createElement("div");
       label.className = "gallery-label";
       label.textContent = key;
-      // Each Module window as its own 560 × 42 frame, stacked at their
-      // default distance (one row pitch, overlapping in the margins).
       const stack = document.createElement("div");
       stack.className = "gallery-stack";
-      for (const module of MODULES) {
-        if (!vm[module]) continue;
+      if (vm._group && MODULES.some((m) => vm[m])) {
+        // The Group window as one frame, exactly as large as the window
+        // would be fitted (box + 6 px margin).
         const frame = document.createElement("div");
-        frame.className = "gallery-frame" + (vm._edit ? " edit" : "");
-        frame.title = module;
-        const rowsEl = document.createElement("div");
-        rowsEl.className = "rows";
-        frame.appendChild(rowsEl);
-        const hold = module === "actTimer" && vm._hold ? { kind: vm._hold, since: null } : null;
-        const badge = renderModule(rowsEl, module, vm[module], hold, 0);
-        if (module === "actTimer" && vm.actTimer.status === "running" && !hold) live.push([badge, vm.actTimer]);
+        frame.className = "gallery-frame group-frame" + (vm._edit ? " edit" : "");
+        frame.title = "group";
         stack.appendChild(frame);
+        const group = createGroup(frame, null);
+        if (vm._hold) group.setHold(vm._hold);
+        group.setContent(mockGroup(vm));
+      } else {
+        // Each Module window as its own 560 × 42 frame, stacked at their
+        // default distance (one row pitch, overlapping in the margins).
+        for (const module of vm._group ? [] : MODULES) {
+          if (!vm[module]) continue;
+          const frame = document.createElement("div");
+          frame.className = "gallery-frame" + (vm._edit ? " edit" : "");
+          frame.title = module;
+          const rowsEl = document.createElement("div");
+          rowsEl.className = "rows";
+          frame.appendChild(rowsEl);
+          const hold = module === "actTimer" && vm._hold ? { kind: vm._hold, since: null } : null;
+          const badge = renderModule(rowsEl, module, vm[module], hold, 0);
+          if (module === "actTimer" && vm.actTimer.status === "running" && !hold) live.push([badge, vm.actTimer]);
+          stack.appendChild(frame);
+        }
       }
       if (!stack.children.length) {
         const none = document.createElement("div");

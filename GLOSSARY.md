@@ -99,15 +99,23 @@ _Avoid_: Total time, playtime, IGT
 ### Tool
 
 **Overlay**:
-The always-on-top, click-through badges Exiles Friend draws over the game, one window per enabled Module.
+The always-on-top, click-through badges Exiles Friend draws over the game: one window per enabled Module, or one Group window when the Modules are grouped.
 _Avoid_: HUD, widget, app window
 
 **Module**:
-A self-contained part of the Overlay with its own badge (in its own window, placed independently) and its own settings that the user can switch on and off, e.g. XP Penalty or Act Timer.
+A self-contained part of the Overlay with its own badge (in its own window, placed independently, unless grouped) and its own settings that the user can switch on and off, e.g. XP Penalty or Act Timer.
 _Avoid_: Plugin, widget, feature, panel
 
+**Group**:
+All enabled Modules' badges shown together in one Overlay window, arranged by the Layout and placed and moved as a whole.
+_Avoid_: Stack, bundle, combined window
+
+**Layout**:
+How the Group arranges its badges: whether grouping is on, the direction (stacked or side by side), the order of the Modules and the alignment edge.
+_Avoid_: Arrangement settings, view, template
+
 **Settings**:
-The window, opened from the tray, where the user switches Modules on and off and changes their settings.
+The window, opened from the tray, where the user switches Modules on and off, chooses the Layout and changes the Modules' settings.
 _Avoid_: Options, preferences, config window (`config.json` is the file some settings are stored in)
 
 **Client Log**:

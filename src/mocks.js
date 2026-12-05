@@ -1,7 +1,8 @@
 // Dev-only mock view models for running the Overlay standalone in a browser.
 // Never used inside Tauri. Each mock holds the row of every Module (the
 // `view-model` payload its window would get), null when the Module is off
-// (no window). `_hold` simulates the hotkey-hold event, `_edit` the move hotkey.
+// (no window). `_hold` simulates the hotkey-hold event, `_edit` the move hotkey,
+// `_group` = { direction, align, order } shows the Group window (spec 0003).
 const XP = {
   green: { areaName: "Cemetery of the Eternals", areaLevel: 7, characterLevel: 6, safeZone: { min: 4, max: 10 }, xpMultiplier: 1, recommendedLevel: 5, belowRecommended: false, isTown: false, state: "green", message: null },
   yellow: { areaName: "The Grelwood", areaLevel: 12, characterLevel: 5, safeZone: { min: 9, max: 15 }, xpMultiplier: 0.72, recommendedLevel: 10, belowRecommended: true, isTown: false, state: "yellow", message: null },
@@ -60,4 +61,17 @@ const MOCKS = {
   waiting: { xpPenalty: XP.waiting, actTimer: TIMER["no-run"] },
   "long-name": { xpPenalty: XP["long-name"], actTimer: null },
   "edit-mode": { xpPenalty: XP.green, actTimer: TIMER.running, _edit: true },
+  // Grouped Modules (spec 0003): one Group window, `_group` = its layout.
+  "group-stacked-left": { xpPenalty: XP.green, actTimer: TIMER.running, _group: { direction: "vertical", align: "left" } },
+  "group-stacked-right": { xpPenalty: XP.green, actTimer: TIMER.running, _group: { direction: "vertical", align: "right" } },
+  "group-timer-first": { xpPenalty: XP.yellow, actTimer: TIMER["paused-manual"], _group: { direction: "vertical", align: "left", order: ["actTimer", "xpPenalty"] } },
+  "group-side-by-side": { xpPenalty: XP.green, actTimer: TIMER.running, _group: { direction: "horizontal", align: "left" } },
+  "group-side-by-side-right": { xpPenalty: XP.town, actTimer: TIMER.finished, _group: { direction: "horizontal", align: "right", order: ["actTimer", "xpPenalty"] } },
+  "group-timer-off": { xpPenalty: XP.green, actTimer: null, _group: { direction: "vertical", align: "left" } },
+  "group-xp-off": { xpPenalty: null, actTimer: TIMER.running, _group: { direction: "horizontal", align: "left" } },
+  "group-both-off": { xpPenalty: null, actTimer: null, _group: { direction: "vertical", align: "left" } },
+  "group-edit": { xpPenalty: XP.green, actTimer: TIMER.running, _edit: true, _group: { direction: "vertical", align: "left" } },
+  "group-edit-side-by-side": { xpPenalty: XP.red, actTimer: TIMER.running, _edit: true, _group: { direction: "horizontal", align: "left" } },
+  "group-hold-reset": { xpPenalty: XP.green, actTimer: TIMER.running, _hold: "reset", _group: { direction: "vertical", align: "right" } },
+  "group-long-name": { xpPenalty: XP["long-name"], actTimer: TIMER["running-10h"], _group: { direction: "vertical", align: "right" } },
 };

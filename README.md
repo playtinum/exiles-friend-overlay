@@ -7,7 +7,7 @@ A small, unobtrusive overlay for Path of Exile 2 on Windows. It is a set of **Mo
 
 Everything it knows comes from the game's Client Log.
 
-See [GLOSSARY.md](GLOSSARY.md) for the terms used here, [spec 0001](docs/spec/0001-xp-penalty-overlay.md) and [spec 0002](docs/spec/0002-modules-settings-act-timer.md) for the full behaviour.
+See [GLOSSARY.md](GLOSSARY.md) for the terms used here, [spec 0001](docs/spec/0001-xp-penalty-overlay.md), [spec 0002](docs/spec/0002-modules-settings-act-timer.md) and [spec 0003](docs/spec/0003-module-grouping.md) for the full behaviour.
 
 ## Prerequisites
 
@@ -24,14 +24,15 @@ npm run tauri dev     # run a development build
 npm run tauri build   # build an optimised executable (src-tauri\target\release\exiles-friend.exe)
 ```
 
-Run the Rust tests with `cargo test` in `src-tauri`. The web UI also runs standalone in a browser with mocked data (serve `src/` with any static file server): `index.html` shows every Overlay state (each Module window as its own frame), `index.html?mock=<name>` one state, `settings.html?mock=<name>` the Settings window (`default`, `no-active-character`, `config-error`, `timer-off`, `unbound-run`, `finished-run`, `long-history`).
+Run the Rust tests with `cargo test` in `src-tauri`. The web UI also runs standalone in a browser with mocked data (serve `src/` with any static file server): `index.html` shows every Overlay state (each Module window as its own frame, the Group window as one frame), `index.html?mock=<name>` one state, `settings.html?mock=<name>` the Settings window (`default`, `no-active-character`, `config-error`, `timer-off`, `unbound-run`, `finished-run`, `long-history`, and the Layout section: `grouped`, `grouped-right`, `grouped-side-by-side`, `grouped-timer-off`, `grouped-none-on`, `grouped-config-error`).
 
 ## Using it
 
 - The Overlay is visible only while the game is the foreground window, and mouse clicks pass through it to the game. Each enabled Module has its own small badge window; by default the Act Timer sits right below the XP Penalty badge. A Module you switch off has no window at all.
 - Hold **Ctrl+Shift** (configurable) and drag each badge wherever you want it; every badge remembers its own position. (Updating from a build with one shared window keeps the XP Penalty badge where it was and puts the Act Timer right below it.)
+- **Group Modules** (Settings, Layout section) puts all enabled badges together in one window instead: stacked or side by side, in the order you drag them into in the small preview, aligned left or right, always 6 px apart. The group appears where the first badge was and is dragged as a whole with Ctrl+Shift; switching a Module off closes the gap. Turning grouping off puts every badge back where you had placed it. The alignment edge stays in place when a badge gets wider (pick Right for a group at the right side of the screen).
 - The tray icon menu has **Active Character**, **Settings…**, the Act Timer items (Pause/Resume timer, Reset Run ▸ Confirm reset or Start Run, Finish Run or Undo Finish), **Open config folder** and **Quit**.
-- **Settings** has the Module switches, the Active Character and a manual Character Level (the old Set level), the Current Run with its Act Times, the Act Timer buttons and hotkeys, and the History of all Runs (finish, delete, or assign a Run to another Character with **Belongs to**).
+- **Settings** has the Layout (Group Modules, direction, order, alignment), the Module switches, the Active Character and a manual Character Level (the old Set level), the Current Run with its Act Times, the Act Timer buttons and hotkeys, and the History of all Runs (finish, delete, or assign a Run to another Character with **Belongs to**).
 
 ### Act Timer
 
@@ -65,6 +66,12 @@ Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional. The Setti
       "resetHotkey": "Ctrl+Shift+R",
       "finishHotkey": "Ctrl+Shift+F"
     }
+  },
+  "layout": {
+    "grouped": false,
+    "direction": "vertical",
+    "align": "left",
+    "order": ["xpPenalty", "actTimer"]
   }
 }
 ```
@@ -78,10 +85,14 @@ Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional. The Setti
 | `modules.actTimer.pauseHotkey` | Pause/resume on press. | `"Ctrl+Shift+P"` |
 | `modules.actTimer.resetHotkey` | Reset Run (or Start Run) when held 1 s. | `"Ctrl+Shift+R"` |
 | `modules.actTimer.finishHotkey` | Finish Run when held 1 s. | `"Ctrl+Shift+F"` |
+| `layout.grouped` | Show all enabled Modules together in one window. | `false` |
+| `layout.direction` | `"vertical"` (stacked) or `"horizontal"` (side by side). | `"vertical"` |
+| `layout.align` | `"left"` or `"right"`: the edge the badges line up on, which also stays in place when the group gets wider. | `"left"` |
+| `layout.order` | Module ids, first = top or left. Unknown ids are ignored, missing Modules go to the end. | `["xpPenalty", "actTimer"]` |
 
 An action hotkey is modifiers (`Ctrl`, `Shift`, `Alt`, at least one) plus one key (`A`–`Z`, `0`–`9`, `F1`–`F24`), e.g. `Ctrl+Alt+F9`. An empty string disables it; an invalid value means the default.
 
-`state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
+`state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge and of the group, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
 
 ## Privacy
 

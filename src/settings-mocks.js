@@ -92,5 +92,34 @@ const SETTINGS_MOCKS = (() => {
     }));
   }
   mocks["long-history"].actTimer.history = many;
+
+  // Layout section (spec 0003).
+  const layout = (o) => Object.assign({ grouped: true, direction: "vertical", align: "left", order: ["xpPenalty", "actTimer"] }, o);
+  mocks.grouped = Object.assign(base(), { _layout: layout({}) });
+  mocks["grouped-right"] = Object.assign(base(), { _layout: layout({ align: "right", order: ["actTimer", "xpPenalty"] }) });
+  mocks["grouped-side-by-side"] = Object.assign(base(), { _layout: layout({ direction: "horizontal" }) });
+  mocks["grouped-timer-off"] = Object.assign(base(), { _layout: layout({}) });
+  mocks["grouped-timer-off"].actTimer.enabled = false;
+  mocks["grouped-none-on"] = Object.assign(base(), { _layout: layout({}) });
+  mocks["grouped-none-on"].xpPenalty.enabled = false;
+  mocks["grouped-none-on"].actTimer.enabled = false;
+  mocks["grouped-config-error"] = Object.assign(base(), {
+    configError: "config.json is not valid JSON. Fix or delete it to change settings here.",
+    _layout: layout({ direction: "horizontal" }),
+  });
+
+  // Every mock gets the `layout` block the Rust side would build: the
+  // Modules in order with their switches.
+  const names = { xpPenalty: "XP Penalty", actTimer: "Act Timer" };
+  for (const m of Object.values(mocks)) {
+    const l = m._layout || layout({ grouped: false });
+    delete m._layout;
+    m.layout = {
+      grouped: l.grouped,
+      direction: l.direction,
+      align: l.align,
+      modules: l.order.map((id) => ({ module: id, name: names[id], enabled: m[id].enabled })),
+    };
+  }
   return mocks;
 })();

@@ -46,18 +46,49 @@ pub fn default_position(module: ModuleId) -> (f64, f64) {
     }
 }
 
-/// The saved position of each Module window (`state.json`
-/// `overlayPositions`); `None` = not moved yet, use the default.
+/// The Group window's top-left corner and width in physical screen pixels
+/// (spec 0003). The width lets a right-aligned group keep its right edge
+/// across restarts; `None` = not known yet (the group's first measurement
+/// keeps the left edge).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroupPosition {
+    pub x: i32,
+    pub y: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_width")]
+    pub width: Option<u32>,
+}
+
+impl GroupPosition {
+    pub fn corner(&self) -> OverlayPosition {
+        OverlayPosition { x: self.x, y: self.y }
+    }
+}
+
+/// Where a window goes when it is created.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Placement {
+    /// A saved position in physical pixels (checked against the monitors).
+    Saved(OverlayPosition),
+    /// The default position of this Module's window (logical pixels on the
+    /// primary monitor, see [`default_position`]).
+    Default(ModuleId),
+}
+
+/// The saved position of each Module window and of the Group window
+/// (`state.json` `overlayPositions`); `None` = not moved yet, use the
+/// default. The Module positions are kept untouched while grouped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub struct ModulePositions {
+pub struct OverlayPositions {
     #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient_position")]
     pub xp_penalty: Option<OverlayPosition>,
     #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient_position")]
     pub act_timer: Option<OverlayPosition>,
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient_group")]
+    pub group: Option<GroupPosition>,
 }
 
-impl ModulePositions {
+impl OverlayPositions {
     pub fn get(&self, module: ModuleId) -> Option<OverlayPosition> {
         match module {
             ModuleId::XpPenalty => self.xp_penalty,
@@ -72,7 +103,30 @@ impl ModulePositions {
         }
     }
 
+    /// Where a Module's own window goes: its saved position or its default.
+    pub fn module_placement(&self, module: ModuleId) -> Placement {
+        self.get(module).map_or(Placement::Default(module), Placement::Saved)
+    }
+
+    /// Grouping was switched on (or the group has no position yet): the
+    /// group goes where the first enabled Module in the group order is, so
+    /// nothing jumps far. Its width is not known yet.
+    pub fn group_hand_over(&self, first: ModuleId) -> Placement {
+        self.module_placement(first)
+    }
+
+    /// The group was dragged: a new corner, the width stays.
+    pub fn set_group_corner(&mut self, position: OverlayPosition) {
+        let width = self.group.and_then(|g| g.width);
+        self.group = Some(GroupPosition { x: position.x, y: position.y, width });
+    }
+
     pub fn is_empty(&self) -> bool {
+        self.xp_penalty.is_none() && self.act_timer.is_none() && self.group.is_none()
+    }
+
+    /// No Module window position is stored (the migration's condition).
+    fn modules_empty(&self) -> bool {
         self.xp_penalty.is_none() && self.act_timer.is_none()
     }
 
@@ -82,15 +136,16 @@ impl ModulePositions {
     /// window goes directly below it, where its row was (one row pitch,
     /// scaled for the monitor showing the XP Penalty badge). `None` when
     /// there is nothing to migrate.
-    pub fn migrated(&self, legacy: Option<OverlayPosition>, monitors: &[MonitorRect]) -> Option<ModulePositions> {
-        if !self.is_empty() {
+    pub fn migrated(&self, legacy: Option<OverlayPosition>, monitors: &[MonitorRect]) -> Option<OverlayPositions> {
+        if !self.modules_empty() {
             return None;
         }
         let xp = legacy?;
         let scale = xp.place_on(monitors).map_or(1.0, |(_, m)| m.scale);
-        Some(ModulePositions {
+        Some(OverlayPositions {
             xp_penalty: Some(xp),
             act_timer: Some(xp.below(scale)),
+            group: self.group,
         })
     }
 }
@@ -177,11 +232,11 @@ impl LogPosition {
 pub struct SavedState {
     pub state: State,
     pub log: Option<LogPosition>,
-    /// Where the user last dragged each Module window.
-    #[serde(skip_serializing_if = "ModulePositions::is_empty", deserialize_with = "lenient_positions")]
-    pub overlay_positions: ModulePositions,
+    /// Where the user last dragged each Module window and the Group window.
+    #[serde(skip_serializing_if = "OverlayPositions::is_empty", deserialize_with = "lenient_positions")]
+    pub overlay_positions: OverlayPositions,
     /// The single Overlay window's position of older versions: read for the
-    /// migration (see [`ModulePositions::migrated`]), never written.
+    /// migration (see [`OverlayPositions::migrated`]), never written.
     #[serde(rename = "overlayPosition", skip_serializing, deserialize_with = "lenient_position")]
     pub legacy_overlay_position: Option<OverlayPosition>,
     /// The stored `state.timer` was missing, malformed or of another schema
@@ -198,8 +253,21 @@ fn lenient_position<'de, D: serde::Deserializer<'de>>(
     Ok(serde_json::from_value(value).ok())
 }
 
+/// A malformed group position means "no group position" (the hand-over
+/// rule places the group then).
+fn lenient_group<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<GroupPosition>, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(value).ok())
+}
+
+/// A malformed width means "unknown", keeping the corner.
+fn lenient_width<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u32>, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value::<u32>(value).ok().filter(|&w| w > 0))
+}
+
 /// A malformed `overlayPositions` block means default positions.
-fn lenient_positions<'de, D: serde::Deserializer<'de>>(d: D) -> Result<ModulePositions, D::Error> {
+fn lenient_positions<'de, D: serde::Deserializer<'de>>(d: D) -> Result<OverlayPositions, D::Error> {
     let value = serde_json::Value::deserialize(d)?;
     Ok(serde_json::from_value(value).unwrap_or_default())
 }
@@ -457,10 +525,64 @@ mod tests {
         assert_eq!(saved.state.active_character.as_deref(), Some("Me"));
         // Nothing is written when no window was moved; only moved ones otherwise.
         assert!(!serde_json::to_string(&SavedState::default()).unwrap().contains("overlayPositions"));
-        let mut only_timer = ModulePositions::default();
+        let mut only_timer = OverlayPositions::default();
         only_timer.set(ModuleId::ActTimer, OverlayPosition { x: 3, y: 4 });
         let json = serde_json::to_value(SavedState { overlay_positions: only_timer, ..SavedState::default() }).unwrap();
         assert_eq!(json["overlayPositions"], serde_json::json!({"actTimer": {"x": 3, "y": 4}}));
+    }
+
+    #[test]
+    fn group_position_sits_next_to_the_module_positions_and_is_lenient() {
+        let at = |x, y| Some(OverlayPosition { x, y });
+        let positions = |json: &str| serde_json::from_str::<SavedState>(json).unwrap().overlay_positions;
+        let p = positions(
+            r#"{"overlayPositions": {"xpPenalty": {"x": 10, "y": 20}, "group": {"x": 1337, "y": 1970, "width": 812}}}"#,
+        );
+        assert_eq!(p.xp_penalty, at(10, 20));
+        assert_eq!(p.group, Some(GroupPosition { x: 1337, y: 1970, width: Some(812) }));
+        // Width optional or malformed: the corner is kept.
+        let p = positions(r#"{"overlayPositions": {"group": {"x": 1, "y": 2}}}"#);
+        assert_eq!(p.group, Some(GroupPosition { x: 1, y: 2, width: None }));
+        let p = positions(r#"{"overlayPositions": {"group": {"x": 1, "y": 2, "width": -4}}}"#);
+        assert_eq!(p.group, Some(GroupPosition { x: 1, y: 2, width: None }));
+        // A malformed group entry loses only the group position.
+        let p = positions(r#"{"overlayPositions": {"actTimer": {"x": 5, "y": 6}, "group": {"x": "a"}}}"#);
+        assert_eq!((p.act_timer, p.group), (at(5, 6), None));
+        // Written next to the Module positions; width only when known.
+        let mut p = OverlayPositions::default();
+        p.set_group_corner(OverlayPosition { x: 7, y: 8 });
+        let json = serde_json::to_value(SavedState { overlay_positions: p, ..SavedState::default() }).unwrap();
+        assert_eq!(json["overlayPositions"], serde_json::json!({"group": {"x": 7, "y": 8}}));
+    }
+
+    #[test]
+    fn grouping_hands_over_positions_and_keeps_the_module_positions() {
+        let at = |x, y| OverlayPosition { x, y };
+        // The owner's kind of layout: Act Timer placed above XP Penalty.
+        let mut p = OverlayPositions {
+            xp_penalty: Some(at(1434, 2018)),
+            act_timer: Some(at(1429, 1959)),
+            group: None,
+        };
+        let before = p;
+        // On: the group goes where the first enabled Module (in order) is.
+        assert_eq!(p.group_hand_over(ModuleId::XpPenalty), Placement::Saved(at(1434, 2018)));
+        assert_eq!(p.group_hand_over(ModuleId::ActTimer), Placement::Saved(at(1429, 1959)));
+        // A Module never moved: its default place.
+        let fresh = OverlayPositions::default();
+        assert_eq!(fresh.group_hand_over(ModuleId::ActTimer), Placement::Default(ModuleId::ActTimer));
+        // While grouped, only the group moves; its width survives a drag.
+        p.group = Some(GroupPosition { x: 1434, y: 2018, width: Some(700) });
+        p.set_group_corner(at(100, 200));
+        assert_eq!(p.group, Some(GroupPosition { x: 100, y: 200, width: Some(700) }));
+        // Off: each Module window goes back to its own, untouched position.
+        assert_eq!((p.xp_penalty, p.act_timer), (before.xp_penalty, before.act_timer));
+        assert_eq!(p.module_placement(ModuleId::XpPenalty), Placement::Saved(at(1434, 2018)));
+        assert_eq!(p.module_placement(ModuleId::ActTimer), Placement::Saved(at(1429, 1959)));
+        // The migration of spec 0002 ignores the group position.
+        let only_group = OverlayPositions { group: p.group, ..OverlayPositions::default() };
+        let migrated = only_group.migrated(Some(at(1, 1)), &[]).unwrap();
+        assert_eq!((migrated.xp_penalty, migrated.group), (Some(at(1, 1)), p.group));
     }
 
     #[test]
@@ -480,16 +602,16 @@ mod tests {
         let primary = monitor(0, 0, 3840, 2160, 1.5);
         let portrait = monitor(-2160, -605, 2160, 3840, 1.0);
         let monitors = [primary, portrait];
-        let none = ModulePositions::default();
+        let none = OverlayPositions::default();
         // The old position becomes the XP Penalty window's; the Act Timer
         // goes where its row was: 36 logical px lower at that monitor's scale.
         assert_eq!(
             none.migrated(Some(at(1337, 1970)), &monitors),
-            Some(ModulePositions { xp_penalty: Some(at(1337, 1970)), act_timer: Some(at(1337, 2024)) })
+            Some(OverlayPositions { xp_penalty: Some(at(1337, 1970)), act_timer: Some(at(1337, 2024)), group: None })
         );
         assert_eq!(
             none.migrated(Some(at(-1000, 300)), &monitors),
-            Some(ModulePositions { xp_penalty: Some(at(-1000, 300)), act_timer: Some(at(-1000, 336)) })
+            Some(OverlayPositions { xp_penalty: Some(at(-1000, 300)), act_timer: Some(at(-1000, 336)), group: None })
         );
         // Off every monitor: scale 1 (the windows then use their defaults anyway).
         assert_eq!(
@@ -498,7 +620,7 @@ mod tests {
         );
         // Nothing to migrate, or already migrated (the old key is ignored).
         assert_eq!(none.migrated(None, &monitors), None);
-        let mut moved = ModulePositions::default();
+        let mut moved = OverlayPositions::default();
         moved.set(ModuleId::ActTimer, at(5, 5));
         assert_eq!(moved.migrated(Some(at(1337, 1970)), &monitors), None);
     }
@@ -568,9 +690,10 @@ mod tests {
                 size: 120,
                 opened_at: Some("2026-12-03T00:59:00".into()),
             }),
-            overlay_positions: ModulePositions {
+            overlay_positions: OverlayPositions {
                 xp_penalty: Some(OverlayPosition { x: -300, y: 25 }),
                 act_timer: Some(OverlayPosition { x: -300, y: 79 }),
+                group: Some(GroupPosition { x: -320, y: 25, width: Some(700) }),
             },
             legacy_overlay_position: None,
             timer_needs_rebuild: false,

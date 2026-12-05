@@ -9,6 +9,7 @@
 
 pub mod config;
 pub mod hotkey;
+pub mod layout;
 pub mod locator;
 pub mod parser;
 pub mod recommended;

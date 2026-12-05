@@ -11,6 +11,35 @@
       <div id="log-hint" class="notice" hidden>Client Log not found: set clientLogPath in config.json</div>
       <div id="config-error" class="notice error" hidden role="alert"></div>
 
+      <section class="module layout" id="layout-section">
+        <header>
+          <h2><span class="dot"></span>Layout</h2>
+          <span class="header-control">
+            <label for="group-enabled" class="muted">Group Modules</label>
+            <label class="switch" title="Show all Modules together in one Overlay window">
+              <input type="checkbox" id="group-enabled" />
+              <span class="track"></span>
+            </label>
+          </span>
+        </header>
+        <div id="layout-error" class="field-error" role="alert"></div>
+        <p id="layout-apart" class="muted small">Each Module has its own badge, placed on its own.</p>
+        <div id="layout-grouped" class="layout-body">
+          <div class="layout-controls">
+            <div class="segmented" id="direction" role="radiogroup" aria-label="Direction">
+              <button type="button" role="radio" data-value="vertical">Stacked</button>
+              <button type="button" role="radio" data-value="horizontal">Side by side</button>
+            </div>
+            <div class="segmented" id="align" role="radiogroup" aria-label="Align">
+              <button type="button" role="radio" data-value="left">Left</button>
+              <button type="button" role="radio" data-value="right">Right</button>
+            </div>
+          </div>
+          <div id="layout-preview" class="preview" role="list" aria-label="Order of the Modules in the group"></div>
+          <p id="layout-hint" class="muted small"></p>
+        </div>
+      </section>
+
       <section class="module" id="xp-section">
         <header>
           <h2><span class="dot"></span>XP Penalty</h2>

@@ -2,10 +2,12 @@
 //! window styles, registry. Reads no game memory and sends no input (ADR 0002).
 
 use crate::core::hotkey::{ActionHotkey, MoveHotkey};
+use crate::core::layout::WindowRect;
 use crate::core::timer::{TimePoint, Wall};
 use std::path::PathBuf;
 use std::sync::Mutex;
-use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, INVALID_HANDLE_VALUE, SYSTEMTIME};
+use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, INVALID_HANDLE_VALUE, RECT, SYSTEMTIME};
+use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
@@ -17,8 +19,9 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_MENU, VK_SHIFT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, SetWindowLongPtrW,
-    GWL_EXSTYLE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    GetForegroundWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, SetWindowLongPtrW,
+    SetWindowPos, GWL_EXSTYLE, SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_NOZORDER, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW,
 };
 
 fn key_down(vk: u16) -> bool {
@@ -82,6 +85,40 @@ pub fn ensure_non_activating(hwnd: HWND) -> bool {
         }
         SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | wanted);
         true
+    }
+}
+
+/// A window's outer rectangle in physical screen pixels (cheap; no round
+/// trip to the main thread).
+pub fn window_rect(hwnd: HWND) -> Option<WindowRect> {
+    let mut r: RECT = unsafe { std::mem::zeroed() };
+    if unsafe { GetWindowRect(hwnd, &mut r) } == 0 {
+        return None;
+    }
+    Some(WindowRect { x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top })
+}
+
+/// The window's scale factor (its monitor's DPI / 96).
+pub fn window_scale(hwnd: HWND) -> f64 {
+    match unsafe { GetDpiForWindow(hwnd) } {
+        0 => 1.0,
+        dpi => f64::from(dpi) / 96.0,
+    }
+}
+
+/// Moves and resizes a window in one step without activating it or
+/// changing its z-order (an Overlay window must never take focus).
+pub fn set_window_rect(hwnd: HWND, r: WindowRect) -> bool {
+    unsafe {
+        SetWindowPos(
+            hwnd,
+            std::ptr::null_mut(),
+            r.x,
+            r.y,
+            r.width,
+            r.height,
+            SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER,
+        ) != 0
     }
 }
 

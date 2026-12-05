@@ -4,6 +4,7 @@
 //! `*_json_shape` tests).
 
 use super::config::ModuleId;
+use super::layout::{Align, Direction, LayoutConfig};
 use super::recommended::recommended_level;
 use super::state::State;
 use super::timer::{self, ActTime, Actions, PauseReason, TimerDisplay, TimerStatus, TimePoint};
@@ -28,6 +29,60 @@ impl OverlayViewModel {
             ModuleId::ActTimer => self.act_timer.clone().map(ModuleRow::ActTimer),
         }
     }
+
+    /// The Group window's content (spec 0003): the rows of the enabled
+    /// Modules in group order, with the arrangement. The payload of the
+    /// `view-model` event sent to the Group window.
+    pub fn group(&self, layout: &LayoutConfig) -> GroupContent {
+        GroupContent {
+            direction: layout.direction,
+            align: layout.align,
+            rows: layout
+                .order
+                .iter()
+                .filter_map(|&module| self.row(module).map(|row| GroupRow { module, row }))
+                .collect(),
+        }
+    }
+}
+
+/// What the Group window shows: its rows in order, stacked or side by side.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupContent {
+    pub direction: Direction,
+    pub align: Align,
+    /// Enabled Modules only, first = top (stacked) or left (side by side).
+    pub rows: Vec<GroupRow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupRow {
+    pub module: ModuleId,
+    /// As a Module window's `view-model` payload.
+    pub row: ModuleRow,
+}
+
+/// What the Group window asks for once its event listeners are registered
+/// (`get_overlay_window`), like [`OverlayWindowModel`] for a Module window.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupWindowModel {
+    /// As the `view-model` event.
+    pub group: GroupContent,
+    pub visible: bool,
+    pub edit: bool,
+    pub hold: Option<HoldKind>,
+}
+
+/// The answer of `get_overlay_window`: a Module window's or the Group
+/// window's model (told apart by `module` versus `group`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum OverlayWindow {
+    Module(OverlayWindowModel),
+    Group(GroupWindowModel),
 }
 
 /// One Module's row, serialised as the bare row object.
@@ -117,8 +172,43 @@ pub struct SettingsModel {
     /// Most recently seen first.
     pub characters: Vec<CharacterEntry>,
     pub active_character: Option<String>,
+    pub layout: LayoutSettings,
     pub xp_penalty: ModuleSettings,
     pub act_timer: ActTimerSettings,
+}
+
+/// The Layout section (spec 0003).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LayoutSettings {
+    pub grouped: bool,
+    pub direction: Direction,
+    pub align: Align,
+    /// Every Module in group order, also the ones switched off.
+    pub modules: Vec<LayoutModule>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LayoutModule {
+    pub module: ModuleId,
+    pub name: String,
+    pub enabled: bool,
+}
+
+impl LayoutSettings {
+    pub fn new(layout: &LayoutConfig, enabled: impl Fn(ModuleId) -> bool) -> Self {
+        LayoutSettings {
+            grouped: layout.grouped,
+            direction: layout.direction,
+            align: layout.align,
+            modules: layout
+                .order
+                .iter()
+                .map(|&module| LayoutModule { module, name: module.name().to_string(), enabled: enabled(module) })
+                .collect(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -194,6 +284,7 @@ pub struct SettingsInputs<'a> {
     pub xp_enabled: bool,
     pub timer_enabled: bool,
     pub hotkeys: HotkeyTexts,
+    pub layout: LayoutSettings,
 }
 
 /// Builds the Settings model. `timer` is the display at `now` (see
@@ -250,6 +341,7 @@ pub fn build_settings_model(
             })
             .collect(),
         active_character: state.active_character().map(|c| c.name.clone()),
+        layout: inputs.layout,
         xp_penalty: ModuleSettings {
             enabled: inputs.xp_enabled,
         },
@@ -502,6 +594,65 @@ mod tests {
     }
 
     #[test]
+    fn group_window_gets_the_enabled_rows_in_order() {
+        use crate::core::layout::{Align, Direction};
+        use crate::core::timer::{display, Wall};
+        let state = [level_up("Me", 6), area(7, "G1_7"), named("Cemetery of the Eternals")]
+            .into_iter()
+            .fold(State::default(), reduce);
+        let now = TimePoint { wall: Wall::parse_iso("2026-12-03T10:00:00").unwrap(), ticks: None };
+        let d = display(&state, Some(&now), true);
+        let vm = build_overlay_view_model(&state, &d, true, true, None);
+        let full = serde_json::to_value(&vm).unwrap();
+        let layout = LayoutConfig {
+            grouped: true,
+            direction: Direction::Horizontal,
+            align: Align::Right,
+            order: vec![ModuleId::ActTimer, ModuleId::XpPenalty],
+        };
+        assert_eq!(
+            serde_json::to_value(vm.group(&layout)).unwrap(),
+            json!({
+                "direction": "horizontal",
+                "align": "right",
+                "rows": [
+                    {"module": "actTimer", "row": full["actTimer"]},
+                    {"module": "xpPenalty", "row": full["xpPenalty"]}
+                ]
+            })
+        );
+        // A Module that is off is simply absent; the group closes up.
+        let off = build_overlay_view_model(&state, &d, true, false, None);
+        let rows = serde_json::to_value(off.group(&layout)).unwrap()["rows"].clone();
+        assert_eq!(rows, json!([{"module": "xpPenalty", "row": full["xpPenalty"]}]));
+        assert!(build_overlay_view_model(&state, &d, false, false, None).group(&layout).rows.is_empty());
+
+        // get_overlay_window: the Group window's model has `group`, a
+        // Module window's has `module`.
+        let window = OverlayWindow::Group(GroupWindowModel {
+            group: off.group(&LayoutConfig::default()),
+            visible: false,
+            edit: true,
+            hold: None,
+        });
+        let v = serde_json::to_value(window).unwrap();
+        assert_eq!(v["group"]["direction"], "vertical");
+        assert_eq!(v["group"]["align"], "left");
+        assert_eq!((v["visible"].clone(), v["edit"].clone(), v["hold"].clone()), (json!(false), json!(true), json!(null)));
+        assert!(v.get("module").is_none());
+        let module = OverlayWindow::Module(OverlayWindowModel {
+            module: ModuleId::XpPenalty,
+            row: vm.row(ModuleId::XpPenalty),
+            visible: true,
+            edit: false,
+            hold: None,
+        });
+        let v = serde_json::to_value(module).unwrap();
+        assert_eq!(v["module"], "xpPenalty");
+        assert!(v.get("group").is_none());
+    }
+
+    #[test]
     fn settings_model_json_shape() {
         use crate::core::timer::{display, Wall};
         let tp = |s: &str, ticks: u64| Some(TimePoint { wall: Wall::parse_iso(s).unwrap(), ticks: Some(ticks) });
@@ -526,6 +677,7 @@ mod tests {
                 xp_enabled: true,
                 timer_enabled: true,
                 hotkeys: HotkeyTexts { pause: "Ctrl+Shift+P".into(), reset: "Ctrl+Shift+R".into(), finish: "Ctrl+Shift+F".into() },
+                layout: LayoutSettings::new(&LayoutConfig::default(), |m| m == ModuleId::XpPenalty),
             },
         );
         let acts = json!([{"act": 1, "ms": 3570000}, {"act": 2, "ms": 2832000}]);
@@ -536,6 +688,15 @@ mod tests {
                 "configError": null,
                 "characters": [{"name": "Newbie", "class": "Witch", "level": 2}],
                 "activeCharacter": "Newbie",
+                "layout": {
+                    "grouped": false,
+                    "direction": "vertical",
+                    "align": "left",
+                    "modules": [
+                        {"module": "xpPenalty", "name": "XP Penalty", "enabled": true},
+                        {"module": "actTimer", "name": "Act Timer", "enabled": false}
+                    ]
+                },
                 "xpPenalty": {"enabled": true},
                 "actTimer": {
                     "enabled": true,

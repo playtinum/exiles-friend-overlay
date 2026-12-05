@@ -22,11 +22,13 @@ use crate::core::replay::{rebuild_timer, LineFeeder};
 use crate::core::state::{reduce_batch, State};
 use crate::core::tailer::Tailer;
 use crate::core::timer::{self, apply_user_event, TimePoint, TimerCommand, TimerDisplay, TimerState, UserEvent};
+use crate::core::layout::LayoutConfig;
 use crate::core::view_model::{
-    build_overlay_view_model, build_settings_model, HoldKind, HotkeyTexts, ModuleRow, OverlayViewModel,
-    OverlayWindowModel, SettingsInputs, SettingsModel, CLIENT_LOG_NOT_FOUND_MESSAGE,
+    build_overlay_view_model, build_settings_model, GroupContent, GroupWindowModel, HoldKind, HotkeyTexts,
+    LayoutSettings, ModuleRow, OverlayViewModel, OverlayWindowModel, SettingsInputs, SettingsModel,
+    CLIENT_LOG_NOT_FOUND_MESSAGE,
 };
-use crate::persist::{self, LogPosition, ModulePositions, SavedState};
+use crate::persist::{self, LogPosition, OverlayPositions, SavedState};
 use crate::platform;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -54,8 +56,11 @@ pub struct Shared {
     /// has polled, then the reader's current one. Always consistent with
     /// `state` (both are updated under the same lock).
     pub log: Option<LogPosition>,
-    /// Where the user last dragged each Module window.
-    pub overlay_positions: ModulePositions,
+    /// Where the user last dragged each Module window and the Group window.
+    pub overlay_positions: OverlayPositions,
+    /// The Group window's content size in logical pixels as its page last
+    /// measured it (spec 0003); the overlay loop fits the window to it.
+    pub group_content: Option<(f64, f64)>,
     /// What the Module windows currently show besides their rows (written by
     /// the overlay loop, read by `get_overlay_window`).
     pub overlay_flags: OverlayFlags,
@@ -85,6 +90,7 @@ impl Shared {
             dirty: false,
             log: saved.log,
             overlay_positions: saved.overlay_positions,
+            group_content: None,
             overlay_flags: OverlayFlags::default(),
             config,
             config_error,
@@ -143,6 +149,7 @@ impl Shared {
                     reset: self.config.hotkey_text(HotkeyAction::Reset),
                     finish: self.config.hotkey_text(HotkeyAction::Finish),
                 },
+                layout: LayoutSettings::new(&self.config.layout, |m| self.config.module_enabled(m)),
             },
         )
     }
@@ -172,6 +179,16 @@ impl Shared {
                 ModuleId::ActTimer => self.overlay_flags.hold,
                 ModuleId::XpPenalty => None,
             },
+        }
+    }
+
+    /// What the Group window loads once its event listeners are registered.
+    pub fn group_window_model(&self) -> GroupWindowModel {
+        GroupWindowModel {
+            group: self.view_model().group(&self.config.layout),
+            visible: self.overlay_flags.visible,
+            edit: self.overlay_flags.edit,
+            hold: self.overlay_flags.hold,
         }
     }
 }
@@ -298,6 +315,8 @@ pub fn action_channel() -> (ActionSender, Receiver<ActionRequest>) {
 pub trait Publisher: Send + 'static {
     /// One Module window's row changed (`None`: the Module is off).
     fn overlay(&self, module: ModuleId, row: Option<ModuleRow>);
+    /// The Group window's content changed (only while grouped).
+    fn group(&self, content: &GroupContent);
     /// Whether the Settings window is open (its model is only built then).
     fn settings_open(&self) -> bool;
     fn settings(&self, model: &SettingsModel);
@@ -325,6 +344,8 @@ struct Reader<P> {
     last_save: Option<Instant>,
     /// Change keys (view models without the running time) last published.
     last_overlay: Option<OverlayViewModel>,
+    /// The layout the last Overlay push was made for.
+    last_layout: Option<LayoutConfig>,
     last_settings: Option<SettingsModel>,
 }
 
@@ -343,6 +364,7 @@ impl<P: Publisher> Reader<P> {
             last_locate: None,
             last_save: None,
             last_overlay: None,
+            last_layout: None,
             last_settings: None,
         }
     }
@@ -548,7 +570,9 @@ impl<P: Publisher> Reader<P> {
         let (overlay, settings) = {
             let s = lock(&self.shared);
             let key = s.view_model_at(None);
-            let overlay = (self.last_overlay.as_ref() != Some(&key)).then(|| (s.view_model(), key));
+            let layout = &s.config.layout;
+            let changed = self.last_overlay.as_ref() != Some(&key) || self.last_layout.as_ref() != Some(layout);
+            let overlay = changed.then(|| (s.view_model(), key, layout.clone()));
             let settings = if settings_open {
                 let key = s.settings_model_at(None);
                 (self.last_settings.as_ref() != Some(&key)).then(|| (s.settings_model(), key))
@@ -558,15 +582,23 @@ impl<P: Publisher> Reader<P> {
             };
             (overlay, settings)
         };
-        if let Some((vm, key)) = overlay {
-            // Only the windows whose part changed hear about it.
-            for module in ModuleId::ALL {
-                let unchanged = self.last_overlay.as_ref().is_some_and(|last| last.row(module) == key.row(module));
-                if !unchanged {
-                    self.publisher.overlay(module, vm.row(module));
+        if let Some((vm, key, layout)) = overlay {
+            if layout.grouped {
+                // One window shows every row: it hears about any change.
+                self.publisher.group(&vm.group(&layout));
+            } else {
+                // Only the windows whose part changed hear about it.
+                let was_grouped = self.last_layout.as_ref().is_some_and(|l| l.grouped);
+                for module in ModuleId::ALL {
+                    let unchanged = !was_grouped
+                        && self.last_overlay.as_ref().is_some_and(|last| last.row(module) == key.row(module));
+                    if !unchanged {
+                        self.publisher.overlay(module, vm.row(module));
+                    }
                 }
             }
             self.last_overlay = Some(key);
+            self.last_layout = Some(layout);
         }
         if let Some((model, key)) = settings {
             self.publisher.settings(&model);

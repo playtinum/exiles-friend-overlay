@@ -98,9 +98,37 @@ body {
   to { transform: scaleX(1); }
 }
 
+/* The Group window (spec 0003): every enabled Module's badge in one box,
+   6 px apart, with the Module window's 6 px margin around it. The page
+   reports the box's size and the window is fitted to it, so the box never
+   depends on the window's current size (max-content). */
+.group {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  margin: 6px;
+  border-radius: 10px;
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color 120ms ease;
+}
+.group.dir-vertical { flex-direction: column; }
+.group.dir-vertical.align-left { align-items: flex-start; }
+.group.dir-vertical.align-right { align-items: flex-end; }
+.group.dir-horizontal { flex-direction: row; align-items: flex-start; }
+.group > .slot { display: contents; }
+/* As wide as a badge may be in its own window (560 - 2 × 6). */
+.group .badge { flex: none; max-width: 548px; }
+
 body.hidden .badge { opacity: 0; }
 body.edit .badge,
 .gallery-frame.edit .badge { outline-color: rgba(255, 255, 255, 0.5); cursor: move; }
+/* Grouped, the edit outline surrounds the group as one unit. */
+body.edit .group,
+.gallery-frame.edit .group { outline-color: rgba(255, 255, 255, 0.5); cursor: move; }
+body.edit .group .badge,
+.gallery-frame.edit .group .badge { outline-color: transparent; }
+body.hidden .group { outline-color: transparent; }
 
 /* Dev-only gallery (browser mock mode; never shown inside Tauri) */
 body.gallery { overflow: auto; background: linear-gradient(135deg, #3a3a40, #2a3036 60%, #34302c); min-height: 100vh; }
@@ -113,5 +141,7 @@ body.gallery { overflow: auto; background: linear-gradient(135deg, #3a3a40, #2a3
 .gallery-frame { flex: none; width: 560px; height: 42px; box-sizing: border-box; outline: 1px dotted rgba(255, 255, 255, 0.12); overflow: hidden; }
 .gallery-frame + .gallery-frame { margin-top: -6px; }
 .gallery-frame .rows { width: calc(560px - 12px); }
+/* The Group window's frame is exactly as large as the fitted window. */
+.gallery-frame.group-frame { width: max-content; height: auto; overflow: visible; }
 .gallery-none { width: 560px; padding-top: 14px; font: 12px "Segoe UI", sans-serif; color: rgba(207, 210, 214, 0.5); }
 .gallery .hold-bar { animation: none; transform: scaleX(0.6); }

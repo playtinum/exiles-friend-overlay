@@ -6,6 +6,7 @@
     "allow-get-settings",
     "allow-set-module-enabled",
     "allow-set-hotkey",
+    "allow-set-layout",
     "allow-select-character",
     "allow-save-level",
     "allow-timer-action",

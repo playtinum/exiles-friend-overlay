@@ -1,11 +1,12 @@
 {
   "identifier": "overlay",
-  "description": "The Module windows of the Overlay: listen to their events, load their own state, and be dragged while the move hotkey is held.",
-  "windows": ["xp-penalty", "act-timer"],
+  "description": "The Overlay windows (one per Module, or the Group window): listen to their events, load their own state, report the group's size, and be dragged while the move hotkey is held.",
+  "windows": ["xp-penalty", "act-timer", "group"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-start-dragging",
-    "allow-get-overlay-window"
+    "allow-get-overlay-window",
+    "allow-report-group-size"
   ]
 }

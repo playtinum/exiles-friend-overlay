@@ -8,6 +8,7 @@
 //! Commands that wait for the reader run off the main thread (`async`).
 
 use crate::core::config::{validate_hotkey, HotkeyAction, ModuleId};
+use crate::core::layout::LayoutPatch;
 use crate::core::state::override_level;
 use crate::core::timer::TimerCommand;
 use crate::core::view_model::SettingsModel;
@@ -31,7 +32,7 @@ pub fn open_window(app: &AppHandle) {
     std::thread::spawn(move || {
         let result = WebviewWindowBuilder::new(&app, SETTINGS_LABEL, WebviewUrl::App("settings.html".into()))
             .title("Exiles Friend: Settings")
-            .inner_size(480.0, 760.0)
+            .inner_size(480.0, 840.0)
             // Resizable vertically only.
             .min_inner_size(480.0, 360.0)
             .max_inner_size(480.0, 4000.0)
@@ -69,6 +70,18 @@ fn write_config(shared: &SharedState, edits: &[(&[&str], serde_json::Value)]) ->
 pub fn set_module_enabled(shared: tauri::State<'_, SharedState>, module: String, enabled: bool) -> Result<(), String> {
     let module = ModuleId::parse(&module).ok_or("Unknown Module.")?;
     write_config(&shared, &[(&["modules", module.key(), "enabled"], json!(enabled))])
+}
+
+/// Changes the Layout settings (spec 0003): any of `grouped`, `direction`,
+/// `align`, `order`. Written to `config.json` `layout`; the Overlay follows
+/// at once.
+#[tauri::command(async)]
+pub fn set_layout(shared: tauri::State<'_, SharedState>, patch: LayoutPatch) -> Result<(), String> {
+    let edits = patch.edits()?;
+    let paths: Vec<[&str; 2]> = edits.iter().map(|(key, _)| ["layout", *key]).collect();
+    let edits: Vec<(&[&str], serde_json::Value)> =
+        paths.iter().zip(edits).map(|(path, (_, value))| (&path[..], value)).collect();
+    write_config(&shared, &edits)
 }
 
 /// Validates and saves a hotkey; returns the stored text (canonical form,
