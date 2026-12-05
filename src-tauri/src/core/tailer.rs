@@ -60,6 +60,12 @@ impl Tailer {
     /// without its `\n` / `\r\n`. Errors (e.g. the file does not exist yet)
     /// leave the position unchanged.
     pub fn poll(&mut self, mut on_line: impl FnMut(&str)) -> io::Result<PollOutcome> {
+        self.poll_lines(|line, _| on_line(line))
+    }
+
+    /// Like [`Tailer::poll`], also passing each line's end offset (the start
+    /// of the next line).
+    pub fn poll_lines(&mut self, mut on_line: impl FnMut(&str, u64)) -> io::Result<PollOutcome> {
         let mut file = open_shared(&self.path)?;
         let file_len = file.metadata()?.len();
         let mut outcome = PollOutcome {
@@ -89,25 +95,42 @@ impl Tailer {
         Ok(outcome)
     }
 
-    fn consume(&mut self, mut data: &[u8], on_line: &mut impl FnMut(&str)) {
+    /// `data` was just read; it ends at `self.read_offset`.
+    fn consume(&mut self, mut data: &[u8], on_line: &mut impl FnMut(&str, u64)) {
+        let data_start = self.read_offset - data.len() as u64;
+        let mut consumed = 0u64;
         while let Some(pos) = data.iter().position(|&b| b == b'\n') {
             let (line, rest) = data.split_at(pos);
             data = &rest[1..];
+            consumed += pos as u64 + 1;
+            let end = data_start + consumed;
             if self.partial.is_empty() {
-                emit(line, on_line);
+                emit(line, end, on_line);
             } else {
                 self.partial.extend_from_slice(line);
                 let joined = std::mem::take(&mut self.partial);
-                emit(&joined, on_line);
+                emit(&joined, end, on_line);
             }
         }
         self.partial.extend_from_slice(data);
     }
+
+    /// Reads the file's first line (up to 4 KiB), e.g. to tell whether the
+    /// Client Log was replaced. `None` if unreadable or empty.
+    pub fn first_line(path: &Path) -> Option<String> {
+        let mut file = open_shared(path).ok()?;
+        let mut buf = vec![0u8; 4096];
+        let n = file.read(&mut buf).ok()?;
+        let data = &buf[..n];
+        let end = data.iter().position(|&b| b == b'\n').unwrap_or(n);
+        let line = String::from_utf8_lossy(&data[..end]).trim_end_matches('\r').to_string();
+        (!line.is_empty()).then_some(line)
+    }
 }
 
-fn emit(line: &[u8], on_line: &mut impl FnMut(&str)) {
+fn emit(line: &[u8], end: u64, on_line: &mut impl FnMut(&str, u64)) {
     let line = line.strip_suffix(b"\r").unwrap_or(line);
-    on_line(&String::from_utf8_lossy(line));
+    on_line(&String::from_utf8_lossy(line), end);
 }
 
 /// Opens for reading with read, write and delete sharing, so the reader never
@@ -254,6 +277,22 @@ mod tests {
         assert_eq!(got.len(), 3);
         assert_eq!(got[1].len(), CHUNK_SIZE + 10);
         assert_eq!(got[2], "b");
+    }
+
+    #[test]
+    fn line_end_offsets() {
+        let f = TempFile::new();
+        f.append(b"ab\r\ncde\nf");
+        let mut t = Tailer::new(&f.0, 0);
+        let mut out = Vec::new();
+        t.poll_lines(|l, end| out.push((l.to_string(), end))).unwrap();
+        assert_eq!(out, [("ab".to_string(), 4), ("cde".to_string(), 8)]);
+        f.append(b"g\n");
+        out.clear();
+        t.poll_lines(|l, end| out.push((l.to_string(), end))).unwrap();
+        assert_eq!(out, [("fg".to_string(), 11)]);
+        assert_eq!(t.line_offset(), 11);
+        assert_eq!(Tailer::first_line(&f.0).as_deref(), Some("ab"));
     }
 
     #[test]

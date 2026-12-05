@@ -3,6 +3,8 @@
 Status: ready for implementation
 Context: read [GLOSSARY.md](../../GLOSSARY.md), [ADR 0001](../adr/0001-tauri-for-the-overlay.md) and [ADR 0002](../adr/0002-client-log-is-the-only-game-data-source.md) first. Use glossary terms in code, UI and commits.
 
+> **Partly superseded by [spec 0002](0002-modules-settings-act-timer.md)**: the badge becomes the XP Penalty Module; the tray's Set level… window is replaced by the Settings window; the Active Character rule gains one exception (a newly detected Character becomes Active when its first level-up names it); the app now writes `config.json` from Settings; the view model is nested per Module; each Module has its own Overlay window with its own saved position (`overlayPositions` replaces `overlayPosition`); `[SCENE] Set Source [Act N]` is no longer an Area Name. Where the two differ, spec 0002 wins.
+
 ## Goal
 
 While playing Path of Exile 2, the user sees at a glance, in a small and unobtrusive Overlay, whether the Active Character suffers an XP Penalty in the current Area, how large the penalty is, and which Character Levels are inside the Safe Zone.
@@ -40,7 +42,7 @@ Cemetery of the Eternals · Area 7 · Lvl 6 · Safe 4–10 · Rec 5 · XP 100 %
 
 A system-tray icon with a menu:
 - **Active Character ▸**: lists all Characters known from the Client Log (name, class, level), most recently seen first, with a check mark on the Active Character; the selected one becomes the Active Character. The list follows level-ups while running.
-- **Set level…**: small window to manually override the Active Character's Character Level (1–100). Disabled without an Active Character. This window may take focus; the Overlay never does.
+- **Set level…**: small window to manually override the Active Character's Character Level (1–100). Disabled without an Active Character. This window may take focus; the Overlay never does. *(Superseded by spec 0002: replaced by the Settings window.)*
 - **Open config folder**, **Quit** (saves `state.json` before exiting).
 - When the Client Log is not found, a disabled hint at the top: `Client Log not found: set clientLogPath in config.json`.
 
@@ -93,7 +95,7 @@ These are Area IDs matching `G\d+_town` or starting with `Hideout`. Other specia
 - The Client Log names no Character at login. Character Levels are only known from level-up lines.
 - Every level-up line updates the stored level of the Character it names (any Character, including party members).
 - On first start, or when no Active Character is stored, the Active Character is the Character named in the most recent level-up line.
-- Afterwards, the Active Character changes **only** through the tray menu. Party members' level-ups therefore never hijack it.
+- Afterwards, the Active Character changes **only** through the tray menu. Party members' level-ups therefore never hijack it. *(Spec 0002 adds one exception: when a newly started Character's Run is bound by its first level-up, that Character becomes Active. It also adds Settings as a second place to select it.)*
 - Manual level override sets the stored level; later level-up lines overwrite it again.
 - Known limitation: a brand-new level-1 Character is unknown until its first level-up. The user can still select it after that, or set the level manually.
 
@@ -183,7 +185,7 @@ Each line has the shape `YYYY/MM/DD HH:MM:SS <ticks> <hash> [LEVEL Client <pid>]
   - `log`: `path`, `offset`, `size`. The stored offset is the start of the first line not yet applied, together with the Client Log path it belongs to.
   - `overlayPosition`: `x`, `y` of the Overlay window's top-left corner in physical screen pixels; absent until the Overlay is first moved. Saved once a drag has settled (no move for ~0.6 s), not on every move. At startup the window is created there directly; if the start of the badge would not be on any current monitor, the default position is used. A malformed value means the default position, not an empty state.
   - Written atomically (temp file + rename), by a single writer function (so concurrent writers never interleave): when the Client Log changed the state, at most about once per second, once when the startup catch-up completes, right after a tray action (Active Character, Set level), when the Overlay position settles, and once on Quit.
-- A missing or malformed `config.json` means defaults; the app never creates it (Open config folder creates the folder only). A missing or malformed `state.json` means an empty state.
+- A missing or malformed `config.json` means defaults; the app never creates it (Open config folder creates the folder only). *(Superseded by spec 0002: the Settings window creates and updates it, keeping hand-written keys.)* A missing or malformed `state.json` means an empty state.
 
 ## Architecture guidance
 

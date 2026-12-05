@@ -3,10 +3,17 @@ fn main() {
     // capability grants only the commands it needs.
     let attributes = tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
-            "get_view_model",
-            "get_set_level_info",
+            "get_overlay_window",
+            "get_settings",
+            "set_module_enabled",
+            "set_hotkey",
+            "select_character",
             "save_level",
-            "close_set_level",
+            "timer_action",
+            "assign_run",
+            "delete_run",
+            "delete_unfinished_runs",
+            "close_settings",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

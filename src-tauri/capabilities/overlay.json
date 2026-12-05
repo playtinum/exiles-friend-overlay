@@ -1,0 +1,11 @@
+{
+  "identifier": "overlay",
+  "description": "The Module windows of the Overlay: listen to their events, load their own state, and be dragged while the move hotkey is held.",
+  "windows": ["xp-penalty", "act-timer"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-get-overlay-window"
+  ]
+}

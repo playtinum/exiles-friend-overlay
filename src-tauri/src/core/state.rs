@@ -1,10 +1,11 @@
 //! Derived game state and its reducer (spec 0001, "Active Character and
-//! Character Level", "Towns and hideouts").
+//! Character Level", "Towns and hideouts"; spec 0002 for the timer part).
 //!
 //! The state is serde-serializable so it can be persisted to `state.json`.
 //! It holds only derived data, never raw Client Log content.
 
 use super::parser::LogEvent;
+use super::timer::{self, TimePoint, TimerState};
 use serde::{Deserialize, Serialize};
 
 /// A Character known from the Client Log. Identified by its name (unique in
@@ -47,6 +48,15 @@ pub struct State {
     /// Name of the Active Character, if any.
     pub active_character: Option<String>,
     pub current_area: Option<CurrentArea>,
+    /// The Act Timer (spec 0002). A malformed block reads as the default;
+    /// `persist::load_state` detects that and triggers a rebuild.
+    #[serde(deserialize_with = "lenient_timer")]
+    pub timer: TimerState,
+}
+
+fn lenient_timer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<TimerState, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
 }
 
 impl State {
@@ -76,19 +86,21 @@ impl State {
     }
 }
 
-/// Applies one Client Log event.
+/// Applies one Client Log event to the XP Penalty part of the state.
 ///
 /// - Every level-up updates the stored level (and class) of the Character it
 ///   names, adding the Character if unknown.
 /// - If no Active Character is set, the levelling Character becomes it.
 ///   Otherwise the Active Character is left unchanged, so party members'
-///   level-ups never hijack it.
+///   level-ups never hijack it (the timer's Run binding is the one
+///   exception, see [`reduce_at`]).
 /// - A new Area clears the Area Name until the next scene line.
 pub fn reduce(mut state: State, event: LogEvent) -> State {
     match event {
         LogEvent::AreaGenerated {
             area_level,
             area_id,
+            ..
         } => {
             state.current_area = Some(CurrentArea {
                 area_id,
@@ -118,48 +130,68 @@ pub fn reduce(mut state: State, event: LogEvent) -> State {
                 }),
             }
         }
+        LogEvent::ClientStarted
+        | LogEvent::LoginConnecting
+        | LogEvent::GameClosing
+        | LogEvent::NewCharacterGreeting
+        | LogEvent::LineSeen => {}
     }
     state
 }
 
-/// Like [`reduce`], and additionally records `seen_at` (the log line's
-/// timestamp, see [`super::parser::parse_timestamp`]) as the "last seen" time
-/// of the Character a level-up names. The time comes from the log, not the
-/// clock, so the reducer stays pure.
-pub fn reduce_at(state: State, event: LogEvent, seen_at: Option<&str>) -> State {
+/// Like [`reduce`], plus what needs the line's time point `at`: the "last
+/// seen" time of the Character a level-up names, and the Act Timer. Times
+/// come from the log, not the clock, so the reducer stays pure. The app
+/// feeds lines through [`reduce_batch`]; this single-event form is for tests.
+#[cfg(test)]
+pub fn reduce_at(state: State, event: LogEvent, at: Option<TimePoint>) -> State {
+    reduce_at_inner(state, event, at).0
+}
+
+/// [`reduce_at`], also returning whether the event bound a Run.
+fn reduce_at_inner(state: State, event: LogEvent, at: Option<TimePoint>) -> (State, bool) {
     let name = match &event {
         LogEvent::LevelUp { name, .. } => Some(name.clone()),
         _ => None,
     };
-    let mut state = reduce(state, event);
-    if let (Some(name), Some(seen_at)) = (name, seen_at) {
+    let mut state = reduce(state, event.clone());
+    if let (Some(name), Some(at)) = (name, at) {
         if let Some(c) = state.character_mut(&name) {
-            c.last_seen = Some(seen_at.to_string());
+            c.last_seen = Some(at.wall.to_iso());
         }
     }
-    state
+    let bound = match at {
+        Some(t) => timer::on_log_event(&mut state, &event, t),
+        None => false,
+    };
+    (state, bound)
 }
 
 /// Applies a batch of events read together (e.g. the whole Client Log on first
-/// start), each with its line's timestamp, via [`reduce_at`].
+/// start), each with its line's time point, via [`reduce_at`].
 ///
-/// If no Active Character was set before the batch, the Character named in
-/// the batch's *last* level-up becomes it (spec: "the Character named in the
-/// most recent level-up line"), not the first one, which on a full replay
-/// would be the oldest Character in the log.
+/// If no Active Character was set before the batch and no Run was bound in
+/// it, the Character named in the batch's *last* level-up becomes it (spec:
+/// "the Character named in the most recent level-up line"), not the first
+/// one, which on a full replay would be the oldest Character in the log. If a
+/// Run was bound, the latest binding's Character stands.
 pub fn reduce_batch(
     state: State,
-    events: impl IntoIterator<Item = (LogEvent, Option<String>)>,
+    events: impl IntoIterator<Item = (LogEvent, Option<TimePoint>)>,
 ) -> State {
     let had_active = state.active_character.is_some();
     let mut last_level_up = None;
-    let mut state = events.into_iter().fold(state, |s, (event, seen_at)| {
+    let mut any_bound = false;
+    let mut state = state;
+    for (event, at) in events {
         if let LogEvent::LevelUp { name, .. } = &event {
             last_level_up = Some(name.clone());
         }
-        reduce_at(s, event, seen_at.as_deref())
-    });
-    if !had_active {
+        let (next, bound) = reduce_at_inner(state, event, at);
+        state = next;
+        any_bound |= bound;
+    }
+    if !had_active && !any_bound {
         if let Some(name) = last_level_up {
             state.active_character = Some(name);
         }
@@ -167,16 +199,7 @@ pub fn reduce_batch(
     state
 }
 
-/// Explicitly selects the Active Character (tray menu). Only known Characters
-/// can be selected; an unknown name leaves the state unchanged.
-pub fn set_active_character(mut state: State, name: &str) -> State {
-    if state.character(name).is_some() {
-        state.active_character = Some(name.to_string());
-    }
-    state
-}
-
-/// Manually overrides the Active Character's Character Level (tray menu).
+/// Manually overrides the Active Character's Character Level (Settings).
 /// Later level-up lines overwrite it again. No-op without an Active Character.
 pub fn override_level(mut state: State, level: u32) -> State {
     if let Some(name) = state.active_character.clone() {
@@ -201,6 +224,7 @@ pub fn is_town_or_hideout(area_id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::core::timer::{apply_user_event, UserAction, UserEvent, Wall};
 
     fn level_up(name: &str, class: &str, level: u32) -> LogEvent {
         LogEvent::LevelUp {
@@ -214,6 +238,7 @@ mod tests {
         LogEvent::AreaGenerated {
             area_level: level,
             area_id: id.into(),
+            seed: None,
         }
     }
 
@@ -223,8 +248,27 @@ mod tests {
         }
     }
 
+    fn at(iso: &str) -> Option<TimePoint> {
+        Some(TimePoint {
+            wall: Wall::parse_iso(iso).unwrap(),
+            ticks: None,
+        })
+    }
+
     fn apply(events: impl IntoIterator<Item = LogEvent>) -> State {
         events.into_iter().fold(State::default(), reduce)
+    }
+
+    /// Selecting the Active Character (tray or Settings) is a user event.
+    fn select(state: State, name: &str) -> State {
+        apply_user_event(
+            state,
+            UserEvent {
+                action: UserAction::SelectCharacter { name: name.into() },
+                at: at("2026-12-03T12:00:00").unwrap(),
+                log_offset: 0,
+            },
+        )
     }
 
     #[test]
@@ -255,11 +299,11 @@ mod tests {
     }
 
     #[test]
-    fn set_active_character_switches_only_to_known_characters() {
+    fn select_character_switches_only_to_known_characters() {
         let s = apply([level_up("Me", "Sorceress", 7), level_up("Alt", "Monk", 30)]);
-        let s = set_active_character(s, "Alt");
+        let s = select(s, "Alt");
         assert_eq!(s.active_character.as_deref(), Some("Alt"));
-        let s = set_active_character(s, "Nobody");
+        let s = select(s, "Nobody");
         assert_eq!(s.active_character.as_deref(), Some("Alt"));
         // Afterwards, other level-ups still do not switch it.
         let s = reduce(s, level_up("Me", "Sorceress", 8));
@@ -334,9 +378,9 @@ mod tests {
 
     #[test]
     fn reduce_at_records_last_seen_of_the_levelling_character() {
-        let s = reduce_at(State::default(), level_up("Me", "Sorceress", 2), Some("2026-12-03T01:00:00"));
-        let s = reduce_at(s, level_up("Friend", "Warrior", 9), Some("2026-12-03T02:00:00"));
-        let s = reduce_at(s, area(3, "G1_3"), Some("2026-12-03T03:00:00"));
+        let s = reduce_at(State::default(), level_up("Me", "Sorceress", 2), at("2026-12-03T01:00:00"));
+        let s = reduce_at(s, level_up("Friend", "Warrior", 9), at("2026-12-03T02:00:00"));
+        let s = reduce_at(s, area(3, "G1_3"), at("2026-12-03T03:00:00"));
         assert_eq!(s.character("Me").unwrap().last_seen.as_deref(), Some("2026-12-03T01:00:00"));
         assert_eq!(s.character("Friend").unwrap().last_seen.as_deref(), Some("2026-12-03T02:00:00"));
         // Without a timestamp the previous one is kept.
@@ -360,6 +404,25 @@ mod tests {
     }
 
     #[test]
+    fn batch_with_a_binding_keeps_the_bound_character_active() {
+        let g1_1 = LogEvent::AreaGenerated {
+            area_level: 1,
+            area_id: "G1_1".into(),
+            seed: Some(5),
+        };
+        let s = reduce_batch(
+            State::default(),
+            [
+                (g1_1, at("2026-12-03T10:00:00")),
+                (LogEvent::NewCharacterGreeting, at("2026-12-03T10:00:10")),
+                (level_up("Newbie", "Witch", 2), at("2026-12-03T10:01:00")),
+                (level_up("Friend", "Warrior", 30), at("2026-12-03T10:02:00")),
+            ],
+        );
+        assert_eq!(s.active_character.as_deref(), Some("Newbie"));
+    }
+
+    #[test]
     fn batch_keeps_an_existing_active_character() {
         let s = apply([level_up("Me", "Sorceress", 7)]);
         let s = reduce_batch(s, [(level_up("Friend", "Warrior", 12), None)]);
@@ -368,15 +431,15 @@ mod tests {
 
     #[test]
     fn characters_by_recency_puts_most_recently_seen_first() {
-        let s = reduce_at(State::default(), level_up("A", "Monk", 10), Some("2026-12-01T10:00:00"));
-        let s = reduce_at(s, level_up("B", "Witch", 20), Some("2026-12-03T10:00:00"));
-        let s = reduce_at(s, level_up("C", "Ranger", 30), Some("2026-12-02T10:00:00"));
+        let s = reduce_at(State::default(), level_up("A", "Monk", 10), at("2026-12-01T10:00:00"));
+        let s = reduce_at(s, level_up("B", "Witch", 20), at("2026-12-03T10:00:00"));
+        let s = reduce_at(s, level_up("C", "Ranger", 30), at("2026-12-02T10:00:00"));
         let s = reduce_at(s, level_up("D", "Mercenary", 1), None);
         let s = reduce_at(s, level_up("E", "Warrior", 2), None);
         let names: Vec<&str> = s.characters_by_recency().iter().map(|c| c.name.as_str()).collect();
         assert_eq!(names, ["B", "C", "A", "E", "D"]);
         // A later level-up moves a Character to the front.
-        let s = reduce_at(s, level_up("A", "Monk", 11), Some("2026-12-04T10:00:00"));
+        let s = reduce_at(s, level_up("A", "Monk", 11), at("2026-12-04T10:00:00"));
         assert_eq!(s.characters_by_recency()[0].name, "A");
     }
 
@@ -384,5 +447,12 @@ mod tests {
     fn missing_fields_deserialize_to_defaults() {
         let s: State = serde_json::from_str("{}").unwrap();
         assert_eq!(s, State::default());
+    }
+
+    #[test]
+    fn malformed_timer_reads_as_default_and_keeps_the_rest() {
+        let s: State = serde_json::from_str(r#"{"activeCharacter": "Me", "timer": {"runs": 5}}"#).unwrap();
+        assert_eq!(s.active_character.as_deref(), Some("Me"));
+        assert_eq!(s.timer, TimerState::default());
     }
 }

@@ -1,22 +1,26 @@
-//! System-tray icon and menu (spec 0001, "Tray icon"), plus the Set level
-//! window it opens.
+//! System-tray icon and menu (spec 0002, "Tray icon").
 //!
 //! The menu is rebuilt by [`spawn_refresher`] whenever what it shows (the
-//! Character list, the Active Character, whether the Client Log was found)
-//! changes, so level-ups keep it current. Menu building never happens while
-//! the shared state is locked: Tauri runs menu operations on the main thread,
-//! which may itself be waiting for that lock.
+//! Character list, the Active Character, whether the Client Log was found,
+//! the Act Timer's state and hotkeys) changes, so level-ups and timer changes
+//! keep it current. Menu building never happens while the shared state is
+//! locked: Tauri runs menu operations on the main thread, which may itself be
+//! waiting for that lock.
+//!
+//! Timer actions and Character selection go to the reader thread through the
+//! [`ActionSender`]; the menu never blocks on them.
 
-use crate::core::state::set_active_character;
-use crate::live::{self, SharedState};
+use crate::core::config::HotkeyAction;
+use crate::core::timer::{self, Actions, TimerCommand};
+use crate::live::{self, ActionSender, SharedState};
+use crate::settings;
 use std::sync::Mutex;
 use std::time::Duration;
 use tauri::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager};
 
 const TRAY_ID: &str = "main";
-pub const SET_LEVEL_LABEL: &str = "set-level";
 const CHARACTER_PREFIX: &str = "character:";
 const REFRESH_INTERVAL: Duration = Duration::from_millis(250);
 
@@ -28,20 +32,47 @@ struct MenuModel {
     characters: Vec<(String, String, u32)>,
     /// Name of the Active Character, if it is a known Character.
     active: Option<String>,
+    /// The timer block; `None` while the Act Timer Module is off.
+    timer: Option<TimerMenu>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct TimerMenu {
+    actions: Actions,
+    /// Manual pause on: show Resume instead of Pause.
+    paused: bool,
+    /// The Active Character has no Run: show Start Run instead of Reset Run.
+    show_start: bool,
+    /// The Current Run is finished: show Undo Finish instead of Finish Run.
+    finished: bool,
+    pause_hotkey: String,
+    finish_hotkey: String,
 }
 
 impl MenuModel {
     fn of(shared: &SharedState) -> Self {
         let s = live::lock(shared);
+        let state = &s.state;
+        let timer = s.config.act_timer.enabled.then(|| TimerMenu {
+            actions: timer::available_actions(state),
+            paused: state.timer.manual_pause,
+            show_start: state
+                .active_character
+                .as_deref()
+                .is_some_and(|a| state.timer.latest_run_of(a).is_none()),
+            finished: timer::current_run(state).is_some_and(|r| r.is_finished()),
+            pause_hotkey: s.config.hotkey_text(HotkeyAction::Pause),
+            finish_hotkey: s.config.hotkey_text(HotkeyAction::Finish),
+        });
         MenuModel {
             log_found: s.log_found,
-            characters: s
-                .state
+            characters: state
                 .characters_by_recency()
                 .into_iter()
                 .map(|c| (c.name.clone(), c.class.clone(), c.level))
                 .collect(),
-            active: s.state.active_character().map(|c| c.name.clone()),
+            active: state.active_character().map(|c| c.name.clone()),
+            timer,
         }
     }
 }
@@ -112,6 +143,15 @@ fn menu_text(text: &str) -> String {
     text.replace('&', "&&")
 }
 
+/// `Label (Ctrl+Shift+P)`, or just `Label` without a hotkey.
+fn with_hotkey(label: &str, hotkey: &str) -> String {
+    if hotkey.is_empty() {
+        label.to_string()
+    } else {
+        format!("{label} ({hotkey})")
+    }
+}
+
 fn build_menu(app: &AppHandle, model: &MenuModel) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
     if !model.log_found {
@@ -122,7 +162,6 @@ fn build_menu(app: &AppHandle, model: &MenuModel) -> tauri::Result<Menu<tauri::W
             false,
             None::<&str>,
         )?)?;
-        menu.append(&PredefinedMenuItem::separator(app)?)?;
     }
 
     let characters = Submenu::with_id(app, "characters", "Active Character", true)?;
@@ -147,19 +186,33 @@ fn build_menu(app: &AppHandle, model: &MenuModel) -> tauri::Result<Menu<tauri::W
         )?)?;
     }
     menu.append(&characters)?;
-
-    let set_level = match &model.active {
-        Some(_) => MenuItem::with_id(app, "set-level", "Set level\u{2026}", true, None::<&str>)?,
-        None => MenuItem::with_id(
-            app,
-            "set-level",
-            "Set level\u{2026} (no Active Character)",
-            false,
-            None::<&str>,
-        )?,
-    };
-    menu.append(&set_level)?;
+    menu.append(&MenuItem::with_id(app, "settings", "Settings\u{2026}", true, None::<&str>)?)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
+
+    if let Some(t) = &model.timer {
+        let a = t.actions;
+        let pause = if t.paused {
+            MenuItem::with_id(app, "timer:resume", with_hotkey("Resume timer", &t.pause_hotkey), a.resume, None::<&str>)?
+        } else {
+            MenuItem::with_id(app, "timer:pause", with_hotkey("Pause timer", &t.pause_hotkey), a.pause, None::<&str>)?
+        };
+        menu.append(&pause)?;
+        if t.show_start {
+            menu.append(&MenuItem::with_id(app, "timer:start", "Start Run", a.start_run, None::<&str>)?)?;
+        } else {
+            let reset = Submenu::with_id(app, "timer:reset-menu", "Reset Run", a.reset)?;
+            reset.append(&MenuItem::with_id(app, "timer:reset", "Confirm reset", a.reset, None::<&str>)?)?;
+            menu.append(&reset)?;
+        }
+        let finish = if t.finished {
+            MenuItem::with_id(app, "timer:undo", "Undo Finish", a.undo_finish, None::<&str>)?
+        } else {
+            MenuItem::with_id(app, "timer:finish", with_hotkey("Finish Run", &t.finish_hotkey), a.finish, None::<&str>)?
+        };
+        menu.append(&finish)?;
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+    }
+
     menu.append(&MenuItem::with_id(app, "open-config", "Open config folder", true, None::<&str>)?)?;
     menu.append(&MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?)?;
     Ok(menu)
@@ -167,32 +220,33 @@ fn build_menu(app: &AppHandle, model: &MenuModel) -> tauri::Result<Menu<tauri::W
 
 fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     let id = event.id().as_ref();
-    match id {
-        "quit" => app.exit(0), // the exit handler in main.rs saves state.json
-        "open-config" => open_config_folder(app),
-        "set-level" => open_set_level_window(app),
-        _ => {
-            if let Some(name) = id.strip_prefix(CHARACTER_PREFIX) {
-                select_character(app, name);
-            }
+    let command = match id {
+        "quit" => {
+            app.exit(0); // the exit handler in main.rs saves state.json
+            return;
         }
-    }
-}
-
-fn select_character(app: &AppHandle, name: &str) {
-    let shared = app.state::<SharedState>().inner().clone();
-    if live::update_state(&shared, |s| set_active_character(s, name)) {
-        live::save(&shared);
-        emit_view_model(app, &shared);
-    }
-    // Clicking toggles the check mark by itself; rebuild to show the truth.
+        "open-config" => {
+            open_config_folder(app);
+            return;
+        }
+        "settings" => {
+            settings::open_window(app);
+            return;
+        }
+        "timer:pause" => TimerCommand::Pause,
+        "timer:resume" => TimerCommand::Resume,
+        "timer:reset" => TimerCommand::ResetRun,
+        "timer:start" => TimerCommand::StartRun,
+        "timer:finish" => TimerCommand::Finish { run_id: None },
+        "timer:undo" => TimerCommand::UndoFinish,
+        _ => match id.strip_prefix(CHARACTER_PREFIX) {
+            Some(name) => TimerCommand::SelectCharacter { name: name.to_string() },
+            None => return,
+        },
+    };
+    app.state::<ActionSender>().send(command);
+    // Clicking toggles a check mark by itself; rebuild to show the truth.
     invalidate(app);
-}
-
-/// Pushes the current view model to the Overlay right away.
-pub fn emit_view_model(app: &AppHandle, shared: &SharedState) {
-    let vm = live::lock(shared).view_model();
-    let _ = app.emit_to("overlay", "view-model", vm);
 }
 
 fn open_config_folder(app: &AppHandle) {
@@ -207,38 +261,4 @@ fn open_config_folder(app: &AppHandle) {
     if let Err(e) = std::process::Command::new("explorer.exe").arg(&dir).spawn() {
         eprintln!("exiles-friend: cannot open Explorer: {e}");
     }
-}
-
-/// Opens (or focuses) the Set level window. This one may take focus: the user
-/// opens it deliberately.
-fn open_set_level_window(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(SET_LEVEL_LABEL) {
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-        return;
-    }
-    // Creating a webview from a menu event handler can deadlock on Windows
-    // (WebView2); build it from another thread.
-    let app = app.clone();
-    std::thread::spawn(move || {
-        let result = WebviewWindowBuilder::new(
-            &app,
-            SET_LEVEL_LABEL,
-            WebviewUrl::App("set-level.html".into()),
-        )
-        .title("Exiles Friend: Set level")
-        .inner_size(320.0, 176.0)
-        .resizable(false)
-        .maximizable(false)
-        .minimizable(false)
-        .center()
-        .focused(true)
-        .always_on_top(true)
-        .theme(Some(tauri::Theme::Dark))
-        .background_color(tauri::window::Color(24, 21, 18, 255))
-        .build();
-        if let Err(e) = result {
-            eprintln!("exiles-friend: cannot open the Set level window: {e}");
-        }
-    });
 }

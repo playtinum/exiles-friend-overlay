@@ -1,9 +1,16 @@
-//! Thin Win32 glue: foreground detection, hotkey state, window styles, registry.
+//! Thin Win32 glue: foreground detection, process check, key state, clocks,
+//! window styles, registry. Reads no game memory and sends no input (ADR 0002).
 
-use crate::core::hotkey::MoveHotkey;
+use crate::core::hotkey::{ActionHotkey, MoveHotkey};
+use crate::core::timer::{TimePoint, Wall};
 use std::path::PathBuf;
-use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND};
+use std::sync::Mutex;
+use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, INVALID_HANDLE_VALUE, SYSTEMTIME};
+use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
 use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+use windows_sys::Win32::System::SystemInformation::{GetLocalTime, GetTickCount64};
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcessId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION,
@@ -25,37 +32,105 @@ pub fn hotkey_held(key: MoveHotkey) -> bool {
         && (!key.alt || key_down(VK_MENU))
 }
 
-/// Keeps the overlay from ever taking focus away from the game.
-pub fn make_non_activating(hwnd: HWND) {
-    unsafe {
-        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        SetWindowLongPtrW(
-            hwnd,
-            GWL_EXSTYLE,
-            style | (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize,
-        );
+/// True while the action hotkey's key and exactly its modifiers are down (an
+/// extra Ctrl, Shift or Alt means no match).
+pub fn action_hotkey_down(key: ActionHotkey) -> bool {
+    key_down(key.key.to_vk())
+        && key.ctrl == key_down(VK_CONTROL)
+        && key.shift == key_down(VK_SHIFT)
+        && key.alt == key_down(VK_MENU)
+}
+
+/// Now, as a timer time point: local wall clock and `GetTickCount64()` (the
+/// clock of the Client Log's `<ticks>` column; verified for spec 0002).
+pub fn now() -> TimePoint {
+    let mut st: SYSTEMTIME = unsafe { std::mem::zeroed() };
+    unsafe { GetLocalTime(&mut st) };
+    let wall = Wall::new(
+        i64::from(st.wYear),
+        u32::from(st.wMonth),
+        u32::from(st.wDay),
+        u32::from(st.wHour),
+        u32::from(st.wMinute),
+        u32::from(st.wSecond),
+    )
+    .unwrap_or_default();
+    TimePoint {
+        wall,
+        ticks: Some(unsafe { GetTickCount64() }),
     }
 }
 
-/// True when the foreground window belongs to a PoE2 client process
-/// (PathOfExile*.exe) or to this overlay itself.
-pub fn foreground_is_game_or_self() -> bool {
+/// Milliseconds of OS uptime, for hotkey timing.
+pub fn tick_ms() -> u64 {
+    unsafe { GetTickCount64() }
+}
+
+/// Keeps an Overlay window from ever taking focus away from the game and
+/// out of Alt+Tab: sets `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` if either is
+/// missing. The window library rewrites the extended style from its own
+/// flags whenever one changes (e.g. click-through on and off), which drops
+/// `WS_EX_TOOLWINDOW` (and `WS_EX_NOACTIVATE` unless the window is created
+/// non-focusable), so the overlay loop calls this on every pass. Returns
+/// whether it had to change the style.
+pub fn ensure_non_activating(hwnd: HWND) -> bool {
+    let wanted = (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize;
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if style & wanted == wanted {
+            return false;
+        }
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | wanted);
+        true
+    }
+}
+
+fn is_game_exe(file_name: &str) -> bool {
+    file_name.to_ascii_lowercase().starts_with("pathofexile")
+}
+
+/// Who owns the foreground window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Foreground {
+    /// A PoE2 client process (`PathOfExile*.exe`).
+    Game,
+    /// This app (the Overlay or the Settings window).
+    OwnApp,
+    Other,
+}
+
+/// The last foreground process and what it was, so the 50 ms loop does not
+/// open the process every time.
+static FOREGROUND_CACHE: Mutex<Option<(u32, Foreground)>> = Mutex::new(None);
+
+pub fn foreground() -> Foreground {
     unsafe {
         let hwnd = GetForegroundWindow();
         if hwnd.is_null() {
-            return false;
+            return Foreground::Other;
         }
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, &mut pid);
         if pid == 0 {
-            return false;
+            return Foreground::Other;
         }
         if pid == GetCurrentProcessId() {
-            return true;
+            return Foreground::OwnApp;
         }
-        process_file_name(pid)
-            .map(|n| n.to_ascii_lowercase().starts_with("pathofexile"))
-            .unwrap_or(false)
+        let mut cache = FOREGROUND_CACHE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((cached_pid, kind)) = *cache {
+            if cached_pid == pid {
+                return kind;
+            }
+        }
+        let kind = match process_file_name(pid) {
+            Some(name) if is_game_exe(&name) => Foreground::Game,
+            Some(_) => Foreground::Other,
+            // Not cached: the process may be starting up or access may vary.
+            None => return Foreground::Other,
+        };
+        *cache = Some((pid, kind));
+        kind
     }
 }
 
@@ -74,6 +149,32 @@ fn process_file_name(pid: u32) -> Option<String> {
         }
         let path = String::from_utf16_lossy(&buf[..len as usize]);
         path.rsplit(['\\', '/']).next().map(str::to_owned)
+    }
+}
+
+/// Whether any `PathOfExile*.exe` process exists (process names only, via a
+/// Toolhelp snapshot). `true` if the snapshot fails, so a failure never
+/// pauses the display.
+pub fn game_process_running() -> bool {
+    unsafe {
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snapshot == INVALID_HANDLE_VALUE || snapshot.is_null() {
+            return true;
+        }
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut found = false;
+        let mut ok = Process32FirstW(snapshot, &mut entry) != 0;
+        while ok {
+            let len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
+            if is_game_exe(&String::from_utf16_lossy(&entry.szExeFile[..len])) {
+                found = true;
+                break;
+            }
+            ok = Process32NextW(snapshot, &mut entry) != 0;
+        }
+        CloseHandle(snapshot);
+        found
     }
 }
 

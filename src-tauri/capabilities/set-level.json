@@ -1,5 +1,0 @@
-{
-  "identifier": "set-level",
-  "windows": ["set-level"],
-  "permissions": ["allow-get-set-level-info", "allow-save-level", "allow-close-set-level"]
-}

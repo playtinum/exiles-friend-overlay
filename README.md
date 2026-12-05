@@ -1,8 +1,13 @@
 # Exiles Friend
 
-A small, unobtrusive overlay for Path of Exile 2 on Windows. While you play, a single-line badge shows the current Area, its Area Level, your Character Level, the Safe Zone and your XP Multiplier, coloured green, yellow or red when an XP Penalty applies. Everything it knows comes from the game's Client Log.
+A small, unobtrusive overlay for Path of Exile 2 on Windows. It is a set of **Modules**, each a compact badge row you can switch on and off:
 
-See [GLOSSARY.md](GLOSSARY.md) for the terms used here and [spec 0001](docs/spec/0001-xp-penalty-overlay.md) for the full behaviour.
+- **XP Penalty**: the current Area, its Area Level, your Character Level, the Safe Zone and your XP Multiplier, coloured green, yellow or red when an XP Penalty applies.
+- **Act Timer**: how much Game Time the Current Run has spent in the current Act and in total (`Act 2 · 0:47:12 · Run 2:05:40`). Act Times are recorded per Character and listed in Settings, so you can compare campaign Runs.
+
+Everything it knows comes from the game's Client Log.
+
+See [GLOSSARY.md](GLOSSARY.md) for the terms used here, [spec 0001](docs/spec/0001-xp-penalty-overlay.md) and [spec 0002](docs/spec/0002-modules-settings-act-timer.md) for the full behaviour.
 
 ## Prerequisites
 
@@ -19,32 +24,65 @@ npm run tauri dev     # run a development build
 npm run tauri build   # build an optimised executable (src-tauri\target\release\exiles-friend.exe)
 ```
 
-Run the Rust tests with `cargo test` in `src-tauri`. The web UI also runs standalone in a browser with mocked data: open `src/index.html` (all badge states) or `src/set-level.html`.
+Run the Rust tests with `cargo test` in `src-tauri`. The web UI also runs standalone in a browser with mocked data (serve `src/` with any static file server): `index.html` shows every Overlay state (each Module window as its own frame), `index.html?mock=<name>` one state, `settings.html?mock=<name>` the Settings window (`default`, `no-active-character`, `config-error`, `timer-off`, `unbound-run`, `finished-run`, `long-history`).
 
 ## Using it
 
-- The badge is visible only while the game is the foreground window, and mouse clicks pass through it to the game.
-- Hold **Ctrl+Shift** (configurable) to drag the badge; its position is remembered.
-- The tray icon menu lets you pick the **Active Character**, **Set level…** manually, **Open config folder** and **Quit**.
+- The Overlay is visible only while the game is the foreground window, and mouse clicks pass through it to the game. Each enabled Module has its own small badge window; by default the Act Timer sits right below the XP Penalty badge. A Module you switch off has no window at all.
+- Hold **Ctrl+Shift** (configurable) and drag each badge wherever you want it; every badge remembers its own position. (Updating from a build with one shared window keeps the XP Penalty badge where it was and puts the Act Timer right below it.)
+- The tray icon menu has **Active Character**, **Settings…**, the Act Timer items (Pause/Resume timer, Reset Run ▸ Confirm reset or Start Run, Finish Run or Undo Finish), **Open config folder** and **Quit**.
+- **Settings** has the Module switches, the Active Character and a manual Character Level (the old Set level), the Current Run with its Act Times, the Act Timer buttons and hotkeys, and the History of all Runs (finish, delete, or assign a Run to another Character with **Belongs to**).
+
+### Act Timer
+
+- A Run starts by itself when a new Character enters the first Area of Act 1 (on the opening line of the Wounded Man). It is bound to the Character named in the first level 2 line in Act 1, which then becomes the Active Character.
+- Game Time counts while you are in game, including towns, hideouts, loading screens, alt-tab and AFK. It stops at character select, when the game is closed or crashes, and while you pause it.
+- Entering a higher Act for the first time starts that Act's time (a Split); going back to a lower Act keeps counting on the highest Act reached.
+- **Select your Character before playing.** The Client Log cannot tell which of your Characters you play: Game Time always goes to the Active Character's Run. Pick the Character in the tray or in Settings, best at character select, before you enter the game with another Character.
+- Hotkeys work only while the Act Timer is on and the game is in front. They are only observed, never sent or blocked, so the game still sees the keys:
+
+| Hotkey | Default | Action |
+|---|---|---|
+| Pause/Resume | `Ctrl+Shift+P` | on press |
+| Reset Run (or Start Run) | `Ctrl+Shift+R` | hold 1 second; the row shows `Hold to reset` with a filling bar |
+| Finish Run | `Ctrl+Shift+F` | hold 1 second; the row shows `Hold to finish` |
+
+After Reset or Start Run the row shows `Starts in next Area`, and the new Run starts with the next Area you enter.
 
 ## Configuration
 
-Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional and only read (create it yourself; the tray's Open config folder opens the folder). Changes apply while running. Example:
+Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional. The Settings window writes it (only the keys it changes; everything else in the file is kept), and you can edit it by hand: changes apply while running. If it is not valid JSON, the defaults are used and Settings shows an error instead of overwriting it. Example:
 
 ```json
 {
   "clientLogPath": "E:\\Games\\Path of Exile 2\\logs\\Client.txt",
-  "moveHotkey": "Ctrl+Shift"
+  "moveHotkey": "Ctrl+Shift",
+  "modules": {
+    "xpPenalty": { "enabled": true },
+    "actTimer": {
+      "enabled": true,
+      "pauseHotkey": "Ctrl+Shift+P",
+      "resetHotkey": "Ctrl+Shift+R",
+      "finishHotkey": "Ctrl+Shift+F"
+    }
+  }
 }
 ```
 
 | Key | Meaning | Default |
 |---|---|---|
 | `clientLogPath` | Full path to `Client.txt`, overriding Steam auto-detection. | auto-detect via Steam |
-| `moveHotkey` | Modifiers to hold while dragging the badge: a `+`-joined list of `Ctrl`, `Shift`, `Alt` (case-insensitive). Invalid values mean the default. | `Ctrl+Shift` |
+| `moveHotkey` | Modifiers to hold while dragging the Overlay badges: a `+`-joined list of `Ctrl`, `Shift`, `Alt` (case-insensitive). Invalid values mean the default. | `Ctrl+Shift` |
+| `modules.xpPenalty.enabled` | Show the XP Penalty badge. | `true` |
+| `modules.actTimer.enabled` | Show the Act Timer badge, its tray items and enable its hotkeys. | `true` |
+| `modules.actTimer.pauseHotkey` | Pause/resume on press. | `"Ctrl+Shift+P"` |
+| `modules.actTimer.resetHotkey` | Reset Run (or Start Run) when held 1 s. | `"Ctrl+Shift+R"` |
+| `modules.actTimer.finishHotkey` | Finish Run when held 1 s. | `"Ctrl+Shift+F"` |
 
-`state.json` in the same folder is written by the app (known Characters, Active Character, badge position, read position in the Client Log). Deleting it resets that state.
+An action hotkey is modifiers (`Ctrl`, `Shift`, `Alt`, at least one) plus one key (`A`–`Z`, `0`–`9`, `F1`–`F24`), e.g. `Ctrl+Alt+F9`. An empty string disables it; an invalid value means the default.
+
+`state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
 
 ## Privacy
 
-Exiles Friend reads game data only from the Client Log ([ADR 0002](docs/adr/0002-client-log-is-the-only-game-data-source.md)). It never reads game memory, modifies game files or sends input to the game. The Client Log also contains private chat: it is processed locally only, never uploaded, and only derived state (Characters, levels, current Area, read position) is stored in `state.json`.
+Exiles Friend reads game data only from the Client Log ([ADR 0002](docs/adr/0002-client-log-is-the-only-game-data-source.md)). It never reads game memory, modifies game files or sends input to the game. To know whether the game is still running, it checks the names of running processes. The Client Log also contains private chat: it is processed locally only, never uploaded, and only derived state (Characters, levels, current Area, Runs and Act Times, read position) is stored in `state.json`.

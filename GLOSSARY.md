@@ -1,6 +1,6 @@
 # Exiles Friend
 
-A lightweight in-game overlay for Path of Exile 2 (PoE1 is out of scope). It surfaces information derived from the game's client log while you play; the first feature tells you whether your Character suffers an XP Penalty in the current Area.
+A lightweight in-game overlay for Path of Exile 2 (PoE1 is out of scope). It surfaces information derived from the game's client log while you play; its Modules tell you whether your Character suffers an XP Penalty in the current Area and how much Game Time each Act of a Run took.
 
 ## Language
 
@@ -21,6 +21,14 @@ _Avoid_: Zone name, scene name
 **Area Level**:
 The monster level of an Area; the level that XP Penalty is measured against.
 _Avoid_: Zone level, monster level, map tier
+
+**Act**:
+A numbered chapter of the PoE2 campaign; every campaign Area belongs to one Act (Areas of Act 2 have Area IDs starting with `G2_`). Hideouts and special Areas belong to no Act.
+_Avoid_: Chapter, part, stage
+
+**Client Session**:
+One lifetime of the game client as recorded in the Client Log, from launching the game until it exits or crashes.
+_Avoid_: Game session, login, run (for this)
 
 ### Character
 
@@ -62,11 +70,45 @@ _Avoid_: XP rate, efficiency, penalty percent
 The Character Level a curated leveling guide advises having when entering a specific campaign Area, accounting for the Areas that follow; it may sit above the Safe Zone's lower bound. Not every Area has one.
 _Avoid_: Best level, target level, ideal level
 
+### Campaign timing
+
+**Game Time**:
+Time during which the game client is open and the Character is in game, including towns, loading screens and alt-tab; character select, a closed game and user pauses do not count.
+_Avoid_: Playtime, IGT, real time
+
+**Run**:
+One Character's timed playthrough of the campaign, from its first entry into Act 1 until the user finishes it. A new Run begins only with a new Character.
+_Avoid_: Speedrun, attempt, playthrough, session
+
+**Current Run**:
+The Run that Game Time is credited to at the moment; normally the Active Character's latest Run.
+_Avoid_: Active Run, open Run
+
+**Split**:
+The moment a Run first enters the next Act, which ends the previous Act's Act Time. Returning to an earlier Act is not a Split.
+_Avoid_: Checkpoint, lap, segment
+
+**Act Time**:
+The Game Time a Run spent from its Split into an Act until its Split into the next Act, or until the Run was finished.
+_Avoid_: Act duration, lap time, split time
+
+**Run Time**:
+The total Game Time of a Run: the sum of its Act Times.
+_Avoid_: Total time, playtime, IGT
+
 ### Tool
 
 **Overlay**:
-The always-on-top, click-through window Exiles Friend draws over the game.
+The always-on-top, click-through badges Exiles Friend draws over the game, one window per enabled Module.
 _Avoid_: HUD, widget, app window
+
+**Module**:
+A self-contained part of the Overlay with its own badge (in its own window, placed independently) and its own settings that the user can switch on and off, e.g. XP Penalty or Act Timer.
+_Avoid_: Plugin, widget, feature, panel
+
+**Settings**:
+The window, opened from the tray, where the user switches Modules on and off and changes their settings.
+_Avoid_: Options, preferences, config window (`config.json` is the file some settings are stored in)
 
 **Client Log**:
 The text log the PoE2 client writes while running (`Client.txt`), the overlay's sole source of game information.

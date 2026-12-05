@@ -1,10 +1,277 @@
-//! The view model pushed to the web UI. Its camelCase JSON shape is the
-//! contract with the UI (see `view_model_json_shape` test).
+//! The view models pushed to the web UI: the Overlay's rows (one object per
+//! Module, `null` when the Module is off) and the Settings window's model.
+//! Their camelCase JSON shapes are the contract with the UI (see the
+//! `*_json_shape` tests).
 
+use super::config::ModuleId;
 use super::recommended::recommended_level;
 use super::state::State;
+use super::timer::{self, ActTime, Actions, PauseReason, TimerDisplay, TimerStatus, TimePoint};
 use super::xp::{safe_zone, xp_multiplier};
 use serde::Serialize;
+
+/// What the Overlay shows: one row per enabled Module. Each Module window
+/// receives only its own part (see [`OverlayViewModel::row`]).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayViewModel {
+    pub xp_penalty: Option<XpPenaltyRow>,
+    pub act_timer: Option<ActTimerRow>,
+}
+
+impl OverlayViewModel {
+    /// One Module's part: the payload of the `view-model` event sent to
+    /// that Module's window (`None` while the Module is off).
+    pub fn row(&self, module: ModuleId) -> Option<ModuleRow> {
+        match module {
+            ModuleId::XpPenalty => self.xp_penalty.clone().map(ModuleRow::XpPenalty),
+            ModuleId::ActTimer => self.act_timer.clone().map(ModuleRow::ActTimer),
+        }
+    }
+}
+
+/// One Module's row, serialised as the bare row object.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum ModuleRow {
+    XpPenalty(XpPenaltyRow),
+    ActTimer(ActTimerRow),
+}
+
+/// Hold feedback of the Act Timer's reset or finish hotkey.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum HoldKind {
+    Reset,
+    Finish,
+}
+
+/// What a Module window asks for once its event listeners are registered
+/// (`get_overlay_window`): which Module it shows and the current values of
+/// everything its events carry. Events that arrive later win.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayWindowModel {
+    pub module: ModuleId,
+    /// As the `view-model` event.
+    pub row: Option<ModuleRow>,
+    /// As `overlay-visible`.
+    pub visible: bool,
+    /// As `edit-mode`.
+    pub edit: bool,
+    /// As `hotkey-hold`; only ever set for the Act Timer.
+    pub hold: Option<HoldKind>,
+}
+
+/// The Act Timer row. While `status` is `running`, the UI adds the time
+/// since it received the row to both values.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ActTimerRow {
+    pub status: TimerStatus,
+    pub pause_reason: Option<PauseReason>,
+    pub act: Option<u32>,
+    pub act_ms: u64,
+    pub run_ms: u64,
+}
+
+impl From<&TimerDisplay> for ActTimerRow {
+    fn from(d: &TimerDisplay) -> Self {
+        ActTimerRow {
+            status: d.status,
+            pause_reason: d.pause_reason,
+            act: d.act,
+            act_ms: d.act_ms,
+            run_ms: d.run_ms,
+        }
+    }
+}
+
+/// Builds the Overlay view model. `xp_message` replaces the XP Penalty row's
+/// content (e.g. "Client Log not found").
+pub fn build_overlay_view_model(
+    state: &State,
+    timer: &TimerDisplay,
+    xp_enabled: bool,
+    timer_enabled: bool,
+    xp_message: Option<&str>,
+) -> OverlayViewModel {
+    OverlayViewModel {
+        xp_penalty: xp_enabled.then(|| match xp_message {
+            Some(m) => XpPenaltyRow::message(m),
+            None => build_xp_penalty_row(state),
+        }),
+        act_timer: timer_enabled.then(|| ActTimerRow::from(timer)),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Settings window model
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SettingsModel {
+    pub client_log_found: bool,
+    pub config_error: Option<String>,
+    /// Most recently seen first.
+    pub characters: Vec<CharacterEntry>,
+    pub active_character: Option<String>,
+    pub xp_penalty: ModuleSettings,
+    pub act_timer: ActTimerSettings,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CharacterEntry {
+    pub name: String,
+    pub class: String,
+    pub level: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModuleSettings {
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ActTimerSettings {
+    pub enabled: bool,
+    pub hotkeys: HotkeyTexts,
+    pub row: ActTimerRow,
+    pub current_run: Option<CurrentRunEntry>,
+    pub actions: Actions,
+    /// All Runs, newest first.
+    pub history: Vec<HistoryEntry>,
+}
+
+/// Effective hotkeys as text (`""` when disabled).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct HotkeyTexts {
+    pub pause: String,
+    pub reset: String,
+    pub finish: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CurrentRunEntry {
+    pub run_id: String,
+    /// `None` while unbound (`New Character`).
+    pub character: Option<String>,
+    pub class: Option<String>,
+    pub acts: Vec<ActTime>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum HistoryStatus {
+    Current,
+    Unfinished,
+    Finished,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryEntry {
+    pub run_id: String,
+    pub character: Option<String>,
+    pub class: Option<String>,
+    /// `YYYY-MM-DDTHH:MM:SS`.
+    pub started_at: String,
+    pub finished_at: Option<String>,
+    pub status: HistoryStatus,
+    pub acts: Vec<ActTime>,
+    pub run_ms: u64,
+}
+
+/// Inputs of the Settings model that are not in [`State`].
+pub struct SettingsInputs<'a> {
+    pub client_log_found: bool,
+    pub config_error: Option<&'a str>,
+    pub xp_enabled: bool,
+    pub timer_enabled: bool,
+    pub hotkeys: HotkeyTexts,
+}
+
+/// Builds the Settings model. `timer` is the display at `now` (see
+/// [`timer::display`]); `now` is also used for the running Current Run in
+/// the history (`None` = without the open interval).
+pub fn build_settings_model(
+    state: &State,
+    timer: &TimerDisplay,
+    now: Option<&TimePoint>,
+    inputs: SettingsInputs<'_>,
+) -> SettingsModel {
+    let current_run = timer::current_run(state);
+    let mut runs: Vec<&timer::Run> = state.timer.runs.iter().collect();
+    // Newest first; stable for equal start times (later added first).
+    runs.reverse();
+    runs.sort_by(|a, b| b.started_at.cmp(&a.started_at));
+    let history = runs
+        .into_iter()
+        .map(|run| {
+            let is_current = current_run.is_some_and(|c| c.id == run.id);
+            let (acts, run_ms) = if is_current {
+                (timer.acts.clone(), timer.run_ms)
+            } else {
+                timer::run_times(state, run, now)
+            };
+            HistoryEntry {
+                run_id: run.id.clone(),
+                character: run.character.clone(),
+                class: run.class.clone(),
+                started_at: run.started_at.to_iso(),
+                finished_at: run.finished.as_ref().map(|f| f.at.to_iso()),
+                status: if is_current {
+                    HistoryStatus::Current
+                } else if run.is_finished() {
+                    HistoryStatus::Finished
+                } else {
+                    HistoryStatus::Unfinished
+                },
+                acts,
+                run_ms,
+            }
+        })
+        .collect();
+    SettingsModel {
+        client_log_found: inputs.client_log_found,
+        config_error: inputs.config_error.map(str::to_string),
+        characters: state
+            .characters_by_recency()
+            .into_iter()
+            .map(|c| CharacterEntry {
+                name: c.name.clone(),
+                class: c.class.clone(),
+                level: c.level,
+            })
+            .collect(),
+        active_character: state.active_character().map(|c| c.name.clone()),
+        xp_penalty: ModuleSettings {
+            enabled: inputs.xp_enabled,
+        },
+        act_timer: ActTimerSettings {
+            enabled: inputs.timer_enabled,
+            hotkeys: inputs.hotkeys,
+            row: ActTimerRow::from(timer),
+            current_run: current_run.map(|run| CurrentRunEntry {
+                run_id: run.id.clone(),
+                character: run.character.clone(),
+                class: run.class.clone(),
+                acts: timer.acts.clone(),
+            }),
+            actions: timer::available_actions(state),
+            history,
+        },
+    }
+}
+
+// ---------------------------------------------------------------------------
+// XP Penalty row
+// ---------------------------------------------------------------------------
 
 /// Shown while no Area has been seen yet.
 pub const WAITING_MESSAGE: &str = "Waiting for Path of Exile 2";
@@ -41,7 +308,7 @@ pub struct SafeZone {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ViewModel {
+pub struct XpPenaltyRow {
     pub area_name: Option<String>,
     /// `None` in towns/hideouts.
     pub area_level: Option<u32>,
@@ -62,10 +329,10 @@ pub struct ViewModel {
     pub message: Option<String>,
 }
 
-impl ViewModel {
+impl XpPenaltyRow {
     /// A neutral badge showing only `message` (e.g. "Client Log not found").
     pub fn message(message: &str) -> Self {
-        ViewModel {
+        XpPenaltyRow {
             area_name: None,
             area_level: None,
             character_level: None,
@@ -81,19 +348,19 @@ impl ViewModel {
 }
 
 /// Builds the view model for the Active Character in the current Area.
-pub fn build_view_model(state: &State) -> ViewModel {
+pub fn build_xp_penalty_row(state: &State) -> XpPenaltyRow {
     let character_level = state.active_character().map(|c| c.level);
     let Some(area) = &state.current_area else {
-        return ViewModel {
+        return XpPenaltyRow {
             character_level,
-            ..ViewModel::message(WAITING_MESSAGE)
+            ..XpPenaltyRow::message(WAITING_MESSAGE)
         };
     };
 
     let area_name = Some(area.area_name.clone().unwrap_or_else(|| area.area_id.clone()));
 
     if area.is_town_or_hideout() {
-        return ViewModel {
+        return XpPenaltyRow {
             area_name,
             area_level: None,
             character_level,
@@ -114,7 +381,7 @@ pub fn build_view_model(state: &State) -> ViewModel {
         .zip(character_level)
         .is_some_and(|(rec, l)| f64::from(l) < rec);
 
-    ViewModel {
+    XpPenaltyRow {
         area_name,
         area_level: Some(area.area_level),
         character_level,
@@ -132,7 +399,7 @@ pub fn build_view_model(state: &State) -> ViewModel {
 mod tests {
     use super::*;
     use crate::core::parser::LogEvent;
-    use crate::core::state::{reduce, set_active_character};
+    use crate::core::state::reduce;
     use serde_json::json;
 
     fn level_up(name: &str, level: u32) -> LogEvent {
@@ -147,6 +414,7 @@ mod tests {
         LogEvent::AreaGenerated {
             area_level: level,
             area_id: id.into(),
+            seed: None,
         }
     }
 
@@ -156,16 +424,150 @@ mod tests {
         }
     }
 
-    fn vm(events: impl IntoIterator<Item = LogEvent>) -> ViewModel {
-        build_view_model(&events.into_iter().fold(State::default(), reduce))
+    #[test]
+    fn view_model_json_shape() {
+        use crate::core::timer::{display, Wall};
+        let state = [level_up("Me", 6), area(7, "G1_7"), named("Cemetery of the Eternals")]
+            .into_iter()
+            .fold(State::default(), reduce);
+        let now = TimePoint { wall: Wall::parse_iso("2026-12-03T10:00:00").unwrap(), ticks: None };
+        let d = display(&state, Some(&now), true);
+        let v = serde_json::to_value(build_overlay_view_model(&state, &d, true, true, None)).unwrap();
+        assert_eq!(
+            v,
+            json!({
+                "xpPenalty": {
+                    "areaName": "Cemetery of the Eternals",
+                    "areaLevel": 7,
+                    "characterLevel": 6,
+                    "safeZone": {"min": 4, "max": 10},
+                    "xpMultiplier": 1.0,
+                    "recommendedLevel": 5.0,
+                    "belowRecommended": false,
+                    "isTown": false,
+                    "state": "green",
+                    "message": null
+                },
+                "actTimer": {
+                    "status": "noRun",
+                    "pauseReason": null,
+                    "act": null,
+                    "actMs": 0,
+                    "runMs": 0
+                }
+            })
+        );
+        // A Module that is off is null; the message replaces the XP row.
+        let v = serde_json::to_value(build_overlay_view_model(&state, &d, true, false, Some("Client Log not found"))).unwrap();
+        assert_eq!(v["actTimer"], serde_json::Value::Null);
+        assert_eq!(v["xpPenalty"]["message"], "Client Log not found");
+        let v = serde_json::to_value(build_overlay_view_model(&state, &d, false, true, None)).unwrap();
+        assert_eq!(v["xpPenalty"], serde_json::Value::Null);
     }
 
-    fn to_json(vm: &ViewModel) -> serde_json::Value {
+    #[test]
+    fn each_module_window_gets_only_its_row() {
+        use crate::core::timer::{display, Wall};
+        let state = [level_up("Me", 6), area(7, "G1_7"), named("Cemetery of the Eternals")]
+            .into_iter()
+            .fold(State::default(), reduce);
+        let now = TimePoint { wall: Wall::parse_iso("2026-12-03T10:00:00").unwrap(), ticks: None };
+        let d = display(&state, Some(&now), true);
+        let vm = build_overlay_view_model(&state, &d, true, true, None);
+        let full = serde_json::to_value(&vm).unwrap();
+        // The `view-model` payload of each window is exactly its part.
+        assert_eq!(serde_json::to_value(vm.row(ModuleId::XpPenalty)).unwrap(), full["xpPenalty"]);
+        assert_eq!(serde_json::to_value(vm.row(ModuleId::ActTimer)).unwrap(), full["actTimer"]);
+        let off = build_overlay_view_model(&state, &d, false, true, None);
+        assert_eq!(off.row(ModuleId::XpPenalty), None);
+
+        let window = OverlayWindowModel {
+            module: ModuleId::ActTimer,
+            row: vm.row(ModuleId::ActTimer),
+            visible: true,
+            edit: false,
+            hold: Some(HoldKind::Reset),
+        };
+        assert_eq!(
+            serde_json::to_value(window).unwrap(),
+            json!({
+                "module": "actTimer",
+                "row": {"status": "noRun", "pauseReason": null, "act": null, "actMs": 0, "runMs": 0},
+                "visible": true,
+                "edit": false,
+                "hold": "reset"
+            })
+        );
+        assert_eq!(serde_json::to_value(HoldKind::Finish).unwrap(), json!("finish"));
+    }
+
+    #[test]
+    fn settings_model_json_shape() {
+        use crate::core::timer::{display, Wall};
+        let tp = |s: &str, ticks: u64| Some(TimePoint { wall: Wall::parse_iso(s).unwrap(), ticks: Some(ticks) });
+        let state = crate::core::state::reduce_batch(
+            State::default(),
+            [
+                (LogEvent::AreaGenerated { area_level: 1, area_id: "G1_1".into(), seed: Some(111) }, tp("2026-12-03T10:00:30", 30_000)),
+                (LogEvent::NewCharacterGreeting, tp("2026-12-03T10:00:42", 42_000)),
+                (LogEvent::LevelUp { name: "Newbie".into(), class: "Witch".into(), level: 2 }, tp("2026-12-03T10:01:30", 90_000)),
+                (LogEvent::AreaGenerated { area_level: 13, area_id: "G2_1".into(), seed: Some(222) }, tp("2026-12-03T11:00:00", 3_600_000)),
+            ],
+        );
+        let now = tp("2026-12-03T11:47:12", 3_600_000 + 2_832_000).unwrap();
+        let d = display(&state, Some(&now), true);
+        let model = build_settings_model(
+            &state,
+            &d,
+            Some(&now),
+            SettingsInputs {
+                client_log_found: true,
+                config_error: None,
+                xp_enabled: true,
+                timer_enabled: true,
+                hotkeys: HotkeyTexts { pause: "Ctrl+Shift+P".into(), reset: "Ctrl+Shift+R".into(), finish: "Ctrl+Shift+F".into() },
+            },
+        );
+        let acts = json!([{"act": 1, "ms": 3570000}, {"act": 2, "ms": 2832000}]);
+        assert_eq!(
+            serde_json::to_value(model).unwrap(),
+            json!({
+                "clientLogFound": true,
+                "configError": null,
+                "characters": [{"name": "Newbie", "class": "Witch", "level": 2}],
+                "activeCharacter": "Newbie",
+                "xpPenalty": {"enabled": true},
+                "actTimer": {
+                    "enabled": true,
+                    "hotkeys": {"pause": "Ctrl+Shift+P", "reset": "Ctrl+Shift+R", "finish": "Ctrl+Shift+F"},
+                    "row": {"status": "running", "pauseReason": null, "act": 2, "actMs": 2832000, "runMs": 6402000},
+                    "currentRun": {"runId": "2026-12-03T10:00:30#111", "character": "Newbie", "class": "Witch", "acts": acts},
+                    "actions": {"pause": true, "resume": false, "reset": true, "startRun": false, "finish": true, "undoFinish": false},
+                    "history": [{
+                        "runId": "2026-12-03T10:00:30#111",
+                        "character": "Newbie",
+                        "class": "Witch",
+                        "startedAt": "2026-12-03T10:00:30",
+                        "finishedAt": null,
+                        "status": "current",
+                        "acts": acts,
+                        "runMs": 6402000
+                    }]
+                }
+            })
+        );
+    }
+
+    fn vm(events: impl IntoIterator<Item = LogEvent>) -> XpPenaltyRow {
+        build_xp_penalty_row(&events.into_iter().fold(State::default(), reduce))
+    }
+
+    fn to_json(vm: &XpPenaltyRow) -> serde_json::Value {
         serde_json::to_value(vm).unwrap()
     }
 
     #[test]
-    fn view_model_json_shape() {
+    fn xp_penalty_row_json_shape() {
         let v = vm([
             level_up("Me", 6),
             area(7, "G1_7"),
@@ -300,7 +702,7 @@ mod tests {
 
     #[test]
     fn no_area_yet_shows_waiting_message() {
-        let v = build_view_model(&State::default());
+        let v = build_xp_penalty_row(&State::default());
         assert_eq!(v.state, BadgeState::Neutral);
         assert_eq!(v.message.as_deref(), Some(WAITING_MESSAGE));
         assert_eq!(v.area_name, None);
@@ -309,7 +711,7 @@ mod tests {
     #[test]
     fn client_log_not_found_message() {
         assert_eq!(
-            to_json(&ViewModel::message(CLIENT_LOG_NOT_FOUND_MESSAGE)),
+            to_json(&XpPenaltyRow::message(CLIENT_LOG_NOT_FOUND_MESSAGE)),
             json!({
                 "areaName": null,
                 "areaLevel": null,
@@ -330,9 +732,9 @@ mod tests {
         let s = [level_up("Me", 7), level_up("Friend", 30), area(7, "G1_7")]
             .into_iter()
             .fold(State::default(), reduce);
-        assert_eq!(build_view_model(&s).character_level, Some(7));
-        let s = set_active_character(s, "Friend");
-        let v = build_view_model(&s);
+        assert_eq!(build_xp_penalty_row(&s).character_level, Some(7));
+        let s = State { active_character: Some("Friend".into()), ..s };
+        let v = build_xp_penalty_row(&s);
         assert_eq!(v.character_level, Some(30));
         assert_eq!(v.state, BadgeState::Red);
     }

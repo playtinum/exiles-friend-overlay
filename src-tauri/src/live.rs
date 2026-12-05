@@ -1,20 +1,35 @@
-//! Live Client Log pipeline (spec 0001, "Reading strategy"): a background
-//! thread that locates the Client Log, catches up once, then tails it every
-//! 250 ms, applies events to the shared state, pushes view-model changes to
-//! the UI and persists `state.json`.
+//! Live Client Log pipeline (spec 0001 "Reading strategy", spec 0002
+//! "Replay, persistence of the timer and determinism"): a background thread
+//! that locates the Client Log, rebuilds the timer once if needed, catches
+//! up, then tails the log every 250 ms, applies events and user actions to
+//! the shared state, pushes view-model changes to the UI and persists
+//! `state.json`.
+//!
+//! User actions (tray, hotkeys, Settings) arrive through an [`ActionSender`].
+//! The reader first reads all lines present in the Client Log, then applies
+//! the action stamped with the time point of the user's action and records
+//! it with the log offset reached, so a replay reproduces it.
 //!
 //! [`save`] is the only place that writes `state.json`; the reader thread,
-//! the tray, the Set level window, the Overlay position and the exit handler
-//! all go through it.
+//! the Settings window, the Module window positions and the exit handler all go
+//! through it.
 
+use crate::core::config::{Config, ModuleId};
+use crate::core::hotkey::ActTimerHotkeys;
 use crate::core::locator;
-use crate::core::parser::{parse_line, parse_timestamp, LogEvent};
+use crate::core::parser::parse_timestamp;
+use crate::core::replay::{rebuild_timer, LineFeeder};
 use crate::core::state::{reduce_batch, State};
 use crate::core::tailer::Tailer;
-use crate::core::view_model::{build_view_model, ViewModel, CLIENT_LOG_NOT_FOUND_MESSAGE};
-use crate::persist::{self, LogPosition, OverlayPosition, SavedState};
+use crate::core::timer::{self, apply_user_event, TimePoint, TimerCommand, TimerDisplay, TimerState, UserEvent};
+use crate::core::view_model::{
+    build_overlay_view_model, build_settings_model, HoldKind, HotkeyTexts, ModuleRow, OverlayViewModel,
+    OverlayWindowModel, SettingsInputs, SettingsModel, CLIENT_LOG_NOT_FOUND_MESSAGE,
+};
+use crate::persist::{self, LogPosition, ModulePositions, SavedState};
 use crate::platform;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -23,10 +38,12 @@ const POLL_INTERVAL: Duration = Duration::from_millis(250);
 const LOCATE_INTERVAL: Duration = Duration::from_secs(5);
 /// Minimum time between two `state.json` writes by the reader thread.
 const SAVE_INTERVAL: Duration = Duration::from_secs(1);
+/// How long a Settings command waits for the reader to apply its action.
+const ACTION_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// State shared between the reader thread, Tauri commands, the tray and the
 /// window glue.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Shared {
     pub state: State,
     /// `false` once the locator has found no Client Log.
@@ -37,20 +54,42 @@ pub struct Shared {
     /// has polled, then the reader's current one. Always consistent with
     /// `state` (both are updated under the same lock).
     pub log: Option<LogPosition>,
-    /// Where the user last dragged the Overlay, if anywhere.
-    pub overlay_position: Option<OverlayPosition>,
+    /// Where the user last dragged each Module window.
+    pub overlay_positions: ModulePositions,
+    /// What the Module windows currently show besides their rows (written by
+    /// the overlay loop, read by `get_overlay_window`).
+    pub overlay_flags: OverlayFlags,
+    /// The effective `config.json` (defaults when missing or malformed).
+    pub config: Config,
+    /// Shown in Settings when `config.json` is malformed.
+    pub config_error: Option<String>,
+    /// Process check (every 2 s): a `PathOfExile*.exe` process exists.
+    pub game_process_present: bool,
+    /// The stored timer must be rebuilt from the Client Log first.
+    timer_needs_rebuild: bool,
     /// `%APPDATA%\ExilesFriend`; no persistence if `None`.
     data_dir: Option<PathBuf>,
 }
 
 impl Shared {
     pub fn new(saved: SavedState, data_dir: Option<PathBuf>) -> Self {
+        let (config, config_error) = data_dir
+            .as_deref()
+            .map(persist::load_config_checked)
+            .unwrap_or_default();
+        let mut state = saved.state;
+        timer::normalize(&mut state);
         Shared {
-            state: saved.state,
+            state,
             log_found: true, // until the locator says otherwise
             dirty: false,
             log: saved.log,
-            overlay_position: saved.overlay_position,
+            overlay_positions: saved.overlay_positions,
+            overlay_flags: OverlayFlags::default(),
+            config,
+            config_error,
+            game_process_present: true, // until the first process check
+            timer_needs_rebuild: saved.timer_needs_rebuild,
             data_dir,
         }
     }
@@ -59,11 +98,80 @@ impl Shared {
         self.data_dir.as_deref()
     }
 
-    pub fn view_model(&self) -> ViewModel {
-        if self.log_found {
-            build_view_model(&self.state)
-        } else {
-            ViewModel::message(CLIENT_LOG_NOT_FOUND_MESSAGE)
+    pub fn hotkeys(&self) -> ActTimerHotkeys {
+        self.config.act_timer.hotkeys
+    }
+
+    fn timer_display(&self, now: Option<&TimePoint>) -> TimerDisplay {
+        timer::display(&self.state, now, self.game_process_present)
+    }
+
+    /// The Overlay view model now.
+    pub fn view_model(&self) -> OverlayViewModel {
+        self.view_model_at(Some(&platform::now()))
+    }
+
+    /// `now = None`: without the running time (for change detection).
+    fn view_model_at(&self, now: Option<&TimePoint>) -> OverlayViewModel {
+        build_overlay_view_model(
+            &self.state,
+            &self.timer_display(now),
+            self.config.xp_penalty.enabled,
+            self.config.act_timer.enabled,
+            (!self.log_found).then_some(CLIENT_LOG_NOT_FOUND_MESSAGE),
+        )
+    }
+
+    /// The Settings window model now.
+    pub fn settings_model(&self) -> SettingsModel {
+        self.settings_model_at(Some(&platform::now()))
+    }
+
+    fn settings_model_at(&self, now: Option<&TimePoint>) -> SettingsModel {
+        use crate::core::config::HotkeyAction;
+        build_settings_model(
+            &self.state,
+            &self.timer_display(now),
+            now,
+            SettingsInputs {
+                client_log_found: self.log_found,
+                config_error: self.config_error.as_deref(),
+                xp_enabled: self.config.xp_penalty.enabled,
+                timer_enabled: self.config.act_timer.enabled,
+                hotkeys: HotkeyTexts {
+                    pause: self.config.hotkey_text(HotkeyAction::Pause),
+                    reset: self.config.hotkey_text(HotkeyAction::Reset),
+                    finish: self.config.hotkey_text(HotkeyAction::Finish),
+                },
+            },
+        )
+    }
+}
+
+/// The Module windows' state besides their rows, the same for every window
+/// (`hold` only matters to the Act Timer).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OverlayFlags {
+    /// Shown (CSS opacity), as the `overlay-visible` event.
+    pub visible: bool,
+    /// The move hotkey is held, as the `edit-mode` event.
+    pub edit: bool,
+    /// As the `hotkey-hold` event.
+    pub hold: Option<HoldKind>,
+}
+
+impl Shared {
+    /// What a Module window loads once its event listeners are registered.
+    pub fn overlay_window_model(&self, module: ModuleId) -> OverlayWindowModel {
+        OverlayWindowModel {
+            module,
+            row: self.view_model().row(module),
+            visible: self.overlay_flags.visible,
+            edit: self.overlay_flags.edit,
+            hold: match module {
+                ModuleId::ActTimer => self.overlay_flags.hold,
+                ModuleId::XpPenalty => None,
+            },
         }
     }
 }
@@ -74,7 +182,7 @@ pub fn lock(shared: &SharedState) -> MutexGuard<'_, Shared> {
     shared.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Applies `f` to the state (e.g. a tray action) and marks it dirty if it
+/// Applies `f` to the state (e.g. a level override) and marks it dirty if it
 /// changed. Returns whether it changed.
 pub fn update_state(shared: &SharedState, f: impl FnOnce(State) -> State) -> bool {
     let mut s = lock(shared);
@@ -96,7 +204,9 @@ pub fn save(shared: &SharedState) -> bool {
     let saved = SavedState {
         state: s.state.clone(),
         log: s.log.clone(),
-        overlay_position: s.overlay_position,
+        overlay_positions: s.overlay_positions,
+        legacy_overlay_position: None,
+        timer_needs_rebuild: false,
     };
     match persist::save_state(&dir, &saved) {
         Ok(()) => {
@@ -110,47 +220,141 @@ pub fn save(shared: &SharedState) -> bool {
     }
 }
 
-/// Starts the reader thread; `publish` is called with each changed view model.
-pub fn spawn(shared: SharedState, publish: impl Fn(&ViewModel) + Send + 'static) {
+/// Re-reads `config.json` into the shared state. Returns whether the
+/// effective config (or its error) changed.
+pub fn reload_config(shared: &SharedState) -> bool {
+    let Some(dir) = lock(shared).data_dir.clone() else {
+        return false;
+    };
+    let (config, error) = persist::load_config_checked(&dir);
+    let mut s = lock(shared);
+    if s.config == config && s.config_error == error {
+        return false;
+    }
+    if s.config.move_hotkey != config.move_hotkey {
+        eprintln!("exiles-friend: move hotkey is now {:?}", config.move_hotkey);
+    }
+    s.config = config;
+    s.config_error = error;
+    true
+}
+
+// ---------------------------------------------------------------------------
+// User actions
+// ---------------------------------------------------------------------------
+
+/// A user action on its way to the reader thread.
+pub struct ActionRequest {
+    pub command: TimerCommand,
+    /// When the user acted.
+    pub at: TimePoint,
+    pub reply: Option<Sender<Result<(), String>>>,
+}
+
+/// Sends user actions to the reader thread (tray, hotkeys, Settings).
+#[derive(Clone)]
+pub struct ActionSender(Arc<Mutex<Sender<ActionRequest>>>);
+
+impl ActionSender {
+    /// Fire and forget (tray, hotkeys): never blocks.
+    pub fn send(&self, command: TimerCommand) {
+        let request = ActionRequest {
+            command,
+            at: platform::now(),
+            reply: None,
+        };
+        let _ = self.0.lock().unwrap_or_else(|e| e.into_inner()).send(request);
+    }
+
+    /// Waits until the reader applied the action (Settings commands; call
+    /// from a worker thread, not the main thread).
+    pub fn request(&self, command: TimerCommand) -> Result<(), String> {
+        let (tx, rx) = mpsc::channel();
+        let request = ActionRequest {
+            command,
+            at: platform::now(),
+            reply: Some(tx),
+        };
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .send(request)
+            .map_err(|_| "The Client Log reader is not running.".to_string())?;
+        rx.recv_timeout(ACTION_TIMEOUT)
+            .unwrap_or_else(|_| Err("The Client Log reader did not respond.".into()))
+    }
+}
+
+pub fn action_channel() -> (ActionSender, Receiver<ActionRequest>) {
+    let (tx, rx) = mpsc::channel();
+    (ActionSender(Arc::new(Mutex::new(tx))), rx)
+}
+
+// ---------------------------------------------------------------------------
+// Reader thread
+// ---------------------------------------------------------------------------
+
+/// Where the reader pushes changes.
+pub trait Publisher: Send + 'static {
+    /// One Module window's row changed (`None`: the Module is off).
+    fn overlay(&self, module: ModuleId, row: Option<ModuleRow>);
+    /// Whether the Settings window is open (its model is only built then).
+    fn settings_open(&self) -> bool;
+    fn settings(&self, model: &SettingsModel);
+}
+
+/// Starts the reader thread.
+pub fn spawn(shared: SharedState, actions: Receiver<ActionRequest>, publisher: impl Publisher) {
     std::thread::Builder::new()
         .name("client-log".into())
-        .spawn(move || Reader::new(shared, publish).run())
+        .spawn(move || Reader::new(shared, actions, publisher).run())
         .expect("spawn Client Log reader thread");
 }
 
 struct Reader<P> {
     shared: SharedState,
     data_dir: Option<PathBuf>,
-    publish: P,
+    publisher: P,
+    actions: Receiver<ActionRequest>,
     tailer: Option<Tailer>,
+    feeder: LineFeeder,
+    /// First-line time of the file being tailed (`log.openedAt`).
+    opened_at: Option<String>,
     caught_up: bool,
     last_locate: Option<Instant>,
     last_save: Option<Instant>,
-    last_published: Option<ViewModel>,
+    /// Change keys (view models without the running time) last published.
+    last_overlay: Option<OverlayViewModel>,
+    last_settings: Option<SettingsModel>,
 }
 
-impl<P: Fn(&ViewModel)> Reader<P> {
-    fn new(shared: SharedState, publish: P) -> Self {
-        let (last_published, data_dir) = {
-            let s = lock(&shared);
-            (Some(s.view_model()), s.data_dir.clone())
-        };
+impl<P: Publisher> Reader<P> {
+    fn new(shared: SharedState, actions: Receiver<ActionRequest>, publisher: P) -> Self {
+        let data_dir = lock(&shared).data_dir.clone();
         Reader {
             shared,
             data_dir,
-            publish,
+            publisher,
+            actions,
             tailer: None,
+            feeder: LineFeeder::default(),
+            opened_at: None,
             caught_up: false,
             last_locate: None,
             last_save: None,
-            last_published,
+            last_overlay: None,
+            last_settings: None,
         }
     }
 
     fn run(mut self) {
         loop {
             self.step();
-            std::thread::sleep(POLL_INTERVAL);
+            match self.actions.recv_timeout(POLL_INTERVAL) {
+                Ok(request) => self.apply_action(request),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => std::thread::sleep(POLL_INTERVAL),
+            }
         }
     }
 
@@ -165,31 +369,71 @@ impl<P: Fn(&ViewModel)> Reader<P> {
             self.poll();
         }
         self.save_if_due();
+        self.publish_if_changed();
     }
 
     fn locate(&mut self) {
         self.last_locate = Some(Instant::now());
-        let found = locate_client_log(self.data_dir.as_deref());
-        match &found {
-            Some(path) => self.start_tailing(path),
-            None => {
-                lock(&self.shared).log_found = false;
-                self.publish_if_changed();
-            }
+        match locate_client_log(self.data_dir.as_deref()) {
+            Some(path) => self.start_tailing(&path),
+            None => lock(&self.shared).log_found = false,
         }
     }
 
     fn start_tailing(&mut self, path: &Path) {
         let len = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+        let opened_at = first_line_time(path);
         let stored = lock(&self.shared).log.clone();
-        let offset = LogPosition::resume_offset(stored.as_ref(), path, len);
+        let offset = LogPosition::resume_offset(stored.as_ref(), path, len, opened_at.as_deref());
         eprintln!(
             "exiles-friend: Client Log at {} ({len} bytes), reading from offset {offset}",
             path.display()
         );
+        self.rebuild_timer_if_needed(path, offset);
+        self.opened_at = opened_at;
         self.tailer = Some(Tailer::new(path, offset));
+        self.feeder = LineFeeder::default();
         self.caught_up = false;
         lock(&self.shared).log_found = true;
+    }
+
+    /// Spec 0002 "Rebuild": replays the Client Log up to `offset` (where the
+    /// rest of the state continues) to rebuild a missing or outdated timer.
+    /// With `offset == 0` the normal catch-up builds everything at once.
+    fn rebuild_timer_if_needed(&mut self, path: &Path, offset: u64) {
+        let stored = {
+            let mut s = lock(&self.shared);
+            if !std::mem::take(&mut s.timer_needs_rebuild) {
+                return;
+            }
+            // Keep stored Runs (long-lived records); start everything else fresh.
+            let runs = std::mem::take(&mut s.state.timer.runs);
+            s.state.timer = TimerState {
+                runs,
+                ..TimerState::default()
+            };
+            s.dirty = true;
+            if offset == 0 {
+                return;
+            }
+            s.state.clone()
+        };
+        let started = Instant::now();
+        match rebuild_timer(&stored, path, offset) {
+            Ok((rebuilt, stats)) => {
+                let mut s = lock(&self.shared);
+                s.state.timer = rebuilt.timer;
+                timer::normalize(&mut s.state);
+                s.dirty = true;
+                eprintln!(
+                    "exiles-friend: timer rebuilt from {} lines up to offset {offset} in {} ms: {} Runs",
+                    stats.lines,
+                    started.elapsed().as_millis(),
+                    stats.runs
+                );
+            }
+            Err(e) => eprintln!("exiles-friend: cannot rebuild the timer: {e}"),
+        }
     }
 
     fn poll(&mut self) {
@@ -197,28 +441,31 @@ impl<P: Fn(&ViewModel)> Reader<P> {
             return;
         };
         let started = Instant::now();
-        let mut events: Vec<(LogEvent, Option<String>)> = Vec::new();
-        match tailer.poll(|line| {
-            if let Some(event) = parse_line(line) {
-                events.push((event, parse_timestamp(line)));
-            }
-        }) {
+        let mut events = Vec::new();
+        let feeder = &mut self.feeder;
+        match tailer.poll(|line| feeder.line(line, &mut events)) {
             Ok(outcome) => {
+                feeder.end_of_poll(&mut events);
+                if outcome.restarted {
+                    eprintln!("exiles-friend: Client Log shrank, re-reading from offset 0");
+                    self.opened_at = first_line_time(tailer.path());
+                }
                 let position = LogPosition {
                     path: tailer.path().to_path_buf(),
                     offset: tailer.line_offset(),
                     size: outcome.file_len,
+                    opened_at: self.opened_at.clone(),
                 };
-                if outcome.restarted {
-                    eprintln!("exiles-friend: Client Log shrank, re-reading from offset 0");
-                }
                 {
                     let mut shared = lock(&self.shared);
+                    if outcome.restarted {
+                        timer::on_log_restart(&mut shared.state);
+                    }
                     if !events.is_empty() {
                         let before = shared.state.clone();
                         let state = std::mem::take(&mut shared.state);
                         shared.state = reduce_batch(state, events);
-                        if shared.state != before {
+                        if changed_beyond_last_line(&before, &shared.state) {
                             shared.dirty = true;
                         }
                     }
@@ -233,9 +480,50 @@ impl<P: Fn(&ViewModel)> Reader<P> {
                     );
                     self.save();
                 }
-                self.publish_if_changed();
             }
             Err(_) => self.relocate_if_due(),
+        }
+    }
+
+    /// Spec 0002 "Manual actions": read what is in the Client Log, then
+    /// apply the action at the offset reached, save and publish right away.
+    fn apply_action(&mut self, request: ActionRequest) {
+        if self.tailer.is_some() {
+            self.poll();
+        }
+        let offset = self
+            .tailer
+            .as_ref()
+            .map(Tailer::line_offset)
+            .or_else(|| lock(&self.shared).log.as_ref().map(|l| l.offset))
+            .unwrap_or(0);
+        let result = {
+            let mut s = lock(&self.shared);
+            match timer::resolve(&s.state, &request.command) {
+                Ok(actions) => {
+                    for action in actions {
+                        let state = std::mem::take(&mut s.state);
+                        s.state = apply_user_event(
+                            state,
+                            UserEvent {
+                                action,
+                                at: request.at,
+                                log_offset: offset,
+                            },
+                        );
+                    }
+                    s.dirty = true;
+                    Ok(())
+                }
+                Err(e) => Err(e),
+            }
+        };
+        if result.is_ok() {
+            self.save();
+        }
+        self.publish_if_changed();
+        if let Some(reply) = request.reply {
+            let _ = reply.send(result);
         }
     }
 
@@ -254,11 +542,35 @@ impl<P: Fn(&ViewModel)> Reader<P> {
         }
     }
 
+    /// Pushes the view models when anything but the running time changed.
     fn publish_if_changed(&mut self) {
-        let vm = lock(&self.shared).view_model();
-        if self.last_published.as_ref() != Some(&vm) {
-            (self.publish)(&vm);
-            self.last_published = Some(vm);
+        let settings_open = self.publisher.settings_open();
+        let (overlay, settings) = {
+            let s = lock(&self.shared);
+            let key = s.view_model_at(None);
+            let overlay = (self.last_overlay.as_ref() != Some(&key)).then(|| (s.view_model(), key));
+            let settings = if settings_open {
+                let key = s.settings_model_at(None);
+                (self.last_settings.as_ref() != Some(&key)).then(|| (s.settings_model(), key))
+            } else {
+                self.last_settings = None;
+                None
+            };
+            (overlay, settings)
+        };
+        if let Some((vm, key)) = overlay {
+            // Only the windows whose part changed hear about it.
+            for module in ModuleId::ALL {
+                let unchanged = self.last_overlay.as_ref().is_some_and(|last| last.row(module) == key.row(module));
+                if !unchanged {
+                    self.publisher.overlay(module, vm.row(module));
+                }
+            }
+            self.last_overlay = Some(key);
+        }
+        if let Some((model, key)) = settings {
+            self.publisher.settings(&model);
+            self.last_settings = Some(key);
         }
     }
 
@@ -275,6 +587,21 @@ impl<P: Fn(&ViewModel)> Reader<P> {
         self.last_save = Some(Instant::now());
         save(&self.shared);
     }
+}
+
+/// `lastLineAt` changes alone do not mark the state dirty (spec 0002).
+fn changed_beyond_last_line(before: &State, after: &State) -> bool {
+    if before.timer.last_line_at == after.timer.last_line_at {
+        return before != after;
+    }
+    let mut before = before.clone();
+    before.timer.last_line_at = after.timer.last_line_at;
+    before != *after
+}
+
+/// The wall time of the file's first line (`log.openedAt`).
+fn first_line_time(path: &Path) -> Option<String> {
+    Tailer::first_line(path).and_then(|line| parse_timestamp(&line))
 }
 
 /// Config override first, then Steam auto-detection. The config is re-read on

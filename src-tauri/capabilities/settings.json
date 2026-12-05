@@ -1,0 +1,17 @@
+{
+  "identifier": "settings",
+  "windows": ["settings"],
+  "permissions": [
+    "core:event:default",
+    "allow-get-settings",
+    "allow-set-module-enabled",
+    "allow-set-hotkey",
+    "allow-select-character",
+    "allow-save-level",
+    "allow-timer-action",
+    "allow-assign-run",
+    "allow-delete-run",
+    "allow-delete-unfinished-runs",
+    "allow-close-settings"
+  ]
+}

@@ -1,0 +1,381 @@
+//! `config.json` (spec 0001 and spec 0002, "Persistence"): user preferences,
+//! hand-editable and also written by the Settings window.
+//!
+//! Reading is lenient per key: a wrong type or value means that key's
+//! default, never an empty config. Writing changes only the keys being set
+//! and keeps every other key and their order. Both are pure here; the file
+//! system part is in `persist.rs`.
+
+use super::hotkey::{ActTimerHotkeys, ActionHotkey, MoveHotkey};
+use serde::Serialize;
+use serde_json::{Map, Value};
+use std::path::PathBuf;
+
+/// Shown in Settings when `config.json` is not valid JSON.
+pub const CONFIG_MALFORMED_MESSAGE: &str =
+    "config.json is not valid JSON. Fix or delete it to change settings here.";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Config {
+    /// Overrides Steam auto-detection of the Client Log.
+    pub client_log_path: Option<PathBuf>,
+    /// Modifiers that make the Overlay draggable while held, e.g.
+    /// `"Ctrl+Shift"` (the default). Invalid values mean the default.
+    pub move_hotkey: MoveHotkey,
+    pub xp_penalty: XpPenaltyConfig,
+    pub act_timer: ActTimerConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct XpPenaltyConfig {
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ActTimerConfig {
+    pub enabled: bool,
+    /// Effective hotkeys: parsed, defaults for invalid values, deduplicated.
+    pub hotkeys: ActTimerHotkeys,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            client_log_path: None,
+            move_hotkey: MoveHotkey::default(),
+            xp_penalty: XpPenaltyConfig { enabled: true },
+            act_timer: ActTimerConfig {
+                enabled: true,
+                hotkeys: ActTimerHotkeys::default(),
+            },
+        }
+    }
+}
+
+/// The Modules. Each enabled Module has its own Overlay window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ModuleId {
+    XpPenalty,
+    ActTimer,
+}
+
+impl ModuleId {
+    pub const ALL: [ModuleId; 2] = [ModuleId::XpPenalty, ModuleId::ActTimer];
+
+    pub fn parse(s: &str) -> Option<ModuleId> {
+        match s {
+            "xpPenalty" => Some(ModuleId::XpPenalty),
+            "actTimer" => Some(ModuleId::ActTimer),
+            _ => None,
+        }
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            ModuleId::XpPenalty => "xpPenalty",
+            ModuleId::ActTimer => "actTimer",
+        }
+    }
+}
+
+/// The Act Timer's hotkey actions, in priority order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HotkeyAction {
+    Pause,
+    Reset,
+    Finish,
+}
+
+impl HotkeyAction {
+    pub const ALL: [HotkeyAction; 3] = [HotkeyAction::Pause, HotkeyAction::Reset, HotkeyAction::Finish];
+
+    pub fn parse(s: &str) -> Option<HotkeyAction> {
+        match s {
+            "pause" => Some(HotkeyAction::Pause),
+            "reset" => Some(HotkeyAction::Reset),
+            "finish" => Some(HotkeyAction::Finish),
+            _ => None,
+        }
+    }
+
+    /// The key under `modules.actTimer`.
+    pub fn config_key(self) -> &'static str {
+        match self {
+            HotkeyAction::Pause => "pauseHotkey",
+            HotkeyAction::Reset => "resetHotkey",
+            HotkeyAction::Finish => "finishHotkey",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            HotkeyAction::Pause => "Pause/Resume",
+            HotkeyAction::Reset => "Reset",
+            HotkeyAction::Finish => "Finish",
+        }
+    }
+
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+impl Config {
+    /// Whether a Module is switched on (it then has an Overlay window).
+    pub fn module_enabled(&self, module: ModuleId) -> bool {
+        match module {
+            ModuleId::XpPenalty => self.xp_penalty.enabled,
+            ModuleId::ActTimer => self.act_timer.enabled,
+        }
+    }
+
+    /// The effective hotkey of an action, as shown in Settings and the tray
+    /// (`""` when disabled).
+    pub fn hotkey_text(&self, action: HotkeyAction) -> String {
+        self.act_timer.hotkeys.all()[action.index()]
+            .map(|k| k.to_string())
+            .unwrap_or_default()
+    }
+
+    /// Parses `config.json` text. `Err` for malformed JSON (or JSON that is
+    /// not an object); the caller then uses the defaults. A UTF-8 BOM is
+    /// tolerated.
+    pub fn parse(text: &str) -> Result<Config, String> {
+        let value = parse_object(text)?;
+        Ok(Config::from_value(&value))
+    }
+
+    /// Lenient per key.
+    pub fn from_value(value: &Value) -> Config {
+        let mut config = Config::default();
+        if let Some(path) = value.get("clientLogPath").and_then(Value::as_str) {
+            if !path.trim().is_empty() {
+                config.client_log_path = Some(PathBuf::from(path));
+            }
+        }
+        if let Some(text) = value.get("moveHotkey").and_then(Value::as_str) {
+            config.move_hotkey = MoveHotkey::parse_or_default(text);
+        }
+        let modules = value.get("modules");
+        let module = |name: &str| modules.and_then(|m| m.get(name));
+        let enabled = |name: &str| module(name).and_then(|m| m.get("enabled")).and_then(Value::as_bool);
+        if let Some(on) = enabled("xpPenalty") {
+            config.xp_penalty.enabled = on;
+        }
+        if let Some(on) = enabled("actTimer") {
+            config.act_timer.enabled = on;
+        }
+        let defaults = ActTimerHotkeys::default().all();
+        let mut keys = defaults;
+        for action in HotkeyAction::ALL {
+            let i = action.index();
+            let raw = module("actTimer").and_then(|m| m.get(action.config_key()));
+            keys[i] = match raw {
+                None => defaults[i],
+                Some(Value::String(text)) => ActionHotkey::parse(text).unwrap_or_else(|e| {
+                    eprintln!("exiles-friend: config.json {}: {e} Using the default.", action.config_key());
+                    defaults[i]
+                }),
+                Some(_) => defaults[i],
+            };
+        }
+        config.act_timer.hotkeys = ActTimerHotkeys {
+            pause: keys[0],
+            reset: keys[1],
+            finish: keys[2],
+        }
+        .deduplicated();
+        config
+    }
+}
+
+fn parse_object(text: &str) -> Result<Value, String> {
+    let text = text.trim_start_matches('\u{feff}');
+    match serde_json::from_str::<Value>(text) {
+        Ok(v @ Value::Object(_)) => Ok(v),
+        Ok(_) => Err("config.json is not a JSON object".into()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// Validates a hotkey typed in Settings: `Ok(text to store)` (canonical
+/// form, `""` to disable) or an error message. Refuses a hotkey that another
+/// action already uses.
+pub fn validate_hotkey(config: &Config, action: HotkeyAction, value: &str) -> Result<String, String> {
+    let Some(key) = ActionHotkey::parse(value)? else {
+        return Ok(String::new());
+    };
+    for other in HotkeyAction::ALL {
+        if other != action && config.act_timer.hotkeys.all()[other.index()] == Some(key) {
+            return Err(format!("Already used for {}.", other.label()));
+        }
+    }
+    Ok(key.to_string())
+}
+
+/// Sets keys in `config.json` text: `existing` is the current file content
+/// (`None` = no file, treated as `{}`). Each edit is a key path and the
+/// value to put there; intermediate objects are created (a non-object in the
+/// way is replaced). All other keys and their order are kept. Returns the
+/// new pretty-printed text, or an error if the existing file is malformed
+/// (it must then not be overwritten).
+pub fn set_keys(existing: Option<&str>, edits: &[(&[&str], Value)]) -> Result<String, String> {
+    let mut root = match existing {
+        Some(text) => parse_object(text).map_err(|_| CONFIG_MALFORMED_MESSAGE.to_string())?,
+        None => Value::Object(Map::new()),
+    };
+    for (path, value) in edits {
+        let Some((last, parents)) = path.split_last() else {
+            continue;
+        };
+        let mut node = &mut root;
+        for key in parents {
+            let map = node.as_object_mut().expect("objects all the way down");
+            let child = map.entry(key.to_string()).or_insert_with(|| Value::Object(Map::new()));
+            if !child.is_object() {
+                *child = Value::Object(Map::new());
+            }
+            node = child;
+        }
+        node.as_object_mut()
+            .expect("objects all the way down")
+            .insert(last.to_string(), value.clone());
+    }
+    let mut text = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
+    text.push('\n');
+    Ok(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn parse(text: &str) -> Config {
+        Config::parse(text).unwrap()
+    }
+
+    #[test]
+    fn defaults_for_a_new_install() {
+        let c = parse("{}");
+        assert_eq!(c, Config::default());
+        assert!(c.xp_penalty.enabled && c.act_timer.enabled);
+        assert!(ModuleId::ALL.iter().all(|&m| c.module_enabled(m)));
+        assert_eq!(c.hotkey_text(HotkeyAction::Pause), "Ctrl+Shift+P");
+        assert_eq!(c.hotkey_text(HotkeyAction::Reset), "Ctrl+Shift+R");
+        assert_eq!(c.hotkey_text(HotkeyAction::Finish), "Ctrl+Shift+F");
+    }
+
+    #[test]
+    fn spec_example_config() {
+        let c = parse(
+            r#"{
+              "clientLogPath": "E:\\Games\\Path of Exile 2\\logs\\Client.txt",
+              "moveHotkey": "Ctrl+Shift",
+              "modules": {
+                "xpPenalty": { "enabled": true },
+                "actTimer": { "enabled": false, "pauseHotkey": "Ctrl+Shift+P", "resetHotkey": "ctrl + alt + f9", "finishHotkey": "" }
+              }
+            }"#,
+        );
+        assert_eq!(c.client_log_path, Some(PathBuf::from(r"E:\Games\Path of Exile 2\logs\Client.txt")));
+        assert!(c.xp_penalty.enabled && !c.act_timer.enabled);
+        assert!(c.module_enabled(ModuleId::XpPenalty) && !c.module_enabled(ModuleId::ActTimer));
+        assert_eq!(c.hotkey_text(HotkeyAction::Reset), "Ctrl+Alt+F9");
+        assert_eq!(c.hotkey_text(HotkeyAction::Finish), "");
+    }
+
+    #[test]
+    fn module_ids_match_their_config_keys() {
+        for m in ModuleId::ALL {
+            assert_eq!(serde_json::to_value(m).unwrap(), json!(m.key()));
+            assert_eq!(ModuleId::parse(m.key()), Some(m));
+        }
+        assert_eq!(ModuleId::parse("overlay"), None);
+    }
+
+    #[test]
+    fn every_key_is_lenient_on_its_own() {
+        let c = parse(
+            r#"{"clientLogPath": 5, "moveHotkey": "x", "modules": {"xpPenalty": {"enabled": "no"},
+                "actTimer": {"enabled": false, "pauseHotkey": "P", "resetHotkey": 7, "finishHotkey": "Alt+F"}}}"#,
+        );
+        assert_eq!(c.client_log_path, None);
+        assert_eq!(c.move_hotkey, MoveHotkey::default());
+        assert!(c.xp_penalty.enabled); // wrong type: default
+        assert!(!c.act_timer.enabled); // still read
+        assert_eq!(c.hotkey_text(HotkeyAction::Pause), "Ctrl+Shift+P"); // invalid: default
+        assert_eq!(c.hotkey_text(HotkeyAction::Reset), "Ctrl+Shift+R");
+        assert_eq!(c.hotkey_text(HotkeyAction::Finish), "Alt+F");
+        assert_eq!(parse(r#"{"modules": 3}"#), Config::default());
+        assert_eq!(parse(r#"{"modules": {"actTimer": null}}"#), Config::default());
+    }
+
+    #[test]
+    fn duplicate_hotkeys_in_config_keep_the_first() {
+        let c = parse(r#"{"modules": {"actTimer": {"resetHotkey": "Ctrl+Shift+P"}}}"#);
+        assert_eq!(c.hotkey_text(HotkeyAction::Pause), "Ctrl+Shift+P");
+        assert_eq!(c.hotkey_text(HotkeyAction::Reset), "");
+        assert_eq!(c.hotkey_text(HotkeyAction::Finish), "Ctrl+Shift+F");
+    }
+
+    #[test]
+    fn malformed_config_is_an_error_and_bom_is_tolerated() {
+        assert!(Config::parse("{ nope").is_err());
+        assert!(Config::parse("[1, 2]").is_err());
+        assert_eq!(parse("\u{feff}{\"moveHotkey\": \"alt\"}").move_hotkey, MoveHotkey::parse("Alt").unwrap());
+    }
+
+    #[test]
+    fn settings_validates_hotkeys() {
+        let c = Config::default();
+        assert_eq!(validate_hotkey(&c, HotkeyAction::Pause, "shift+ctrl+o"), Ok("Ctrl+Shift+O".into()));
+        assert_eq!(validate_hotkey(&c, HotkeyAction::Pause, ""), Ok(String::new()));
+        // Its own current value is fine; another action's is not.
+        assert_eq!(validate_hotkey(&c, HotkeyAction::Pause, "Ctrl+Shift+P"), Ok("Ctrl+Shift+P".into()));
+        assert_eq!(validate_hotkey(&c, HotkeyAction::Pause, "ctrl+shift+r"), Err("Already used for Reset.".into()));
+        assert!(validate_hotkey(&c, HotkeyAction::Finish, "Ctrl+Q+W").is_err());
+    }
+
+    #[test]
+    fn writing_preserves_unknown_keys_and_order() {
+        let existing = "{\n  \"zeta\": 1,\n  \"clientLogPath\": \"C:\\\\x.txt\",\n  \"alpha\": {\"b\": 2, \"a\": 1},\n  \"modules\": {\"actTimer\": {\"custom\": true, \"enabled\": true}}\n}";
+        let out = set_keys(
+            Some(existing),
+            &[(&["modules", "actTimer", "enabled"], json!(false)), (&["modules", "xpPenalty", "enabled"], json!(true))],
+        )
+        .unwrap();
+        let v: Value = serde_json::from_str(&out).unwrap();
+        let keys: Vec<&String> = v.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["zeta", "clientLogPath", "alpha", "modules"]);
+        let alpha: Vec<&String> = v["alpha"].as_object().unwrap().keys().collect();
+        assert_eq!(alpha, ["b", "a"]);
+        assert_eq!(v["modules"]["actTimer"], json!({"custom": true, "enabled": false}));
+        assert_eq!(v["modules"]["xpPenalty"], json!({"enabled": true}));
+        assert_eq!(v["clientLogPath"], "C:\\x.txt");
+        // Pretty-printed with 2-space indentation.
+        assert!(out.starts_with("{\n  \"zeta\": 1,"));
+    }
+
+    #[test]
+    fn writing_without_a_file_creates_one() {
+        let out = set_keys(None, &[(&["modules", "actTimer", "pauseHotkey"], json!("Alt+P"))]).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), json!({"modules": {"actTimer": {"pauseHotkey": "Alt+P"}}}));
+        // A BOM in an existing file is tolerated (and not written back).
+        let out = set_keys(Some("\u{feff}{\"a\": 1}"), &[(&["b"], json!(2))]).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), json!({"a": 1, "b": 2}));
+    }
+
+    #[test]
+    fn writing_refuses_a_malformed_file() {
+        assert_eq!(set_keys(Some("{ nope"), &[(&["a"], json!(1))]), Err(CONFIG_MALFORMED_MESSAGE.into()));
+        assert_eq!(set_keys(Some("[]"), &[(&["a"], json!(1))]), Err(CONFIG_MALFORMED_MESSAGE.into()));
+    }
+
+    #[test]
+    fn writing_replaces_a_non_object_in_the_way() {
+        let out = set_keys(Some(r#"{"modules": 5}"#), &[(&["modules", "actTimer", "enabled"], json!(true))]).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), json!({"modules": {"actTimer": {"enabled": true}}}));
+    }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exiles Friend: Settings</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <main class="window">
+      <div id="log-hint" class="notice" hidden>Client Log not found: set clientLogPath in config.json</div>
+      <div id="config-error" class="notice error" hidden role="alert"></div>
+
+      <section class="module" id="xp-section">
+        <header>
+          <h2><span class="dot"></span>XP Penalty</h2>
+          <label class="switch" title="Show the XP Penalty row">
+            <input type="checkbox" id="xp-enabled" />
+            <span class="track"></span>
+          </label>
+        </header>
+        <div id="xp-enabled-error" class="field-error" role="alert"></div>
+        <label class="field" for="active-character">
+          <span>Active Character</span>
+          <select id="active-character"></select>
+        </label>
+        <p id="no-characters" class="muted small" hidden>No Characters known yet (level up once)</p>
+        <p class="muted small">The Client Log cannot tell which of your Characters you play. Select it here or in the tray, best at character select, or Game Time goes to the wrong Run.</p>
+        <div class="field" id="level-field">
+          <label for="level">Character Level</label>
+          <span class="inline">
+            <input id="level" type="number" min="1" max="100" step="1" />
+            <button type="button" id="level-set">Set</button>
+          </span>
+        </div>
+        <div id="level-error" class="field-error" role="alert"></div>
+      </section>
+
+      <section class="module" id="timer-section">
+        <header>
+          <h2><span class="dot"></span>Act Timer</h2>
+          <label class="switch" title="Show the Act Timer row, its tray items and hotkeys">
+            <input type="checkbox" id="timer-enabled" />
+            <span class="track"></span>
+          </label>
+        </header>
+        <div id="timer-enabled-error" class="field-error" role="alert"></div>
+
+        <div class="current" id="current-run">
+          <div class="current-head">
+            <span class="label">Current Run</span>
+            <span id="current-character" class="who"></span>
+          </div>
+          <div id="current-row" class="row-text"></div>
+          <div id="current-acts" class="acts"></div>
+          <label class="field" for="belongs-to" id="belongs-field">
+            <span>Belongs to</span>
+            <select id="belongs-to"></select>
+          </label>
+        </div>
+
+        <div class="buttons">
+          <button type="button" id="btn-pause">Pause</button>
+          <button type="button" id="btn-reset" class="danger">Reset Run</button>
+          <button type="button" id="btn-finish">Finish Run</button>
+        </div>
+        <div id="timer-error" class="field-error" role="alert"></div>
+
+        <h3>Hotkeys</h3>
+        <div class="hotkeys">
+          <label class="field" for="hk-pause"><span>Pause/Resume</span><input id="hk-pause" data-action="pause" class="hotkey" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+          <div id="hk-pause-error" class="field-error" role="alert"></div>
+          <label class="field" for="hk-reset"><span>Reset (hold 1 s)</span><input id="hk-reset" data-action="reset" class="hotkey" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+          <div id="hk-reset-error" class="field-error" role="alert"></div>
+          <label class="field" for="hk-finish"><span>Finish (hold 1 s)</span><input id="hk-finish" data-action="finish" class="hotkey" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+          <div id="hk-finish-error" class="field-error" role="alert"></div>
+        </div>
+      </section>
+
+      <section class="history-section">
+        <div class="history-head">
+          <h3>History</h3>
+          <button type="button" id="btn-delete-unfinished" class="danger small-btn">Delete unfinished Runs</button>
+        </div>
+        <div id="history-error" class="field-error" role="alert"></div>
+        <div id="history" class="history"></div>
+      </section>
+    </main>
+    <script src="timer-format.js"></script>
+    <script src="settings-mocks.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>
