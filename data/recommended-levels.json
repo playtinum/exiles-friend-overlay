@@ -27,8 +27,22 @@
   "G2_8": { "areaName": "Deshar", "recommendedLevel": 24 },
   "G2_9_1": { "areaName": "Path of Mourning", "recommendedLevel": 25 },
   "G2_9_2": { "areaName": "The Spires of Deshar", "recommendedLevel": 25 },
+  "G2_12": { "areaName": "The Dreadnought", "recommendedLevel": 26 },
   "G3_1": { "areaName": "Sandswept Marsh", "recommendedLevel": 28.5 },
   "G4_2_1": { "areaName": "Kedge Bay", "recommendedLevel": 40 },
   "G4_1_1": { "areaName": "Isle of Kin", "recommendedLevel": 41 },
-  "G4_1_2": { "areaName": "Volcanic Warrens", "recommendedLevel": 41 }
+  "G4_1_2": { "areaName": "Volcanic Warrens", "recommendedLevel": 41 },
+  "G4_3_1": { "areaName": "Whakapanu Island", "recommendedLevel": 42 },
+  "G4_3_2": { "areaName": "Singing Caverns", "recommendedLevel": 42 },
+  "G4_5_1": { "areaName": "Abandoned Prison", "recommendedLevel": 42 },
+  "G4_5_2": { "areaName": "Solitary Confinement", "recommendedLevel": 42 },
+  "G4_7": { "areaName": "Shrike Island", "recommendedLevel": 43 },
+  "G4_4_1": { "areaName": "Eye of Hinekora", "recommendedLevel": 44 },
+  "G4_4_2": { "areaName": "Halls of the Dead", "recommendedLevel": 44 },
+  "G4_8a": { "areaName": "Arastas", "recommendedLevel": 46 },
+  "G4_8b": { "areaName": "Arastas", "recommendedLevel": 46 },
+  "G4_10": { "areaName": "The Excavation", "recommendedLevel": 46 },
+  "G4_11_1a": { "areaName": "Ngakanu", "recommendedLevel": 47 },
+  "G4_11_1b": { "areaName": "Ngakanu", "recommendedLevel": 47 },
+  "G4_11_2": { "areaName": "Heart of the Tribe", "recommendedLevel": 47 }
 }

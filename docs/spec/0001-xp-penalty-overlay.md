@@ -137,8 +137,22 @@ Recommended Levels come from a curated data file, `data/recommended-levels.json`
 | G4_2_1 | Kedge Bay | 40 |
 | G4_1_1 | Isle of Kin | 41 |
 | G4_1_2 | Volcanic Warrens | 41 |
+| G2_12 | The Dreadnought | 26 |
+| G4_3_1 | Whakapanu Island | 42 |
+| G4_3_2 | Singing Caverns | 42 |
+| G4_5_1 | Abandoned Prison | 42 |
+| G4_5_2 | Solitary Confinement | 42 |
+| G4_7 | Shrike Island | 43 |
+| G4_4_1 | Eye of Hinekora | 44 |
+| G4_4_2 | Halls of the Dead | 44 |
+| G4_8a | Arastas | 46 |
+| G4_8b | Arastas | 46 |
+| G4_10 | The Excavation | 46 |
+| G4_11_1a | Ngakanu | 47 |
+| G4_11_1b | Ngakanu | 47 |
+| G4_11_2 | Heart of the Tribe | 47 |
 
-The guide also lists these Areas, but their Area IDs have not been observed yet. Add them once seen in the Client Log: Dreadnought (26), Whakapanu Island / Singing Caverns (42), Abandoned Prison / Solitary Confinement (42), Shrike Island (43), Eye of Hinekora / Halls of the Dead (44), Arastas / The Excavation (46), Ngakanu / Heart of the Tribe (47).
+The Area IDs of the last 14 rows come from poe2db.tw (Act 2 / Act 4 area pages), not from the Client Log; correct them if the Client Log shows different IDs.
 
 ## Client Log
 

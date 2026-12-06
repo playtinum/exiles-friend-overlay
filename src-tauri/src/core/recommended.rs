@@ -35,7 +35,7 @@ mod tests {
 
     #[test]
     fn data_file_has_all_spec_entries() {
-        assert_eq!(table().len(), 32);
+        assert_eq!(table().len(), 46);
     }
 
     #[test]
@@ -47,6 +47,9 @@ mod tests {
         assert_eq!(recommended_level("G2_3a"), Some(17.0));
         assert_eq!(recommended_level("G3_1"), Some(28.5));
         assert_eq!(recommended_level("G4_1_2"), Some(41.0));
+        assert_eq!(recommended_level("G2_12"), Some(26.0));
+        assert_eq!(recommended_level("G4_7"), Some(43.0));
+        assert_eq!(recommended_level("G4_11_2"), Some(47.0));
     }
 
     #[test]
