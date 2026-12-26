@@ -27,6 +27,34 @@ pub struct Config {
     pub act_timer: ActTimerConfig,
     /// Grouping of the Module windows (spec 0003).
     pub layout: LayoutConfig,
+    /// The Price Check Module (spec 0004). It has no badge, so it is not a
+    /// [`ModuleId`] and not part of the Layout.
+    pub price_check: PriceCheckConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PriceCheckConfig {
+    /// Off by default (ADR 0004).
+    pub enabled: bool,
+    /// `None`: no hotkey (disabled, or the same as an Act Timer hotkey).
+    pub hotkey: Option<ActionHotkey>,
+    /// League id as the Trade Site names it; empty: none chosen.
+    pub league: String,
+    /// Listings shown: 10 or 20.
+    pub listings: u8,
+}
+
+impl PriceCheckConfig {
+    /// `Alt+F`.
+    pub fn default_hotkey() -> ActionHotkey {
+        ActionHotkey::parse("Alt+F").ok().flatten().expect("the default Price Check hotkey is valid")
+    }
+}
+
+impl Default for PriceCheckConfig {
+    fn default() -> Self {
+        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10 }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,6 +80,7 @@ impl Default for Config {
                 hotkeys: ActTimerHotkeys::default(),
             },
             layout: LayoutConfig::default(),
+            price_check: PriceCheckConfig::default(),
         }
     }
 }
@@ -199,6 +228,28 @@ impl Config {
         }
         .deduplicated();
         config.layout = LayoutConfig::from_value(value.get("layout"));
+
+        let pc = module("priceCheck");
+        if let Some(on) = enabled("priceCheck") {
+            config.price_check.enabled = on;
+        }
+        match pc.and_then(|m| m.get("hotkey")) {
+            Some(Value::String(text)) => match ActionHotkey::parse(text) {
+                Ok(key) => config.price_check.hotkey = key,
+                Err(e) => eprintln!("exiles-friend: config.json priceCheck hotkey: {e} Using the default."),
+            },
+            _ => {}
+        }
+        // An Act Timer hotkey wins: the Price Check then has none.
+        if config.price_check.hotkey.is_some() && config.act_timer.hotkeys.all().contains(&config.price_check.hotkey) {
+            config.price_check.hotkey = None;
+        }
+        if let Some(league) = pc.and_then(|m| m.get("league")).and_then(Value::as_str) {
+            config.price_check.league = league.trim().to_string();
+        }
+        if pc.and_then(|m| m.get("listings")).and_then(Value::as_u64) == Some(20) {
+            config.price_check.listings = 20;
+        }
         config
     }
 }
@@ -222,6 +273,21 @@ pub fn validate_hotkey(config: &Config, action: HotkeyAction, value: &str) -> Re
     for other in HotkeyAction::ALL {
         if other != action && config.act_timer.hotkeys.all()[other.index()] == Some(key) {
             return Err(format!("Already used for {}.", other.label()));
+        }
+    }
+    Ok(key.to_string())
+}
+
+/// Validates the Price Check hotkey typed in Settings: `Ok(text to store)`
+/// (canonical form, `""` to disable) or an error message. Refuses a hotkey
+/// an Act Timer action uses.
+pub fn validate_price_check_hotkey(config: &Config, value: &str) -> Result<String, String> {
+    let Some(key) = ActionHotkey::parse(value)? else {
+        return Ok(String::new());
+    };
+    for action in HotkeyAction::ALL {
+        if config.act_timer.hotkeys.all()[action.index()] == Some(key) {
+            return Err(format!("Already used for {}.", action.label()));
         }
     }
     Ok(key.to_string())
@@ -406,5 +472,47 @@ mod tests {
     fn writing_replaces_a_non_object_in_the_way() {
         let out = set_keys(Some(r#"{"modules": 5}"#), &[(&["modules", "actTimer", "enabled"], json!(true))]).unwrap();
         assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), json!({"modules": {"actTimer": {"enabled": true}}}));
+    }
+
+    #[test]
+    fn price_check_defaults_to_off_with_alt_f() {
+        let c = Config::default().price_check;
+        assert!(!c.enabled);
+        assert_eq!(c.hotkey.map(|k| k.to_string()).as_deref(), Some("Alt+F"));
+        assert_eq!((c.league.as_str(), c.listings), ("", 10));
+        assert_eq!(Config::parse("{}").unwrap().price_check, c);
+    }
+
+    #[test]
+    fn price_check_keys_are_read_leniently() {
+        let c = Config::parse(
+            r#"{"modules":{"priceCheck":{"enabled":true,"hotkey":"ctrl+d","league":" Standard ","listings":20}}}"#,
+        )
+        .unwrap()
+        .price_check;
+        assert!(c.enabled);
+        assert_eq!(c.hotkey.map(|k| k.to_string()).as_deref(), Some("Ctrl+D"));
+        assert_eq!((c.league.as_str(), c.listings), ("Standard", 20));
+
+        let c = Config::parse(r#"{"modules":{"priceCheck":{"enabled":"yes","hotkey":"nonsense","league":5,"listings":15}}}"#)
+            .unwrap()
+            .price_check;
+        assert_eq!(c, PriceCheckConfig::default());
+
+        // Empty text disables the hotkey.
+        let c = Config::parse(r#"{"modules":{"priceCheck":{"hotkey":""}}}"#).unwrap().price_check;
+        assert_eq!(c.hotkey, None);
+    }
+
+    #[test]
+    fn price_check_hotkey_must_differ_from_the_act_timers() {
+        // Ctrl+Shift+P is the Act Timer's Pause hotkey by default.
+        let c = Config::parse(r#"{"modules":{"priceCheck":{"hotkey":"Ctrl+Shift+P"}}}"#).unwrap();
+        assert_eq!(c.price_check.hotkey, None);
+        let config = Config::default();
+        assert_eq!(validate_price_check_hotkey(&config, "ctrl+shift+p"), Err("Already used for Pause/Resume.".into()));
+        assert_eq!(validate_price_check_hotkey(&config, " alt + f "), Ok("Alt+F".into()));
+        assert_eq!(validate_price_check_hotkey(&config, ""), Ok(String::new()));
+        assert!(validate_price_check_hotkey(&config, "F").is_err());
     }
 }

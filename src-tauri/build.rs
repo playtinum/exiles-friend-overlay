@@ -16,6 +16,16 @@ fn main() {
             "delete_run",
             "delete_unfinished_runs",
             "close_settings",
+            "trade_search",
+            "trade_fetch",
+            "trade_leagues",
+            "open_trade_site",
+            "get_price_check",
+            "report_price_check_size",
+            "focus_price_check",
+            "close_price_check",
+            "get_price_check_settings",
+            "set_price_check",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

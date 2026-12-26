@@ -1,5 +1,7 @@
 //! Thin Win32 glue: foreground detection, process check, key state, clocks,
-//! window styles, registry. Reads no game memory and sends no input (ADR 0002).
+//! window styles, registry, opening the browser. Reads no game memory and
+//! sends no input (ADR 0002); the one input the app ever sends, the Price
+//! Check's item copy, is in `price_check.rs` (ADR 0004).
 
 use crate::core::hotkey::{ActionHotkey, MoveHotkey};
 use crate::core::layout::WindowRect;
@@ -240,4 +242,20 @@ pub fn steam_path() -> Option<PathBuf> {
     let len = units.iter().position(|&u| u == 0).unwrap_or(units.len());
     let path = String::from_utf16(&units[..len]).ok()?;
     (!path.is_empty()).then(|| PathBuf::from(path))
+}
+
+/// Opens an `https://` address in the default browser. Used only for the
+/// Trade Site's search address, which `trade.rs` builds (spec 0004).
+pub fn open_in_browser(url: &str) -> bool {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    if !url.starts_with("https://") {
+        return false;
+    }
+    let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let (verb, target) = (wide("open"), wide(url));
+    let result = unsafe {
+        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), target.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL)
+    };
+    result as isize > 32
 }

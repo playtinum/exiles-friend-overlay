@@ -1,0 +1,47 @@
+// How the Price Check page talks to the Rust side (spec 0004, "Contracts"),
+// or to a mock when the page runs in a plain browser.
+import type { TradeApi } from "./search";
+
+/** A new Price Check, as the Rust side sends it. */
+export interface CheckPayload {
+  itemText: string;
+  /** League id as the Trade Site names it; empty: none chosen. */
+  league: string;
+  listings: 10 | 20;
+}
+
+export interface Api extends TradeApi {
+  /** The last payload, for a page that loaded after its event. */
+  initial(): Promise<CheckPayload | null>;
+  onItem(handler: (payload: CheckPayload) => void): void;
+  /** The window was hidden: drop the Listings, stop anything running. */
+  onClosed(handler: () => void): void;
+  openTradeSite(league: string, query: object): Promise<void>;
+  /** The panel's height in CSS pixels, so the window fits it. */
+  reportSize(height: number): void;
+  /** A number field was clicked: the window needs the keyboard. */
+  focus(): void;
+  close(): void;
+}
+
+interface Tauri {
+  core: { invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> };
+  event: { listen<T>(event: string, handler: (e: { payload: T }) => void): Promise<unknown> };
+}
+
+export const tauri = (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
+
+export function tauriApi(t: Tauri): Api {
+  const quiet = (p: Promise<unknown>) => void p.catch(() => {});
+  return {
+    search: (league, query) => t.core.invoke("trade_search", { league, query }),
+    fetch: (searchId, ids) => t.core.invoke("trade_fetch", { searchId, ids }),
+    initial: () => t.core.invoke("get_price_check"),
+    onItem: (handler) => quiet(t.event.listen<CheckPayload>("price-check://item", (e) => handler(e.payload))),
+    onClosed: (handler) => quiet(t.event.listen("price-check://closed", () => handler())),
+    openTradeSite: (league, query) => t.core.invoke("open_trade_site", { league, query }),
+    reportSize: (height) => quiet(t.core.invoke("report_price_check_size", { height })),
+    focus: () => quiet(t.core.invoke("focus_price_check")),
+    close: () => quiet(t.core.invoke("close_price_check")),
+  };
+}

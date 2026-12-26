@@ -65,6 +65,44 @@
         <div id="level-error" class="field-error" role="alert"></div>
       </section>
 
+      <section class="module" id="price-check-section">
+        <header>
+          <h2><span class="dot"></span>Price Check</h2>
+          <label class="switch" title="Check an item's price on the trade site with a hotkey">
+            <input type="checkbox" id="pc-enabled" />
+            <span class="track"></span>
+          </label>
+        </header>
+        <div id="pc-enabled-error" class="field-error" role="alert"></div>
+        <div id="pc-consent" class="consent" hidden role="group" aria-label="Turn on Price Check">
+          <p>Price Check sends one key press to the game (its own item copy), reads the copied item from the clipboard, and sends your search to pathofexile.com, which sees your IP address. No login and no other data are sent.</p>
+          <div class="buttons">
+            <button type="button" id="pc-consent-yes">Turn on</button>
+            <button type="button" id="pc-consent-no">Cancel</button>
+          </div>
+        </div>
+        <p class="muted small">Press the hotkey in PoE2 with the cursor over an item: a window beside the cursor shows the item's rows and the cheapest listings.</p>
+        <div class="field">
+          <label for="pc-league">League</label>
+          <span class="inline">
+            <input id="pc-league" list="pc-leagues" spellcheck="false" autocomplete="off" placeholder="e.g. Standard" />
+            <button type="button" id="pc-leagues-refresh" title="Load the league names from the trade site">Refresh</button>
+          </span>
+          <datalist id="pc-leagues"></datalist>
+        </div>
+        <div id="pc-league-error" class="field-error" role="alert"></div>
+        <p id="pc-league-hint" class="muted small">Type the league as the trade site names it, or load the list.</p>
+        <label class="field" for="pc-hotkey"><span>Hotkey</span><input id="pc-hotkey" class="hotkey-text" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+        <div id="pc-hotkey-error" class="field-error" role="alert"></div>
+        <div class="field">
+          <span>Listings</span>
+          <div class="segmented" id="pc-listings" role="radiogroup" aria-label="Listings">
+            <button type="button" role="radio" data-value="10">10</button>
+            <button type="button" role="radio" data-value="20">20</button>
+          </div>
+        </div>
+      </section>
+
       <section class="module" id="timer-section">
         <header>
           <h2><span class="dot"></span>Act Timer</h2>
@@ -115,8 +153,7 @@
         <div id="history" class="history"></div>
       </section>
     </main>
-    <script src="timer-format.js"></script>
-    <script src="settings-mocks.js"></script>
-    <script src="settings.js"></script>
+    <script type="module" src="settings.js"></script>
+    <script type="module" src="settings-price-check.js"></script>
   </body>
 </html>

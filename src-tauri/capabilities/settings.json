@@ -13,6 +13,9 @@
     "allow-assign-run",
     "allow-delete-run",
     "allow-delete-unfinished-runs",
-    "allow-close-settings"
+    "allow-close-settings",
+    "allow-get-price-check-settings",
+    "allow-set-price-check",
+    "allow-trade-leagues"
   ]
 }

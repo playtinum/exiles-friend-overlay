@@ -12,6 +12,7 @@ pub mod hotkey;
 pub mod layout;
 pub mod locator;
 pub mod parser;
+pub mod rate_limit;
 pub mod recommended;
 pub mod replay;
 pub mod state;

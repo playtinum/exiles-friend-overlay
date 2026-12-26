@@ -5,9 +5,20 @@
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
-    "build": "tauri build"
+    "build": "tauri build",
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "preview:web": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync:lazypoe2": "node scripts/sync-lazypoe2.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
-  }
+    "@tauri-apps/cli": "^2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "license": "GPL-3.0-only"
 }

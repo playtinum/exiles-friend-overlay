@@ -1,7 +1,7 @@
 // Dev-only mock Settings models for running settings.html standalone in a
 // browser (settings.html?mock=<name>). Never used inside Tauri. Shape matches
 // the Settings window contract from the Rust core.
-const SETTINGS_MOCKS = (() => {
+export const SETTINGS_MOCKS = (() => {
   const H = 3600000, M = 60000, S = 1000;
   const hotkeys = { pause: "Ctrl+Shift+P", reset: "Ctrl+Shift+R", finish: "Ctrl+Shift+F" };
   const characters = [

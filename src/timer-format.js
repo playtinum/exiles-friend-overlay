@@ -2,7 +2,7 @@
 // by the Overlay (main.js) and the Settings window (settings.js).
 
 // H:MM:SS, hours unbounded and not padded, rounded down to whole seconds.
-function formatHms(ms) {
+export function formatHms(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor(total / 60) % 60;
@@ -12,14 +12,14 @@ function formatHms(ms) {
 
 // The values a row shows `sinceMs` after it was received: a running timer
 // adds the elapsed time, everything else is static.
-function timerValues(row, sinceMs) {
+export function timerValues(row, sinceMs) {
   const add = row && row.status === "running" ? Math.max(0, sinceMs) : 0;
   return { actMs: (row.actMs || 0) + add, runMs: (row.runMs || 0) + add };
 }
 
 // What a timer row shows: its accent state, whether the times are muted, and
 // the segments ([cls, text]). `hold` is "reset", "finish" or null.
-function timerRowParts(row, hold, sinceMs) {
+export function timerRowParts(row, hold, sinceMs) {
   if (hold === "reset") return { state: "red", hold, parts: [["area", "Hold to reset"]] };
   if (hold === "finish") return { state: "yellow", hold, parts: [["area", "Hold to finish"]] };
   row = row || { status: "noRun" };
@@ -39,6 +39,6 @@ function timerRowParts(row, hold, sinceMs) {
   return { state, parts };
 }
 
-function timerRowText(row, hold, sinceMs) {
+export function timerRowText(row, hold, sinceMs) {
   return timerRowParts(row, hold, sinceMs).parts.map((p) => p[1]).join(" · ");
 }

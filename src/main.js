@@ -12,6 +12,9 @@
 // the group), `overlay-visible`, `edit-mode`, `hotkey-hold` (Act Timer and
 // Group window). The Group window reports its box's size with
 // `report_group_size` whenever it changes; the window is fitted to it.
+import { MOCKS } from "./mocks.js";
+import { timerRowParts } from "./timer-format.js";
+
 const tauri = window.__TAURI__;
 const WAITING_MESSAGE = "Waiting for Path of Exile 2";
 const STATES = ["neutral", "green", "yellow", "red"];

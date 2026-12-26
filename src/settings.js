@@ -2,6 +2,9 @@
 // (window.__TAURI__) or standalone in a browser with mocked data:
 // settings.html?mock=<name> (see settings-mocks.js). All changes apply
 // immediately. Data goes into the page via textContent only.
+import { SETTINGS_MOCKS } from "./settings-mocks.js";
+import { formatHms, timerRowParts } from "./timer-format.js";
+
 const tauri = window.__TAURI__;
 const $ = (id) => document.getElementById(id);
 const CONFIRM_MS = 4000;

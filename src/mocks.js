@@ -30,7 +30,7 @@ const TIMER = {
   finished: { status: "finished", pauseReason: null, act: 4, actMs: H + 2 * M + 33 * S, runMs: 7 * H + 12 * M + 5 * S },
 };
 
-const MOCKS = {
+export const MOCKS = {
   // Act Timer states (with the XP Penalty row above).
   "timer-no-run": { xpPenalty: XP.green, actTimer: TIMER["no-run"] },
   "timer-ready": { xpPenalty: XP.green, actTimer: TIMER.ready },

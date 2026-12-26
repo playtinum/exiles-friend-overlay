@@ -12,7 +12,9 @@ mod live;
 mod overlay;
 mod persist;
 mod platform;
+mod price_check;
 mod settings;
+mod trade;
 mod tray;
 
 use crate::core::config::ModuleId;
@@ -75,6 +77,16 @@ fn main() {
             settings::delete_run,
             settings::delete_unfinished_runs,
             settings::close_settings,
+            trade::trade_search,
+            trade::trade_fetch,
+            trade::trade_leagues,
+            trade::open_trade_site,
+            price_check::get_price_check,
+            price_check::report_price_check_size,
+            price_check::focus_price_check,
+            price_check::close_price_check,
+            settings::get_price_check_settings,
+            settings::set_price_check,
         ])
         .setup(move |app| {
             // The single Overlay window's position of older versions becomes
@@ -99,6 +111,7 @@ fn main() {
 
             spawn_housekeeping(shared.clone(), moves.clone());
             overlay::spawn_loop(app.handle().clone(), shared.clone(), actions.clone(), moves, windows);
+            price_check::spawn(app.handle().clone(), shared.clone());
             Ok(())
         })
         .build(tauri::generate_context!())

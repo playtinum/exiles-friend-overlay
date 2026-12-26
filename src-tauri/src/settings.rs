@@ -32,7 +32,7 @@ pub fn open_window(app: &AppHandle) {
     std::thread::spawn(move || {
         let result = WebviewWindowBuilder::new(&app, SETTINGS_LABEL, WebviewUrl::App("settings.html".into()))
             .title("Exiles Friend: Settings")
-            .inner_size(480.0, 840.0)
+            .inner_size(480.0, 900.0)
             // Resizable vertically only.
             .min_inner_size(480.0, 360.0)
             .max_inner_size(480.0, 4000.0)
@@ -158,4 +158,79 @@ pub fn close_settings(window: WebviewWindow) {
     if window.label() == SETTINGS_LABEL {
         let _ = window.close();
     }
+}
+
+/// The Price Check section of Settings (spec 0004, "Settings").
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PriceCheckSettings {
+    enabled: bool,
+    /// Canonical text, `""` when the Module has no hotkey.
+    hotkey: String,
+    /// Windows refused the hotkey, or it clashes with an Act Timer hotkey.
+    hotkey_error: Option<String>,
+    league: String,
+    listings: u8,
+    /// `config.json` is malformed: the controls are disabled.
+    config_error: Option<String>,
+}
+
+#[tauri::command]
+pub fn get_price_check_settings(shared: tauri::State<'_, SharedState>) -> PriceCheckSettings {
+    let s = live::lock(&shared);
+    let c = &s.config.price_check;
+    PriceCheckSettings {
+        enabled: c.enabled,
+        hotkey: c.hotkey.map(|k| k.to_string()).unwrap_or_default(),
+        hotkey_error: (c.enabled && crate::price_check::hotkey_refused()).then(|| crate::price_check::HOTKEY_TAKEN.to_string()),
+        league: c.league.clone(),
+        listings: c.listings,
+        config_error: s.config_error.clone(),
+    }
+}
+
+/// What Settings may change of the Price Check; only the keys given are written.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PriceCheckPatch {
+    enabled: Option<bool>,
+    hotkey: Option<String>,
+    league: Option<String>,
+    listings: Option<u8>,
+}
+
+/// Validates and saves Price Check settings to `config.json`
+/// (`modules.priceCheck`); returns the settings as they are afterwards.
+#[tauri::command(async)]
+pub fn set_price_check(shared: tauri::State<'_, SharedState>, patch: PriceCheckPatch) -> Result<PriceCheckSettings, String> {
+    let mut edits: Vec<(&str, serde_json::Value)> = Vec::new();
+    {
+        let s = live::lock(&shared);
+        if let Some(e) = &s.config_error {
+            return Err(e.clone());
+        }
+        if let Some(enabled) = patch.enabled {
+            edits.push(("enabled", json!(enabled)));
+        }
+        if let Some(hotkey) = &patch.hotkey {
+            edits.push(("hotkey", json!(crate::core::config::validate_price_check_hotkey(&s.config, hotkey)?)));
+        }
+        if let Some(league) = &patch.league {
+            let league = league.trim();
+            if league.len() > 100 || league.chars().any(|c| c.is_control() || c == '/' || c == '\\') || league.contains("..") {
+                return Err("This is not a league name.".into());
+            }
+            edits.push(("league", json!(league)));
+        }
+        if let Some(listings) = patch.listings {
+            if listings != 10 && listings != 20 {
+                return Err("Listings can be 10 or 20.".into());
+            }
+            edits.push(("listings", json!(listings)));
+        }
+    }
+    let paths: Vec<[&str; 3]> = edits.iter().map(|(key, _)| ["modules", "priceCheck", *key]).collect();
+    let edits: Vec<(&[&str], serde_json::Value)> = paths.iter().zip(edits).map(|(path, (_, value))| (&path[..], value)).collect();
+    write_config(&shared, &edits)?;
+    Ok(get_price_check_settings(shared))
 }

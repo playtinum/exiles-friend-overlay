@@ -96,6 +96,36 @@ _Avoid_: Act duration, lap time, split time
 The total Game Time of a Run: the sum of its Act Times.
 _Avoid_: Total time, playtime, IGT
 
+### Trading
+
+**Item**:
+A single piece of equipment or other object in the game that can be hovered, copied and traded.
+_Avoid_: Gear (for all Items), drop, loot
+
+**Item Text**:
+The description of an Item that the game puts on the clipboard with its own copy key, starting with `Item Class:`.
+_Avoid_: Clipboard text, item data, tooltip
+
+**Trade Site**:
+GGG's official trade website for PoE2 (pathofexile.com/trade2), where players list Items for sale.
+_Avoid_: Trade API, market, the exchange (that is its bulk currency part)
+
+**League**:
+A separate game economy on the Trade Site (e.g. a challenge league or Standard); prices are only comparable within one League.
+_Avoid_: Season, server, realm
+
+**Listing**:
+One Item offered for sale on the Trade Site, with its price and seller.
+_Avoid_: Offer, result, entry
+
+**Price Check**:
+The Module that, on its hotkey, reads the hovered Item's Item Text and shows the cheapest Listings of similar Items; also one such look-up.
+_Avoid_: Price lookup, appraisal, trade check
+
+**Search Row**:
+One searchable property of the checked Item in the Price Check window (a modifier, a total, a defence, a DPS value), which the user ticks and bounds to shape the search.
+_Avoid_: Filter (the Trade Site's own term for more), stat line, criterion
+
 ### Tool
 
 **Overlay**:
@@ -103,7 +133,7 @@ The always-on-top, click-through badges Exiles Friend draws over the game: one w
 _Avoid_: HUD, widget, app window
 
 **Module**:
-A self-contained part of the Overlay with its own badge (in its own window, placed independently, unless grouped) and its own settings that the user can switch on and off, e.g. XP Penalty or Act Timer.
+A self-contained part of the Overlay with its own settings that the user can switch on and off. Most Modules have a badge (in its own window, placed independently, unless grouped), e.g. XP Penalty or Act Timer; the Price Check has a window that opens on its hotkey instead.
 _Avoid_: Plugin, widget, feature, panel
 
 **Group**:
