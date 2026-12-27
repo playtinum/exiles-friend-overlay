@@ -1,0 +1,1022 @@
+{
+  "Adaptive Alloy": {
+    "file": "ChippedVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQ2hpcHBlZFZlcmlzaXVtIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5795b74448/ChippedVerisium.png",
+    "sha256": "f10a5ff286acba1213b587749f4f9f7df730afabb728f5b8ac3da6774db37d4a"
+  },
+  "Altered Collarbone": {
+    "file": "BreachDesecration.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQnJlYWNoL0JyZWFjaERlc2VjcmF0aW9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7f4a69e367/BreachDesecration.png",
+    "sha256": "78ec6845fbf53164806f3100ee0a62f372d98bcedd754be3160821117dc04739"
+  },
+  "Ancient Collarbone": {
+    "file": "AncientClavicle.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvQW5jaWVudENsYXZpY2xlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/86b2c7a29a/AncientClavicle.png",
+    "sha256": "83db42636890dc20774c9d7f57a700ecb0f857d7b848ced4c9531a0476234cc2"
+  },
+  "Ancient Concentrated Liquid Fear": {
+    "file": "TimelostConcentratedDistilledFear.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3RDb25jZW50cmF0ZWREaXN0aWxsZWRGZWFyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5beedf767c/TimelostConcentratedDistilledFear.png",
+    "sha256": "9aa514bf8c4c7472bbdc50761cb79ccb7b48805c4df6fb4462c17b880184996c"
+  },
+  "Ancient Concentrated Liquid Isolation": {
+    "file": "TimelostConcentratedDistilledIsolation.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3RDb25jZW50cmF0ZWREaXN0aWxsZWRJc29sYXRpb24iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/fa4fd8531b/TimelostConcentratedDistilledIsolation.png",
+    "sha256": "3fc9f45b070b0def661dfb27301b96c5ba99134139fc752d020ab4a224e357bc"
+  },
+  "Ancient Concentrated Liquid Suffering": {
+    "file": "TimelostConcentratedDistilledSuffering.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3RDb25jZW50cmF0ZWREaXN0aWxsZWRTdWZmZXJpbmciLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/14e097ad2a/TimelostConcentratedDistilledSuffering.png",
+    "sha256": "7733d9fc2bafbe2031e25f8d9b69d77a6f58a987c69bd8ba61458f69ab2caba7"
+  },
+  "Ancient Diluted Liquid Greed": {
+    "file": "TimelostDilutedDistilledGreed.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaWx1dGVkRGlzdGlsbGVkR3JlZWQiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/8ef165042d/TimelostDilutedDistilledGreed.png",
+    "sha256": "10b772604ff03ec5921f1f05d2f76fa87a9f121d8c53a62f2cb90507baebdc96"
+  },
+  "Ancient Diluted Liquid Guilt": {
+    "file": "TimelostDilutedDistilledGuilt.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaWx1dGVkRGlzdGlsbGVkR3VpbHQiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/adc7474910/TimelostDilutedDistilledGuilt.png",
+    "sha256": "b54b87e6af31edbe5d2c99c07656dbd1bdbeb82fab2f80536ffea8e626e4a0ef"
+  },
+  "Ancient Diluted Liquid Ire": {
+    "file": "TimelostDilutedDistilledIre.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaWx1dGVkRGlzdGlsbGVkSXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/37c3144cb7/TimelostDilutedDistilledIre.png",
+    "sha256": "e980e42d9fb38fbf733d27dbcb7bd16771301b4eb848612cab3c362751a0bfc2"
+  },
+  "Ancient Jawbone": {
+    "file": "AncientJawbone.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvQW5jaWVudEphd2JvbmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/bff68187a6/AncientJawbone.png",
+    "sha256": "c6fb2528f1c6f6e2d9f7629f3670b36dcd2107d1e99dd3579349ac603258c44b"
+  },
+  "Ancient Liquid Despair": {
+    "file": "TimelostDistilledDespair.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaXN0aWxsZWREZXNwYWlyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/20d8801d9f/TimelostDistilledDespair.png",
+    "sha256": "379d3902480eeb821aeb587339f1fe4391b60e1988974058d1e61fa0270ad8f3"
+  },
+  "Ancient Liquid Disgust": {
+    "file": "TimelostDistilledDisgust.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaXN0aWxsZWREaXNndXN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/692d116504/TimelostDistilledDisgust.png",
+    "sha256": "a82362a6af911d664882b49ece025f143fe2fc164dd8c5cad6a638edfab7d6d0"
+  },
+  "Ancient Liquid Envy": {
+    "file": "TimelostDistilledEnvy.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaXN0aWxsZWRFbnZ5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8135fea7ea/TimelostDistilledEnvy.png",
+    "sha256": "ccac32ef55e22d1bccfbc910eb5b97a69e677b92aa1dc67d25a0fcbe647c1acb"
+  },
+  "Ancient Liquid Paranoia": {
+    "file": "TimelostDistilledParanoia.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxvc3REaXN0aWxsZWRQYXJhbm9pYSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ad46b5868c/TimelostDistilledParanoia.png",
+    "sha256": "8f2560da36f5b11151846b2ebbe4e3b0ffb4430824b155f5f8d505f29fbe1c43"
+  },
+  "Ancient Potent Liquid Contempt": {
+    "file": "TimelessUniqueBeastEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxlc3NVbmlxdWVCZWFzdEVtb3Rpb24iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9a1f8acc0e/TimelessUniqueBeastEmotion.png",
+    "sha256": "15f17589800dc566f6530628fe8b6320068a2cd74b4e594c35fc5b952a6caf27"
+  },
+  "Ancient Potent Liquid Ferocity": {
+    "file": "TimlessUniqueConstructsEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltbGVzc1VuaXF1ZUNvbnN0cnVjdHNFbW90aW9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/0274721bd5/TimlessUniqueConstructsEmotion.png",
+    "sha256": "86aecdf59201ff801655b21570423f6d1846b04f872d964b0bb5bc9a19c740cc"
+  },
+  "Ancient Potent Liquid Melancholy": {
+    "file": "TimelessUniqueHumansEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVGltZWxlc3NVbmlxdWVIdW1hbnNFbW90aW9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/34b9461ae7/TimelessUniqueHumansEmotion.png",
+    "sha256": "d7273693175bfa02d5468b4e10cfab78f4e3f350bc6303189a8500318c9e789d"
+  },
+  "Ancient Rib": {
+    "file": "AncientRibs.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvQW5jaWVudFJpYnMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/0c779c5d3f/AncientRibs.png",
+    "sha256": "77a16879de6fbea196b03e8f7fda92d46d65dd599c456007f10dc55af3f3f288"
+  },
+  "Arcanist's Etcher": {
+    "file": "CurrencyWeaponMagicQuality.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25NYWdpY1F1YWxpdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/516e8f1131/CurrencyWeaponMagicQuality.png",
+    "sha256": "ae0d305e9dc6280a697b29a366146be6a3303d3f884e8e4c18bf8f48b8cd5787"
+  },
+  "Armourer's Scrap": {
+    "file": "CurrencyArmourQuality.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBcm1vdXJRdWFsaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/d5868f596d/CurrencyArmourQuality.png",
+    "sha256": "97febc0728ab47fde3da2554ae07d2367df5b53c61817b2cc012ef9f93700ef5"
+  },
+  "Auric Gold": {
+    "file": "RefinedVermilionGold.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1JlZmluZWRWZXJtaWxpb25Hb2xkIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/09fd662c70/RefinedVermilionGold.png",
+    "sha256": "f85e12172d22aae1d366bb3d4650609ed79115141b7ebef9888740c45e6e6d26"
+  },
+  "Blacksmith's Whetstone": {
+    "file": "CurrencyWeaponQuality.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25RdWFsaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/18715ea7be/CurrencyWeaponQuality.png",
+    "sha256": "ae7358a7c25d09f9e4a83e23e0c274bf1af31a562c0ea5538ee134d6c3b19a0a"
+  },
+  "Bloodvial of Eldra": {
+    "file": "EzomyteBossBloodVial.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L0V6b215dGVCb3NzQmxvb2RWaWFsIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/3e60aa1a98/EzomyteBossBloodVial.png",
+    "sha256": "59d48c4aa9b0e2eb69e1205b5684e8e0561b6b7634bd15e3c1ba4573a608099e"
+  },
+  "Bloodvial of Komaki": {
+    "file": "KaruiBossBloodVial.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L0thcnVpQm9zc0Jsb29kVmlhbCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c806420aa9/KaruiBossBloodVial.png",
+    "sha256": "7982a569085b0043f432f34a4364e4b50c1c798a94df6744ce9e58b7442d33d9"
+  },
+  "Bloodvial of Rithva": {
+    "file": "MarakethBossBloodVial.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L01hcmFrZXRoQm9zc0Jsb29kVmlhbCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/876a79416d/MarakethBossBloodVial.png",
+    "sha256": "76e72bf593fdc6bbf3b56d18c64f70c6be573e39b8bca40fc10c9c0611935f0f"
+  },
+  "Bloodvial of Sevira": {
+    "file": "VampireBossBloodVial1.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1ZhbXBpcmVCb3NzQmxvb2RWaWFsMSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3402112887/VampireBossBloodVial1.png",
+    "sha256": "636dcc53e759963c29971484e76875b6199b4763d33dea070e2e0ba7769f5681"
+  },
+  "Celestial Alloy": {
+    "file": "Alloy4.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQWxsb3k0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/df21374115/Alloy4.png",
+    "sha256": "da6272bff7a87b694de9989d03cd3962443497333278e7c43d2845df6d9b0213"
+  },
+  "Chaos Orb": {
+    "file": "CurrencyRerollRare.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png",
+    "sha256": "db03de3baa95aa699231ed4cf91d5996515e9a1c9962aee76422e281b139c98b"
+  },
+  "Concentrated Liquid Fear": {
+    "file": "ConcentratedDistilledFear.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvQ29uY2VudHJhdGVkRGlzdGlsbGVkRmVhciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2c3300fcdf/ConcentratedDistilledFear.png",
+    "sha256": "85683d639e8eda5768c11a4669d3b97e88d14274bf9e3967253ffd2ad85cb079"
+  },
+  "Concentrated Liquid Isolation": {
+    "file": "ConcentratedDistilledIsolation.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvQ29uY2VudHJhdGVkRGlzdGlsbGVkSXNvbGF0aW9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/44ca2d19b9/ConcentratedDistilledIsolation.png",
+    "sha256": "c637896badfbba65dd6dd299ce678ec475bf59eb7733995daae53155043454e6"
+  },
+  "Concentrated Liquid Suffering": {
+    "file": "ConcentratedDistilledSuffering.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvQ29uY2VudHJhdGVkRGlzdGlsbGVkU3VmZmVyaW5nIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/10b12c3875/ConcentratedDistilledSuffering.png",
+    "sha256": "002702a5b206aa426c50ca33930b8207927c6c26adb4142aab214fff7df5d791"
+  },
+  "Crimson Iron": {
+    "file": "CrimsonIron.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L0NyaW1zb25Jcm9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ca5aa71a65/CrimsonIron.png",
+    "sha256": "e9d3605c0beabb25cdffad558e1bbb6fc577f215ecb1eb2e6d32936d14c7300f"
+  },
+  "Cyclonic Alloy": {
+    "file": "ImbuedVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvSW1idWVkVmVyaXNpdW0iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/083dc3c30d/ImbuedVerisium.png",
+    "sha256": "841e24e7a5e1d90808344b159d2b35710f57a5ea2f30da3f54a56d48744eb51f"
+  },
+  "Diluted Liquid Greed": {
+    "file": "DilutedDistilledGreed.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlsdXRlZERpc3RpbGxlZEdyZWVkIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ddec210bbb/DilutedDistilledGreed.png",
+    "sha256": "f0e137db0b4675c1de8e0303e8e7c1f28444dd0eda28e7a4bc8d328ecd1105af"
+  },
+  "Diluted Liquid Guilt": {
+    "file": "DilutedDistilledGuilt.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlsdXRlZERpc3RpbGxlZEd1aWx0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ddbd513a9b/DilutedDistilledGuilt.png",
+    "sha256": "0842b4ee7b05230167a8de59dc2e015b3804c03eb3ae1aede8b012e01d2a2508"
+  },
+  "Diluted Liquid Ire": {
+    "file": "DilutedDistilledIre.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlsdXRlZERpc3RpbGxlZElyZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/623d6e522b/DilutedDistilledIre.png",
+    "sha256": "5b5f66b557b8d85a8fa999310d05ea85200662a66908fa5c9bccf504324ec8bb"
+  },
+  "Divine Orb": {
+    "file": "CurrencyModValues.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png",
+    "sha256": "9e159e0cb7df881f4de8dd34aa55eab428cc554ce4fcdb005b21a555588c2c5a"
+  },
+  "Essence of Abrasion": {
+    "file": "PhysicalEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9QaHlzaWNhbEVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e52cd05eeb/PhysicalEssence.png",
+    "sha256": "1da0d0460dfae3d767a1817024ca3b4ed87ac33a7c0ca4c41ef998337d7113d3"
+  },
+  "Essence of Alacrity": {
+    "file": "SpeedCasterEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZENhc3RlckVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2a866d411b/SpeedCasterEssence.png",
+    "sha256": "01084bb0ca0b46fea98f6d0dc385d05daf0ac869ec43b60c42def780787cdf32"
+  },
+  "Essence of Battle": {
+    "file": "AttackEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRhY2tFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/3cece29e19/AttackEssence.png",
+    "sha256": "dc26bcfa155658be6a4f972bd6583fddc84d7c19ae12f3e3e3f35ed1bf75c608"
+  },
+  "Essence of Command": {
+    "file": "AllyEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbGx5RXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/7150f695c2/AllyEssence.png",
+    "sha256": "2cf2073c789bed07ad401984788850b86fea55ad60501d954ee51765e5f1ec34"
+  },
+  "Essence of Delirium": {
+    "file": "CorruptedEssenceDelirium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db3JydXB0ZWRFc3NlbmNlRGVsaXJpdW0iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/d67329e6ed/CorruptedEssenceDelirium.png",
+    "sha256": "a0b05dc9aaa8d51561518d9917f4c86208cfb4a0a909fb56f5b66baa6feb1853"
+  },
+  "Essence of Electricity": {
+    "file": "LightningEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2c3725fdad/LightningEssence.png",
+    "sha256": "603f388a24241695e4e74e4c531f968c895600654d039b2d1d490c17af3fb933"
+  },
+  "Essence of Enhancement": {
+    "file": "DefencesEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9EZWZlbmNlc0Vzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e1e5c1ccb8/DefencesEssence.png",
+    "sha256": "1e613a05e9394e365fca15e23240fa1ee605db6886d5dd866417e8e931c0ba54"
+  },
+  "Essence of Flames": {
+    "file": "FireEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/add6c12f64/FireEssence.png",
+    "sha256": "0a181f69a7471b6f7886c61f8c55d2f5e773f18f21c1a497855c84ff8680bdae"
+  },
+  "Essence of Grounding": {
+    "file": "LightningResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdSZXNpc3RhbmNlRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f752fa5ed2/LightningResistanceEssence.png",
+    "sha256": "d9b761f321b4f5382090c3b8eb193bdeb7ccad1255873b86c1d39ef2bbc69905"
+  },
+  "Essence of Haste": {
+    "file": "SpeedEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZEVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/affda36f07/SpeedEssence.png",
+    "sha256": "5e9c0c5aebed2ad4b5abc15e88c17d95a7a86d40e3b0dfea1bf84cf3cb564493"
+  },
+  "Essence of Horror": {
+    "file": "CorruptedEssenceHorror.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db3JydXB0ZWRFc3NlbmNlSG9ycm9yIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6b3b256279/CorruptedEssenceHorror.png",
+    "sha256": "65a9e6f00cb0749882b41a6054bd315c7a32b3d1bfbb892914cc249a3d5d92ee"
+  },
+  "Essence of Hysteria": {
+    "file": "CorruptedEssenceHysteria.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db3JydXB0ZWRFc3NlbmNlSHlzdGVyaWEiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/91e94f1413/CorruptedEssenceHysteria.png",
+    "sha256": "d3a61a30f68cfaa559ff7dd7ea931f223fdb6707c26edda06fa172c20322f977"
+  },
+  "Essence of Ice": {
+    "file": "ColdEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/73d9fd8619/ColdEssence.png",
+    "sha256": "77b330d0ecb87f8ed234ab1fd4c64c0ecd53abb22ee591242776d5fefcee2daa"
+  },
+  "Essence of Insanity": {
+    "file": "CorruptedEssenceInsanity.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db3JydXB0ZWRFc3NlbmNlSW5zYW5pdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2231419c93/CorruptedEssenceInsanity.png",
+    "sha256": "2c4906fbcd26cd2727bebbfe2015d35b0a96af9fb444e255e6797c00d9d08377"
+  },
+  "Essence of Insulation": {
+    "file": "FireResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlUmVzaXN0YW5jZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/228d48a458/FireResistanceEssence.png",
+    "sha256": "cef113829a8c9f4f8fa59ab38bea4fdb61f72de34327dbdd1b4c9f949f27075d"
+  },
+  "Essence of Opulence": {
+    "file": "RarityResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9SYXJpdHlSZXNpc3RhbmNlRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/1b79acb619/RarityResistanceEssence.png",
+    "sha256": "401427c3615e40d64f021d4bcd3262f52e233c644582270f6ae89534cc38a3d0"
+  },
+  "Essence of Ruin": {
+    "file": "ChaosEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DaGFvc0Vzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/5f0d3c7014/ChaosEssence.png",
+    "sha256": "d0eb7a9b0f9047de7aeeb5576a9bc0dcd0c3afc2e916c81f1cd57eeb868aa8b7"
+  },
+  "Essence of Seeking": {
+    "file": "CriticalEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Dcml0aWNhbEVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/febf231da7/CriticalEssence.png",
+    "sha256": "fef51f13d7836cc58d6b693bb5ee6088171d03e03fd92b9470cdb910d8019d2f"
+  },
+  "Essence of Sorcery": {
+    "file": "CasterEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DYXN0ZXJFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6bb099115a/CasterEssence.png",
+    "sha256": "a7e6aafe3b48d96cef9c3f1ac0b60d95075b6c8941c83707df3db68bf7f37418"
+  },
+  "Essence of Thawing": {
+    "file": "ColdResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkUmVzaXN0YW5jZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/d36e512699/ColdResistanceEssence.png",
+    "sha256": "aaf73ff1dc63e3f409e60deb388f9ba05f790aa6cf96891bd7236251aeeeb1a1"
+  },
+  "Essence of the Abyss": {
+    "file": "AbyssalEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BYnlzc2FsRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3a286394d4/AbyssalEssence.png",
+    "sha256": "dce56522b43bfb649cfd0f5b4b008e80466199f6107885c1c17f5616bd9dc745"
+  },
+  "Essence of the Body": {
+    "file": "LifeEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWZlRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/638d6c4cbe/LifeEssence.png",
+    "sha256": "6cff4b5afa8f7853a6ed69236c9458967ed3d525bcdddeaf353e71c31774d91b"
+  },
+  "Essence of the Breach": {
+    "file": "BreachEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9CcmVhY2hFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/60e81fa5eb/BreachEssence.png",
+    "sha256": "104d8c913ea7aeccdf7874f361ad0ec4486a6b5e22707211cb15f8c882035e72"
+  },
+  "Essence of the Infinite": {
+    "file": "AttributeEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRyaWJ1dGVFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/58f9516082/AttributeEssence.png",
+    "sha256": "a5ec406d50dfd34d5a15d30b323f77c6f6e7defb0c40b1c7f798387fc78ee92c"
+  },
+  "Essence of the Mind": {
+    "file": "ManaEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9NYW5hRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c881e6273c/ManaEssence.png",
+    "sha256": "d3a8593b8e0d04ea2a89a0ab53ae89e05a545c912b8057420906e6eeb60343ab"
+  },
+  "Eternal Gold": {
+    "file": "PerfectVermilionGold.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1BlcmZlY3RWZXJtaWxpb25Hb2xkIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7d6fd59d76/PerfectVermilionGold.png",
+    "sha256": "cf7a8920a317d35d1a540855f797d8a32f52a5e6ad8ce5b7bb4d6b674dbe626d"
+  },
+  "Exalted Orb": {
+    "file": "CurrencyAddModToRare.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
+    "sha256": "bbc3ef87a4ce9be264d0108963b9cb31ed88263354177a688c11d953542111e5"
+  },
+  "Expansive Alloy": {
+    "file": "StandardVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3RhbmRhcmRWZXJpc2l1bSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/4ee9afb77c/StandardVerisium.png",
+    "sha256": "0657e1dc25d2fba054116b843fa85892c27e098b67e4b6e93723d3243847fddd"
+  },
+  "Fracturing Orb": {
+    "file": "FracturingOrb.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8b85ed1dc2/FracturingOrb.png",
+    "sha256": "e725e402b62dffb95075b2647b6e5986f473b32707fd5000fa8cce78b034fcca"
+  },
+  "Glassblower's Bauble": {
+    "file": "CurrencyFlaskQuality.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lGbGFza1F1YWxpdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/1cec279e01/CurrencyFlaskQuality.png",
+    "sha256": "c44275a5a1564a8f09cbad9702a0c59c8c46925a916625b31fdcd7a2ba0c3aab"
+  },
+  "Gnawed Collarbone": {
+    "file": "GnawedClavicle.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvR25hd2VkQ2xhdmljbGUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ff42f1ab47/GnawedClavicle.png",
+    "sha256": "b7d31f0ced4648c97c84e841142d915adc49eb471e0abca1de1ac4c9521b2380"
+  },
+  "Gnawed Jawbone": {
+    "file": "GnawedJawbone.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvR25hd2VkSmF3Ym9uZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6d343a5e8d/GnawedJawbone.png",
+    "sha256": "59e80b96ad5dd5956fab6c80b27f005bca8806108319a71c96604f35f8fe590d"
+  },
+  "Gnawed Rib": {
+    "file": "GnawedRibs.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvR25hd2VkUmlicyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b0581454e6/GnawedRibs.png",
+    "sha256": "32f22677c237994b33b55947f43f9dee50c65ace6a58b03edbd2807ea53131f6"
+  },
+  "Greater Essence of Abrasion": {
+    "file": "GreaterPhysicalEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyUGh5c2ljYWxFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a28c932def/GreaterPhysicalEssence.png",
+    "sha256": "dc8e42397769cf227b798eb8bf38387579a03aa2d82cd0ae3f789cdfb5d0ab9a"
+  },
+  "Greater Essence of Alacrity": {
+    "file": "GreaterSpeedCasterEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyU3BlZWRDYXN0ZXJFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b77c25162f/GreaterSpeedCasterEssence.png",
+    "sha256": "0798150e6d684cc7fe1a2aa3d36f27660a52103cb955cc5034962384a685f7e4"
+  },
+  "Greater Essence of Battle": {
+    "file": "GreaterAttackEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQXR0YWNrRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e2bb5332b8/GreaterAttackEssence.png",
+    "sha256": "3914866eff0d10435112d8427274c7fe2cf7afeefa610fbfead473945fcfa6b6"
+  },
+  "Greater Essence of Command": {
+    "file": "GreaterAllyEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQWxseUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/55b6ba3361/GreaterAllyEssence.png",
+    "sha256": "1c0576464f129191df29482fff6983b0f1aa60edf463b3278d1c0c11ea2927f8"
+  },
+  "Greater Essence of Electricity": {
+    "file": "GreaterLightningEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyTGlnaHRuaW5nRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c6df464bb9/GreaterLightningEssence.png",
+    "sha256": "f16dd8f09fdbf81d7858b71b86b967c8b7338978398c3bda56699cac10eaf706"
+  },
+  "Greater Essence of Enhancement": {
+    "file": "GreaterDefencesEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyRGVmZW5jZXNFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a0ed2df82c/GreaterDefencesEssence.png",
+    "sha256": "4fb246c4b51bd740f9cfb335ffe5e77d0808cf119c88b08b6baffeb91608a383"
+  },
+  "Greater Essence of Flames": {
+    "file": "GreaterFireEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyRmlyZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9b8d6e7b4e/GreaterFireEssence.png",
+    "sha256": "3f33be9c71f627721bd3518d7d970408a94cab2c05840829a45537049b975e99"
+  },
+  "Greater Essence of Grounding": {
+    "file": "GreaterLightningResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyTGlnaHRuaW5nUmVzaXN0YW5jZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/fd9d91c76a/GreaterLightningResistanceEssence.png",
+    "sha256": "feb87f4001c49ddddc678474071fffd90c21aa04c0c0d7bbf6ad7bb6ec5d7543"
+  },
+  "Greater Essence of Haste": {
+    "file": "GreaterSpeedEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyU3BlZWRFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5a72f95c24/GreaterSpeedEssence.png",
+    "sha256": "d68458a8fa5a2831136a1f540d27177dcda0b07f313226f43edff2771a3c1a54"
+  },
+  "Greater Essence of Ice": {
+    "file": "GreaterColdEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQ29sZEVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e5224bace0/GreaterColdEssence.png",
+    "sha256": "68bc421d3da53f4520ab6efc9c32915c79502929a250b95292c21da2f815ff04"
+  },
+  "Greater Essence of Insulation": {
+    "file": "GreaterFireResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyRmlyZVJlc2lzdGFuY2VFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e5b663f414/GreaterFireResistanceEssence.png",
+    "sha256": "e2ce7d11b42f8215fd72cca12eecf040339dce18f379cba6a599f259c7f0ab73"
+  },
+  "Greater Essence of Opulence": {
+    "file": "GreaterRarityResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyUmFyaXR5UmVzaXN0YW5jZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/dfc7c22676/GreaterRarityResistanceEssence.png",
+    "sha256": "c465ef0d7160addb2a7526373eb342ba6ecf9a010df04b1098d8d97e9d5042db"
+  },
+  "Greater Essence of Ruin": {
+    "file": "GreaterChaosEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQ2hhb3NFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5c71ec7418/GreaterChaosEssence.png",
+    "sha256": "2b942af2a9f25dcfde9071b40b97ce2f9e219487f93073f3dd84f94e090e2c15"
+  },
+  "Greater Essence of Seeking": {
+    "file": "GreaterCriticalEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQ3JpdGljYWxFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/db4eadee00/GreaterCriticalEssence.png",
+    "sha256": "91a5188ff217c55e996f941e6e5ce61b115bb7e282bc27b067a1f647733db77d"
+  },
+  "Greater Essence of Sorcery": {
+    "file": "GreaterCasterEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQ2FzdGVyRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/14b7e4c8ef/GreaterCasterEssence.png",
+    "sha256": "74a731bc629e4e4a202e16ee55c31c93fe1f30919e5c116ca6a95ea44dbfd4d6"
+  },
+  "Greater Essence of Thawing": {
+    "file": "GreaterColdResistanceEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQ29sZFJlc2lzdGFuY2VFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/acdbacca0f/GreaterColdResistanceEssence.png",
+    "sha256": "1504174e5372410631668e05f3ad726fbda42c672c84b3e57baf557490feafe4"
+  },
+  "Greater Essence of the Body": {
+    "file": "GreaterLifeEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyTGlmZUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/8906b401fe/GreaterLifeEssence.png",
+    "sha256": "de72014c90c78734f5368e0989003fef9c8c2e2d4ca9d9deff4b0d19b18de6b2"
+  },
+  "Greater Essence of the Infinite": {
+    "file": "GreaterAttributeEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyQXR0cmlidXRlRXNzZW5jZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8a8cb823af/GreaterAttributeEssence.png",
+    "sha256": "03f7d2a07978d47eef0cd6005cafaf2cc71e85907601f3727320219fc40b3954"
+  },
+  "Greater Essence of the Mind": {
+    "file": "GreaterManaEssence.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyTWFuYUVzc2VuY2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f9e17e6d47/GreaterManaEssence.png",
+    "sha256": "ae88094e5709c8f84b433939156d5eda214941386510916a90ea803870a125f2"
+  },
+  "Incurable Hide": {
+    "file": "RefinedScarletHide.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1JlZmluZWRTY2FybGV0SGlkZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f1448df906/RefinedScarletHide.png",
+    "sha256": "870f5684fbdb002c45a929ac085e90807d0fc5aeb5a21e885e30e632f4abb70d"
+  },
+  "Lesser Essence of Abrasion": {
+    "file": "PhysicalEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9QaHlzaWNhbEVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/21723a9133/PhysicalEssenceLesser.png",
+    "sha256": "1be59acdfa940113f5489e48a4392004ef933618d483c52904ede2cc020975b4"
+  },
+  "Lesser Essence of Alacrity": {
+    "file": "SpeedCasterEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZENhc3RlckVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/837a9c2d66/SpeedCasterEssenceLesser.png",
+    "sha256": "0c7e96a3b755597639e8670e9458259fd7f9655fb557c0fc4a85a54519a5083c"
+  },
+  "Lesser Essence of Battle": {
+    "file": "AttackEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRhY2tFc3NlbmNlTGVzc2VyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7cff2d5df7/AttackEssenceLesser.png",
+    "sha256": "387e1e1d55f576950f5e0afd64c4be2ebff75c99de33edbf72f84ce858ed3677"
+  },
+  "Lesser Essence of Command": {
+    "file": "AllyEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbGx5RXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3681453df4/AllyEssenceLesser.png",
+    "sha256": "cf2dc9c982552018a878cb3a1d797642617c11c5b2a27de78932b501703c2372"
+  },
+  "Lesser Essence of Electricity": {
+    "file": "LightningEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdFc3NlbmNlTGVzc2VyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/49193c5226/LightningEssenceLesser.png",
+    "sha256": "64692072bc330a6036f54912f18a33e6170314a534978b422f9ad0fbe4b9bbe9"
+  },
+  "Lesser Essence of Enhancement": {
+    "file": "DefencesEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9EZWZlbmNlc0Vzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ec9da3aad1/DefencesEssenceLesser.png",
+    "sha256": "de21a7c1b2383c371b1a978a8efc02ad883465d0888a0114e43eecb322daabc2"
+  },
+  "Lesser Essence of Flames": {
+    "file": "FireEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2e190c2f7f/FireEssenceLesser.png",
+    "sha256": "b7089949d024caafc4049dd330397d9a049105320d2b0eba6e689070b8334a21"
+  },
+  "Lesser Essence of Grounding": {
+    "file": "LightningResistanceEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdSZXNpc3RhbmNlRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/fa8f1431fb/LightningResistanceEssenceLesser.png",
+    "sha256": "182209f31a541c33a6cbfd13574b57036d12e2f6ae9967ec8025899d18082411"
+  },
+  "Lesser Essence of Haste": {
+    "file": "SpeedEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZEVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e01693a14c/SpeedEssenceLesser.png",
+    "sha256": "42c9c7b06f77b49cee6668029e7313f34f7de078e6e359ba9cabc86d7ed5eacb"
+  },
+  "Lesser Essence of Ice": {
+    "file": "ColdEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/7022aec9e5/ColdEssenceLesser.png",
+    "sha256": "cb5f1b857167db8a667dabfef8b0787eb1a9e72c6a8b3d9fef694f58064c6cc6"
+  },
+  "Lesser Essence of Insulation": {
+    "file": "FireResistanceEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlUmVzaXN0YW5jZUVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/82eb38b617/FireResistanceEssenceLesser.png",
+    "sha256": "a7328b9649a0811baa1ae4d93007c3fcb2f9d65d4c441ca5e5a4a67583e32a90"
+  },
+  "Lesser Essence of Opulence": {
+    "file": "RarityResistanceEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9SYXJpdHlSZXNpc3RhbmNlRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9d85275442/RarityResistanceEssenceLesser.png",
+    "sha256": "5c4ffb059cdfbe8163e02384fa1ccac8b5191c9d8a6935e1e50fa5821255a02b"
+  },
+  "Lesser Essence of Ruin": {
+    "file": "ChaosEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DaGFvc0Vzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/39ed21f57a/ChaosEssenceLesser.png",
+    "sha256": "a57357c011e9dd0d32ff9b8b90ef466b8dff7a64c870afb636644a6cb6213707"
+  },
+  "Lesser Essence of Seeking": {
+    "file": "CriticalEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Dcml0aWNhbEVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/beef996420/CriticalEssenceLesser.png",
+    "sha256": "9ceed19ae4b545d01ec6357bd039f007905087ce58e98dd282d97021e422076f"
+  },
+  "Lesser Essence of Sorcery": {
+    "file": "CasterEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DYXN0ZXJFc3NlbmNlTGVzc2VyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8b5c055fc7/CasterEssenceLesser.png",
+    "sha256": "13459d4b23ab7ea9a3779383df406ec40957579cdfaf5c03021f432a42fa8673"
+  },
+  "Lesser Essence of Thawing": {
+    "file": "ColdResistanceEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkUmVzaXN0YW5jZUVzc2VuY2VMZXNzZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/5d324717c4/ColdResistanceEssenceLesser.png",
+    "sha256": "2b67b86108027aea3031656e5dfeeae97cf4bbbdda395da7d77609a0d9389368"
+  },
+  "Lesser Essence of the Body": {
+    "file": "LifeEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWZlRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/fb88bb3951/LifeEssenceLesser.png",
+    "sha256": "058c8e36ab5f8e1a745f6577bd25301572a162bcaf25eba3c8d88c71d8b5d974"
+  },
+  "Lesser Essence of the Infinite": {
+    "file": "AttributeEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRyaWJ1dGVFc3NlbmNlTGVzc2VyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6110d3af93/AttributeEssenceLesser.png",
+    "sha256": "eba2bdbe76db754b3f591e32c5521a8092901953512857dcdf8dddbc6e3ee488"
+  },
+  "Lesser Essence of the Mind": {
+    "file": "ManaEssenceLesser.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9NYW5hRXNzZW5jZUxlc3NlciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/35a1d11465/ManaEssenceLesser.png",
+    "sha256": "dc8ca0d3ceabf9ef847b76401f4373f6df62fed1a8083c6fc7eb40b1d35d0c92"
+  },
+  "Liquid Despair": {
+    "file": "DistilledDespair.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlzdGlsbGVkRGVzcGFpciIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c676bf7dae/DistilledDespair.png",
+    "sha256": "be9e50afe53cdebf7180c39567fc283decc0b57a0edd6a5848aa4376a3ddb7ed"
+  },
+  "Liquid Disgust": {
+    "file": "DistilledDisgust.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlzdGlsbGVkRGlzZ3VzdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f462426de0/DistilledDisgust.png",
+    "sha256": "9ae0763e14c243aa9c451ce449d091158d90f7b228b00b0e7477f640246155f0"
+  },
+  "Liquid Envy": {
+    "file": "DistilledEnvy.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlzdGlsbGVkRW52eSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/abf219916e/DistilledEnvy.png",
+    "sha256": "40f600d4941738462ec550e86fc2667a87df90693d240507723cfec8d1f86bbf"
+  },
+  "Liquid Paranoia": {
+    "file": "DistilledParanoia.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvRGlzdGlsbGVkUGFyYW5vaWEiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/279e807e8f/DistilledParanoia.png",
+    "sha256": "7be0d65e2d8af57182b9cd6c2432824ac6b570fb81150bc14a5d1d3d68b898d9"
+  },
+  "Mystic Alloy": {
+    "file": "CelestialVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQ2VsZXN0aWFsVmVyaXNpdW0iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/1478b03254/CelestialVerisium.png",
+    "sha256": "1856cb4e36a52448a41c9d3463ebbf60d907a75e46413ed610041e08844ead0d"
+  },
+  "Omen of Abyssal Echoes": {
+    "file": "OmenOnAbyssRerollOptions.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NSZXJvbGxPcHRpb25zIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9690f99016/OmenOnAbyssRerollOptions.png",
+    "sha256": "e961b0d5d448b2852ee0c638e761d407e0b35fcfdf6cf6da6872a84c6f49adad"
+  },
+  "Omen of Amelioration": {
+    "file": "VoodooOmens3Blue.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMzQmx1ZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b5ee965352/VoodooOmens3Blue.png",
+    "sha256": "f479bafe0077a7aec9df83d2b06945acba72cd213229757e059f77aa64eb65b1"
+  },
+  "Omen of Answered Prayers": {
+    "file": "VoodooOmens4Blue.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnM0Qmx1ZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ba21c85554/VoodooOmens4Blue.png",
+    "sha256": "1cde2bb8d168b870b41f3d51dc4f19dc24dc91e39f259230fb270904265569dd"
+  },
+  "Omen of Bartering": {
+    "file": "OmenSellVendorRandomise.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lblNlbGxWZW5kb3JSYW5kb21pc2UiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/12ef99da8b/OmenSellVendorRandomise.png",
+    "sha256": "ea8cb1d9d9a119d0fdfb2c25b749e3e285a19888ba95833f778e48e03bb7c3e9"
+  },
+  "Omen of Catalysing Exaltation": {
+    "file": "OmenOnExaltConsumeQuality.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uRXhhbHRDb25zdW1lUXVhbGl0eSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ca4d0db767/OmenOnExaltConsumeQuality.png",
+    "sha256": "e19ef7ed97952f6791d65ff77c65ba758b6c677ba5db06967d8b2654eeb9d8b9"
+  },
+  "Omen of Chance": {
+    "file": "OmenOnChanceNotDestroy.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhbmNlTm90RGVzdHJveSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/461b794959/OmenOnChanceNotDestroy.png",
+    "sha256": "da41ede495530d1b49b128e6b5bd7861f133e458e559938cb136126106462fa7"
+  },
+  "Omen of Chaotic Effectiveness": {
+    "file": "OmenOnChaosMapMonsterEffectiveness.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhb3NNYXBNb25zdGVyRWZmZWN0aXZlbmVzcyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/1dc9f3dea9/OmenOnChaosMapMonsterEffectiveness.png",
+    "sha256": "21bf945e61e21a4b8cfef80d07b54dc5e0947cdf7f8d2fde2bbef2e0d882b187"
+  },
+  "Omen of Chaotic Monsters": {
+    "file": "OmenOnChaosMapItemQuantity.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhb3NNYXBJdGVtUXVhbnRpdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/dcd21d0252/OmenOnChaosMapItemQuantity.png",
+    "sha256": "bd2814bd3cdc4ac3e2ffd4c35840f7c663313dba0efbdca266c5032f11ce926b"
+  },
+  "Omen of Chaotic Quantity": {
+    "file": "OmenOnChaosMapPackSize.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhb3NNYXBQYWNrU2l6ZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9ea6c86009/OmenOnChaosMapPackSize.png",
+    "sha256": "32d2997a7a166839db31ddbabe324f367c1e8a652d258adb9e0189d6434b8291"
+  },
+  "Omen of Chaotic Rarity": {
+    "file": "OmenOnChaosMapItemRarity.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhb3NNYXBJdGVtUmFyaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e7d9f8657d/OmenOnChaosMapItemRarity.png",
+    "sha256": "e841e44a25896aac234fddaee19b7ea8c8db7301d646e0a4ea293dec7a8d06a8"
+  },
+  "Omen of Corruption": {
+    "file": "VoodooOmens3Red.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMzUmVkIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9cfdcc9e1a/VoodooOmens3Red.png",
+    "sha256": "203e5e78dc04031be6d0cbb270f55efba1d81e629375eaebb88dcd0091a66780"
+  },
+  "Omen of Dextral Annulment": {
+    "file": "VoodooOmens3Purple.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMzUHVycGxlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/d901658529/VoodooOmens3Purple.png",
+    "sha256": "bae073115bbfdc1d7bb4df41b4675593fb557ce495d47ddc3e5724af8a352129"
+  },
+  "Omen of Dextral Crystallisation": {
+    "file": "OmenOnPerfectEssenceSuffix.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uUGVyZmVjdEVzc2VuY2VTdWZmaXgiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/7ec019819e/OmenOnPerfectEssenceSuffix.png",
+    "sha256": "b64913741852db7dbc89fa26c808482d2df849ccb19cf822c2e6f0e8ea3912c7"
+  },
+  "Omen of Dextral Erasure": {
+    "file": "VoodooOmens3Dark.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMzRGFyayIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6e2bb52963/VoodooOmens3Dark.png",
+    "sha256": "334a31535ab845ef3592fa7038224e1833407d8f99afb2841320640a8e5aeb3d"
+  },
+  "Omen of Dextral Exaltation": {
+    "file": "VoodooOmens3Yellow.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMzWWVsbG93Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ed7cf06fa4/VoodooOmens3Yellow.png",
+    "sha256": "1a6ac7f30946ea1cd9e4c72b6f751ecb893de3fd03a20a37b9cc4f04f15a55d9"
+  },
+  "Omen of Dextral Necromancy": {
+    "file": "OmenOnAbyssAddSuffixes.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NBZGRTdWZmaXhlcyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/93e1dd20ce/OmenOnAbyssAddSuffixes.png",
+    "sha256": "2fab77eefe4927748c16082d52aab909b38fbbdbcec9157dc1d84825acb7f14d"
+  },
+  "Omen of Gambling": {
+    "file": "OmenGambleNoGoldCost.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbkdhbWJsZU5vR29sZENvc3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/90225aff24/OmenGambleNoGoldCost.png",
+    "sha256": "2eaa10798a69628aa8fd2ec6c2fb0757972482f777f7a85dd42b13053f77a70b"
+  },
+  "Omen of Greater Exaltation": {
+    "file": "VoodooOmens1Yellow.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMxWWVsbG93Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/22d9b6478d/VoodooOmens1Yellow.png",
+    "sha256": "2d7f04c0f698700769ae75acad78a627d576c5d12ce27d56f49351fd880122bb"
+  },
+  "Omen of Homogenising Coronation": {
+    "file": "OmenOnRegalAddExistingModType.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uUmVnYWxBZGRFeGlzdGluZ01vZFR5cGUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/314f84e4dd/OmenOnRegalAddExistingModType.png",
+    "sha256": "8f3c46ad2782556472fe2bd5c0c9846b005746e945c7aab29d179b89988491d3"
+  },
+  "Omen of Homogenising Exaltation": {
+    "file": "OmenOnExaltAddExistingModType.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uRXhhbHRBZGRFeGlzdGluZ01vZFR5cGUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/298d666008/OmenOnExaltAddExistingModType.png",
+    "sha256": "a8b8541f738e925f218443636a7af96e1fa5848d9399f7ef9a04022199c590ef"
+  },
+  "Omen of Light": {
+    "file": "OmenOnAnnulRemoveAbyssMod.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQW5udWxSZW1vdmVBYnlzc01vZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/eb39bcb3d7/OmenOnAnnulRemoveAbyssMod.png",
+    "sha256": "bda8731515e451d92fa209a981561e4b9a6e375dc4a5f1b6a29f1defdf9f1be5"
+  },
+  "Omen of Putrefaction": {
+    "file": "OmenOnAbyssVeilAllAndCorrupt.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NWZWlsQWxsQW5kQ29ycnVwdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8c706ec466/OmenOnAbyssVeilAllAndCorrupt.png",
+    "sha256": "252b456e1fb3f3adf20ead30e3ff8bd11f8cb5073ef5e4bb837e9e71e68779c4"
+  },
+  "Omen of Refreshment": {
+    "file": "VoodooOmens1Blue.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMxQmx1ZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/213474d1d5/VoodooOmens1Blue.png",
+    "sha256": "380465732d4b822f09e892bfaeb120f88aaa9cbcec6ddd18e63c29da08e8c3d6"
+  },
+  "Omen of Reinforcements": {
+    "file": "VoodooOmens4Purple.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnM0UHVycGxlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/bed352248c/VoodooOmens4Purple.png",
+    "sha256": "c5cf28dff4e6fc13ced98f9b1aa69b5086694dab2317dd4c013e74be8468d525"
+  },
+  "Omen of Resurgence": {
+    "file": "VoodooOmens2Blue.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMyQmx1ZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/044d5086da/VoodooOmens2Blue.png",
+    "sha256": "0156e2a76b40b2f486cc0b0ad4f78baada1e3fdac728e0b578e12c5e9b00f32e"
+  },
+  "Omen of Sanctification": {
+    "file": "OmenOnDivineSanctify.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uRGl2aW5lU2FuY3RpZnkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/895416b2b9/OmenOnDivineSanctify.png",
+    "sha256": "b25d5bcc3dea90fc9a139eb370b3edb1172e4d86d4d1d1236fb8bb24beb8583d"
+  },
+  "Omen of Secret Compartments": {
+    "file": "VoodooOmens4Dark.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnM0RGFyayIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a152f2714f/VoodooOmens4Dark.png",
+    "sha256": "e9cb84522a2ba55ee56cc3eac6cbbcbac80e738af71ec345d603cca062326c92"
+  },
+  "Omen of Sinistral Annulment": {
+    "file": "VoodooOmens2Purple.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMyUHVycGxlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b9eaf38592/VoodooOmens2Purple.png",
+    "sha256": "1b5e58fac8e1310c65e3d7a58c90d49914bb886913038df96172c0aa7ede3268"
+  },
+  "Omen of Sinistral Crystallisation": {
+    "file": "OmenOnPerfectEssencePrefix.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uUGVyZmVjdEVzc2VuY2VQcmVmaXgiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/75263d6201/OmenOnPerfectEssencePrefix.png",
+    "sha256": "c19f6db52f1ac74978c894041d623651bacc0dcdaa9118dd494cf241767f3406"
+  },
+  "Omen of Sinistral Erasure": {
+    "file": "VoodooOmens2Dark.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMyRGFyayIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0cfa6959be/VoodooOmens2Dark.png",
+    "sha256": "d616e3bf46323c293b626b1fcaae58eeb49717240757f4507f2728e23be7ad86"
+  },
+  "Omen of Sinistral Exaltation": {
+    "file": "VoodooOmens2Yellow.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMyWWVsbG93Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6d316b47ee/VoodooOmens2Yellow.png",
+    "sha256": "ce787bf6728c36cf4b6b59d6bfefedc1351da0947b9268142a61fad5f2a5166e"
+  },
+  "Omen of Sinistral Necromancy": {
+    "file": "OmenOnAbyssAddPrefixes.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NBZGRQcmVmaXhlcyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/1c0a646414/OmenOnAbyssAddPrefixes.png",
+    "sha256": "0853fe7e179e251b12303186904a18eef7bdd8cdec7eaac852aed990af41cfdb"
+  },
+  "Omen of the Ancients": {
+    "file": "OmenOnChanceAncientOrb.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQ2hhbmNlQW5jaWVudE9yYiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6392c12c6d/OmenOnChanceAncientOrb.png",
+    "sha256": "e5d27684a2c0b774b80cc1379c212ef22eeae161890ce83f7026613c8673f274"
+  },
+  "Omen of the Blackblooded": {
+    "file": "OmenOnAbyssGuarenteedLichTypeMod3.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NHdWFyZW50ZWVkTGljaFR5cGVNb2QzIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7fe7335409/OmenOnAbyssGuarenteedLichTypeMod3.png",
+    "sha256": "93990b8b12f0064f0c289f2a4f16158931bc4bb49a40dffb359130a4e5f51f7b"
+  },
+  "Omen of the Blessed": {
+    "file": "OmenOnDivineRerollImplicits.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uRGl2aW5lUmVyb2xsSW1wbGljaXRzIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/d910191d85/OmenOnDivineRerollImplicits.png",
+    "sha256": "68af910db3e0a2a4ce9da649a49ed8bf0576f48df07d903293a9efb51cccb1dc"
+  },
+  "Omen of the Hunt": {
+    "file": "VoodooOmens4Green.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnM0R3JlZW4iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4800eedd0e/VoodooOmens4Green.png",
+    "sha256": "340c850bc04aaa20d7822085f77036aee2a8066bc1fee41148722158de59903e"
+  },
+  "Omen of the Liege": {
+    "file": "OmenOnAbyssGuarenteedLichTypeMod2.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NHdWFyZW50ZWVkTGljaFR5cGVNb2QyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/675e1d439a/OmenOnAbyssGuarenteedLichTypeMod2.png",
+    "sha256": "12b41863a4bfdef83b8a6b0068f5fab429214fdb3b1c8c25d3f8751289228b89"
+  },
+  "Omen of the Sovereign": {
+    "file": "OmenOnAbyssGuarenteedLichTypeMod1.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NHdWFyZW50ZWVkTGljaFR5cGVNb2QxIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a4962e6d7b/OmenOnAbyssGuarenteedLichTypeMod1.png",
+    "sha256": "95c7aa3cf97c2de65443f599620e9d322fefb70ff7edddc32003d0ec76b5e1a9"
+  },
+  "Omen of Whittling": {
+    "file": "VoodooOmens1Dark.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvVm9vZG9vT21lbnMxRGFyayIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2dea0999d5/VoodooOmens1Dark.png",
+    "sha256": "85b623c77ba644f4e6871e7fdffb7420f15ade4dcebaf4ab45f210bddcf8212c"
+  },
+  "Orb of Alchemy": {
+    "file": "CurrencyUpgradeToRare.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9SYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9b80b44821/CurrencyUpgradeToRare.png",
+    "sha256": "d97bfe29c04e114e9dc59d637f87902c360e455ae32dc236a31b4ff00afb08f7"
+  },
+  "Orb of Annulment": {
+    "file": "AnnullOrb.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5udWxsT3JiIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2daba8ccca/AnnullOrb.png",
+    "sha256": "90e2940ea107c5908c87ce302961c9e26a62e672f7ace37e6edeef3b2b2ad2cd"
+  },
+  "Orb of Augmentation": {
+    "file": "CurrencyAddModToMagic.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c8ad0ddc84/CurrencyAddModToMagic.png",
+    "sha256": "44620f345b1860452de62466395e5190b5c0bca85aadeba713a5076cf767839f"
+  },
+  "Orb of Chance": {
+    "file": "CurrencyUpgradeToUnique.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9VbmlxdWUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/93c6cc8d5b/CurrencyUpgradeToUnique.png",
+    "sha256": "b830e219dac62ced745e9b0cec2b26fc07201fab2aaf0627b1686117bb1a7f89"
+  },
+  "Orb of Transmutation": {
+    "file": "CurrencyUpgradeToMagic.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2f8e1ff9f8/CurrencyUpgradeToMagic.png",
+    "sha256": "87f2a0a86e1de3214ed13369490953568834a5a4ac1c343c183dc9f0ee90c800"
+  },
+  "Perfect Essence of Abrasion": {
+    "file": "PhysicalEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9QaHlzaWNhbEVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9690e5eb39/PhysicalEssencePerfect.png",
+    "sha256": "4093cbc5bf3e6d19315bddac8bbab5c31c0774e9f1ecb8cd60efbcd6892c0c2d"
+  },
+  "Perfect Essence of Alacrity": {
+    "file": "SpeedCasterEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZENhc3RlckVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7108cba28f/SpeedCasterEssencePerfect.png",
+    "sha256": "ec0de50a8c682749dcdaa4ebb931e7ae3b5c86a4053c5ab6a7b6afab95662099"
+  },
+  "Perfect Essence of Battle": {
+    "file": "AttackEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRhY2tFc3NlbmNlUGVyZmVjdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/4e86ee5d8d/AttackEssencePerfect.png",
+    "sha256": "c7c26d23c9499516724efb3283c682dcb77a86b62b86baa40b14c6ebee3a1ddd"
+  },
+  "Perfect Essence of Command": {
+    "file": "AllyEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbGx5RXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/0e06dceedc/AllyEssencePerfect.png",
+    "sha256": "b62acb66e6ce540caa7718fd73dbb2c7c56e2a9d98979a241ad0d908430487a1"
+  },
+  "Perfect Essence of Electricity": {
+    "file": "LightningEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdFc3NlbmNlUGVyZmVjdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8c53c73716/LightningEssencePerfect.png",
+    "sha256": "4b777f9f2687678e0a041dc8b1fb14fba7c9f62176d3b9998bd96139c64489ea"
+  },
+  "Perfect Essence of Enhancement": {
+    "file": "DefencesEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9EZWZlbmNlc0Vzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/dd5b00f215/DefencesEssencePerfect.png",
+    "sha256": "510ffe6eb8f0eed0b8e9b657dc6c2115c8c8e40b2fd70cb5385126fd8b60e25c"
+  },
+  "Perfect Essence of Flames": {
+    "file": "FireEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/d5669e7c9c/FireEssencePerfect.png",
+    "sha256": "16d63d8971bbf25f71275144f8effc474653ee5717f7d5dd29f74203598e7836"
+  },
+  "Perfect Essence of Grounding": {
+    "file": "LightningResistanceEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWdodG5pbmdSZXNpc3RhbmNlRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/10c362c717/LightningResistanceEssencePerfect.png",
+    "sha256": "40dedc012068895caffacfdafe1771950d725deb1fbd3810fedaf4e6ec41cfb7"
+  },
+  "Perfect Essence of Haste": {
+    "file": "SpeedEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9TcGVlZEVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/93df0c5b25/SpeedEssencePerfect.png",
+    "sha256": "3d599b9c91ea778f49747b21d7b7683b8eb5960262873efcae4dbd4b801361e6"
+  },
+  "Perfect Essence of Ice": {
+    "file": "ColdEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f4d0008973/ColdEssencePerfect.png",
+    "sha256": "f6504089b9842eb75fce19d8af9aa4e9e952f77c8f6cea20fd36bba101ac7f28"
+  },
+  "Perfect Essence of Insulation": {
+    "file": "FireResistanceEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GaXJlUmVzaXN0YW5jZUVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/133d10b42e/FireResistanceEssencePerfect.png",
+    "sha256": "0c8c38b259c8efb486097267a72d0cdc774d25ab5ca30536718baa541bf60071"
+  },
+  "Perfect Essence of Opulence": {
+    "file": "RarityResistanceEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9SYXJpdHlSZXNpc3RhbmNlRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/86dd0d0b4d/RarityResistanceEssencePerfect.png",
+    "sha256": "c765a638ea8e56b0615586546b8d20a585c78c2c6d4d898553b999e86be09757"
+  },
+  "Perfect Essence of Ruin": {
+    "file": "ChaosEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DaGFvc0Vzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ab17828e71/ChaosEssencePerfect.png",
+    "sha256": "dbc8d0d5ecbb717e3d89c9bc59919a3065ae64898b03581c38404fa3ee4186a6"
+  },
+  "Perfect Essence of Seeking": {
+    "file": "CriticalEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Dcml0aWNhbEVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/3d5125e9d6/CriticalEssencePerfect.png",
+    "sha256": "3f3d913795a2b0c0d0cbf7a88e8219cdee56eb5700a1558ac2643e60fbb383ff"
+  },
+  "Perfect Essence of Sorcery": {
+    "file": "CasterEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9DYXN0ZXJFc3NlbmNlUGVyZmVjdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/5aa3698010/CasterEssencePerfect.png",
+    "sha256": "32ab95b83b450ba8d013ffbf696131876b300f41b6dfed2ba334c3406a2bc50e"
+  },
+  "Perfect Essence of Thawing": {
+    "file": "ColdResistanceEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Db2xkUmVzaXN0YW5jZUVzc2VuY2VQZXJmZWN0Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/71b05376d6/ColdResistanceEssencePerfect.png",
+    "sha256": "cc14224de0d44a25c5f6f006edc5bd0bcb11dc73bc2cd03e80efbc66194e3b7d"
+  },
+  "Perfect Essence of the Body": {
+    "file": "LifeEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9MaWZlRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/09083af8bb/LifeEssencePerfect.png",
+    "sha256": "12a4ba8c34861a3c6dbd7d802590f312863166a053b4d48232b950ab834730c5"
+  },
+  "Perfect Essence of the Infinite": {
+    "file": "AttributeEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRyaWJ1dGVFc3NlbmNlUGVyZmVjdCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ed201cbcb3/AttributeEssencePerfect.png",
+    "sha256": "dc4b1795a8ebe25e270788081166147ad3ec40f93e721f7f234892a6ff4d869e"
+  },
+  "Perfect Essence of the Mind": {
+    "file": "ManaEssencePerfect.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9NYW5hRXNzZW5jZVBlcmZlY3QiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/84410174b2/ManaEssencePerfect.png",
+    "sha256": "dbeaf2578a014a15d8713db9dc813bcb4db3e6804f8869fe28dd9f0d355a6445"
+  },
+  "Potent Liquid Contempt": {
+    "file": "UniqueBeastEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVW5pcXVlQmVhc3RFbW90aW9uIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/d126680055/UniqueBeastEmotion.png",
+    "sha256": "487d9e9e135bf05820b134d541d62f7d0bbea27bc347a16f7be4bbabaf60e6fb"
+  },
+  "Potent Liquid Ferocity": {
+    "file": "UniqueConstructsEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVW5pcXVlQ29uc3RydWN0c0Vtb3Rpb24iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c4ddf1e927/UniqueConstructsEmotion.png",
+    "sha256": "f8897b6d7daab683d260a1602e1422612f201308080768a685522ce5fb742524"
+  },
+  "Potent Liquid Melancholy": {
+    "file": "UniqueHumansEmotion.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGlzdGlsbGVkRW1vdGlvbnMvVW5pcXVlSHVtYW5zRW1vdGlvbiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/68f4574c82/UniqueHumansEmotion.png",
+    "sha256": "dd2e0fb25e31f91d4e9b0caeb843d94a0503a8d31361459783542e66703a2419"
+  },
+  "Preserved Collarbone": {
+    "file": "PreservedCalvicle.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvUHJlc2VydmVkQ2FsdmljbGUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/6f63f7462d/PreservedCalvicle.png",
+    "sha256": "19b0a33ff52686bd65abac707cafd1f61fb41a1fb026cea5c49f82e0338d6b74"
+  },
+  "Preserved Cranium": {
+    "file": "PreservedCranium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvUHJlc2VydmVkQ3Jhbml1bSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/791fdae503/PreservedCranium.png",
+    "sha256": "82a94c08c23616d9eebf1015a184dddcd61d41b5b02c9fffaf36ce829fa76e7d"
+  },
+  "Preserved Jawbone": {
+    "file": "PreservedJawbone.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvUHJlc2VydmVkSmF3Ym9uZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2bb7939b21/PreservedJawbone.png",
+    "sha256": "a03465971b78c5b1c2cb8d30a41f2aec22b6416de72bab444e39ec77da57413b"
+  },
+  "Preserved Rib": {
+    "file": "PreservedRibs.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvUHJlc2VydmVkUmlicyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3676729ba0/PreservedRibs.png",
+    "sha256": "efff2e3e8ba94ed2eda0e30e55ece733dea66d92bfcf259dd89e1e7422de3911"
+  },
+  "Preserved Vertebrae": {
+    "file": "PreservedSpine.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQWJ5c3MvUHJlc2VydmVkU3BpbmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/6605f295c5/PreservedSpine.png",
+    "sha256": "aa909bfacaa102356ca654fb957e1859fb99b66f0f0e5509928ed57bdfc93cd3"
+  },
+  "Prismatic Alloy": {
+    "file": "SovereignVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU292ZXJlaWduVmVyaXNpdW0iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/3565edc5d4/SovereignVerisium.png",
+    "sha256": "2e4485840b9c58772d359e432a653d430464e681bec582417eeed72a9d81f659"
+  },
+  "Protective Alloy": {
+    "file": "ImpureVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvSW1wdXJlVmVyaXNpdW0iLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/240b446d85/ImpureVerisium.png",
+    "sha256": "3b80f613498f699a2e84dcfb29da668ca432bc239ebcf83c8ae8e2ee577da6e3"
+  },
+  "Raw Bloodstone": {
+    "file": "RawBloodstone.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1Jhd0Jsb29kc3RvbmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/95008eae0a/RawBloodstone.png",
+    "sha256": "5b047cf8d418e5d805e14985c06fbd1015117be09aea612f1a4a3575386c9bed"
+  },
+  "Regal Orb": {
+    "file": "CurrencyUpgradeMagicToRare.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8fb148e80/CurrencyUpgradeMagicToRare.png",
+    "sha256": "98e4cbda3ee2ef570f8b4eba89b6b27af4d96bb2a7c24fcd57b8e49f0ab2eecf"
+  },
+  "Runic Alloy": {
+    "file": "ScrapVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU2NyYXBWZXJpc2l1bSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a16ffa5970/ScrapVerisium.png",
+    "sha256": "ba73a89e734fcbb673514c4fc59018ea59492d49be1178b257b9f7796879213f"
+  },
+  "Sanguar Oil": {
+    "file": "SanguarOil.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1Nhbmd1YXJPaWwiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/65eb5ac9e4/SanguarOil.png",
+    "sha256": "0385b1010122123f2c0d5edf7a8eb112eaad710f9b2c69d40e5469d5e497e6d2"
+  },
+  "Sanguar Resin": {
+    "file": "SanguarResin.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1Nhbmd1YXJSZXNpbiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/28a9d4b76a/SanguarResin.png",
+    "sha256": "550fed543fd4ec3062d1180aada8e2e13ea7991130ff0f21aa4797b5660fc512"
+  },
+  "Sanguar Thread": {
+    "file": "SanguarThread.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1Nhbmd1YXJUaHJlYWQiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/0238cb87ab/SanguarThread.png",
+    "sha256": "8e9889d9381b7a1bb0a86da3cd4bbecfb4dba381f099032ea6909b300970d803"
+  },
+  "Sanguine Iron": {
+    "file": "RefinedCrimsonIron.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1JlZmluZWRDcmltc29uSXJvbiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a64655b8d9/RefinedCrimsonIron.png",
+    "sha256": "7a01d77771e3584b2be18d2f5b1ca7c8cffe5422f3087459ab75733109f759d9"
+  },
+  "Scarlet Hide": {
+    "file": "ScarletHide.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1NjYXJsZXRIaWRlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/f101a11bb8/ScarletHide.png",
+    "sha256": "82dcec15c6d13eba678e36d64acd17bba9a6504a7d8e55183ef3e1bee1f12aa8"
+  },
+  "Sovereign Alloy": {
+    "file": "Alloy1.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQWxsb3kxIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/34231c4ea8/Alloy1.png",
+    "sha256": "1e4faf857721a397c3ff04f57e4653ccb4dc7cccfea2fa3b1eecdca425b7448e"
+  },
+  "Sovereign Iron": {
+    "file": "PerfectCrimsonIron.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1BlcmZlY3RDcmltc29uSXJvbiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a552191766/PerfectCrimsonIron.png",
+    "sha256": "6e63b60884b5f52938f8d2ac92f937127eca8615413f507e5acf1d4746531299"
+  },
+  "Swift Alloy": {
+    "file": "PureVerisium.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvUHVyZVZlcmlzaXVtIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8418cd5cc3/PureVerisium.png",
+    "sha256": "8475e8207108984c3ae75f3a8ed6d0b372f53b2ba47c2b861c5fddd4e218c943"
+  },
+  "The Runebinder's Alloy": {
+    "file": "Alloy2.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQWxsb3kyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e0ba7ace00/Alloy2.png",
+    "sha256": "4f130dbaaca1be85cff32be2717c1eb3973e492a618500b410f69b61302b0fc3"
+  },
+  "The Runefather's Alloy": {
+    "file": "Alloy3.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQWxsb3kzIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/226e099997/Alloy3.png",
+    "sha256": "bf21ba416d817959dd1df2cf1deb0d8ee49ea603855125a6d16fb798ca957fe7"
+  },
+  "Transcendent Alloy": {
+    "file": "Alloy5.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvQWxsb3k1Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/4ffca7b84e/Alloy5.png",
+    "sha256": "c68b86aa95cb04503173fab83cae03702276eac5c7531b1b223257a13b914164"
+  },
+  "Undying Hide": {
+    "file": "PerfectScarletHide.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1BlcmZlY3RTY2FybGV0SGlkZSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e9881fff5b/PerfectScarletHide.png",
+    "sha256": "a82bce74782473a09e082392d5f8c7989ae68718c428386c1221b82b26141625"
+  },
+  "Vaal Orb": {
+    "file": "CurrencyVaal.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/72bc84396c/CurrencyVaal.png",
+    "sha256": "3c82fae8f23ef4898e4c51693cda99f1ae03df270ea62bcafdb429317ed2aa02"
+  },
+  "Vermilion Gold": {
+    "file": "VermilionGold.png",
+    "source": "WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29ucXVlcm9yc29mV3JhZWNsYXN0L1Zlcm1pbGlvbkdvbGQiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/8cf864d795/VermilionGold.png",
+    "sha256": "0958bd30a737bc12e293e0158f02fc046fc9242e9771b84f65b4262d77c777f9"
+  }
+}

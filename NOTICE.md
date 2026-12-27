@@ -13,3 +13,9 @@ LazyPoe2 names these sources for its data, which therefore apply to the vendored
 - Mod data: [RePoE PoE2](https://repoe-fork.github.io/poe2/), extracted from the game files.
 - Essences and mod spawn weights: [poe2db](https://poe2db.tw/).
 - French texts: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)'s data (MIT licence).
+- Crafting catalogue (the names of the Craft Methods and Materials): [RePoE PoE2](https://repoe-fork.github.io/poe2/) base items and public economy overviews of [poe.ninja](https://poe.ninja/).
+- Catalysts, augments and Runeforging recipes: [poe2db](https://poe2db.tw/).
+
+## Icons
+
+The images under [src/crafting/icons](src/crafting/icons) are artwork © Grinding Gear Games. They were downloaded from the game's official image host (`web.poecdn.com`) by [scripts/fetch-crafting-icons.mjs](scripts/fetch-crafting-icons.mjs), which records each image's source path and hash in `index.json`. They are not covered by this project's GPL-3.0 licence and are not part of LazyPoe2. The app itself never contacts the image host.

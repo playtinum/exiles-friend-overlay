@@ -1,5 +1,5 @@
-// Copies the vendored LazyPoe2 files (ADR 0005, spec 0004 "Data and vendored
-// code") from a LazyPoe2 checkout into vendor/lazypoe2 and records the
+// Copies the vendored LazyPoe2 files (ADR 0005; spec 0004 and spec 0005, "Data
+// and vendored code") from a LazyPoe2 checkout into vendor/lazypoe2 and records the
 // upstream commit.
 //
 //   npm run sync:lazypoe2 -- <path to a LazyPoe2 checkout>
@@ -14,14 +14,31 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-const DATA = ["mod-data.json", "trade-data.json", "instilling.json", "kalguuran-skills.json", "granted-skills-fr.json"].map((f) => `src/data/${f}`);
+const DATA = [
+  "mod-data.json", "trade-data.json", "instilling.json", "kalguuran-skills.json", "granted-skills-fr.json",
+  // Crafting (spec 0005)
+  "crafting-catalogue.json", "utility-crafting.json", "runeforging.json",
+].map((f) => `src/data/${f}`);
 const CODE = [
   "parser", "weapon", "possible-mods", "french", "instilling", "gem-trade", "trade",
   "trade-listing", "listing-item", "listing-currency-filter", "listing-sale-type", "latest-search",
+  // Crafting (spec 0005); the last three only for the types craft-simulation.ts imports
+  "currency", "craft-catalogue", "craft-simulation", "utility-crafting", "specialised-crafting", "quality", "chances",
+  "item-work", "crafting-cost", "saved-work", "advanced-trade", "market",
 ].map((f) => `src/item/${f}.ts`);
-const TESTS = ["parser", "weapon", "possible-mods", "trade", "listing-item", "listing-currency-filter", "listing-sale-type", "latest-search"].map((f) => `src/item/${f}.test.ts`);
+const TESTS = [
+  "parser", "weapon", "possible-mods", "trade", "listing-item", "listing-currency-filter", "listing-sale-type", "latest-search",
+  // Crafting (spec 0005)
+  "currency", "craft-catalogue", "craft-simulation", "crafting-errors", "utility-crafting", "specialised-crafting",
+  "runeforging-flux", "gem-infuser", "quality-and-flux", "chances", "item-work", "instilling", "saved-work",
+].map((f) => `src/item/${f}.test.ts`);
+// Fixtures that are not Item Text (all `*.txt` fixtures are taken anyway).
+const JSON_FIXTURES = ["src/item/fixtures/saved-craft-0.3.33.json"];
 // Files at an upstream path that are written here and never copied.
-const LOCAL = { "src/settings.ts": "only the `SaleType` type that trade.ts imports; upstream's file is the app's whole settings store" };
+const LOCAL = {
+  "src/settings.ts": "only the `SaleType` type that trade.ts imports; upstream's file is the app's whole settings store",
+  "src/mod-data.ts": "only `modData` (the bundled data, one object) and `readItem`, which currency.ts and two tests import; upstream's file is the mod data store with Vue, Tauri events and a daily download",
+};
 
 const upstream = resolve(process.argv[2] ?? "");
 if (!process.argv[2] || !existsSync(join(upstream, "src/item/parser.ts"))) {
@@ -43,7 +60,7 @@ const fixtures = readdirSync(join(upstream, "src/item/fixtures")).filter((f) => 
 
 const files = {};
 const report = { copied: [], unchanged: [], kept: [] };
-for (const rel of [...DATA, ...CODE, ...TESTS, ...fixtures]) {
+for (const rel of [...DATA, ...CODE, ...TESTS, ...fixtures, ...JSON_FIXTURES]) {
   const from = join(upstream, rel);
   const to = join(root, rel);
   if (!existsSync(from)) {
@@ -93,6 +110,7 @@ ${list(DATA)}
 
 ${list([...CODE, ...TESTS])}
 - \`src/item/fixtures/*.txt\` (${fixtures.length} files)
+${list(JSON_FIXTURES)}
 
 ## Changed here (GPL-3.0 section 5a)
 
