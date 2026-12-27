@@ -102,6 +102,12 @@ export function openReview({ result, bitmap, catalog, h, openPicker, onApply }) 
           },
         }),
         h('button', {
+          type: 'button', class: `icon rank-toggle${item.ranked ? ' active' : ''}`,
+          'aria-pressed': String(!!item.ranked),
+          title: item.ranked ? 'Higher rank (pennant): click if this is the base rank' : 'Base rank: click if the tile has the pennant of a higher rank',
+          onclick: () => { item.ranked = !item.ranked; render(); },
+        }, h('span', { class: 'pennant', 'aria-label': 'Higher rank' })),
+        h('button', {
           type: 'button', class: 'icon', title: item.excluded ? 'Use this stack' : 'Leave this stack out',
           'aria-label': item.excluded ? 'Use this stack' : 'Leave this stack out',
           onclick: () => { item.excluded = !item.excluded; render(); },

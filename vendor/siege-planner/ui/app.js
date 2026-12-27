@@ -46,12 +46,26 @@ function restore() {
   const known = (s) => s && catalog.byId.has(s.id);
   if (Array.isArray(saved.enemy))
     state.enemy = state.enemy.map((_, i) => (known(saved.enemy[i]) ? saved.enemy[i] : null));
-  if (Array.isArray(saved.roster)) state.roster = saved.roster.filter(known);
+  if (Array.isArray(saved.roster)) state.roster = mergeSame(saved.roster.filter(known));
   if (Number.isInteger(saved.siegeSlot) && saved.siegeSlot >= 0 && saved.siegeSlot < ROW_SIZE) state.siegeSlot = saved.siegeSlot;
 }
 
 const toStacks = (entries) =>
-  entries.filter(Boolean).map((e) => ({ unit: catalog.byId.get(e.id), count: e.count }));
+  entries.filter(Boolean).map((e) => ({ unit: catalog.byId.get(e.id), count: e.count, ranked: !!e.ranked }));
+
+/** One troop entry per unit and rank: entries that have become the same are added up. */
+function mergeSame(roster) {
+  const out = [];
+  for (const e of roster) {
+    const same = out.find((o) => o.id === e.id && !!o.ranked === !!e.ranked);
+    if (same) same.count += e.count;
+    else out.push(e);
+  }
+  return out;
+}
+
+/** The pennant the game shows on a stack of a higher rank. */
+const pennant = () => h('span', { class: 'pennant', title: 'Higher rank', 'aria-label': 'Higher rank' });
 
 // ---------- tiles ----------
 
@@ -116,6 +130,7 @@ function renderEnemy() {
       }
       const el = tile(
         catalog.byId.get(entry.id),
+        entry.ranked && pennant(),
         h('button', {
           type: 'button', class: 'tile-remove', 'aria-label': 'Remove',
           onclick: (e) => {
@@ -148,6 +163,21 @@ function renderRoster() {
         h('img', { src: portraitUrl(unit, 'small'), alt: '', width: 32, height: 32 }),
         h('span', { class: 'who' }, unit.name),
         h('span', { class: 'muted small' }, `${unit.faction} · ${unit.role}`),
+        h('button', {
+          type: 'button', class: `icon rank-toggle${entry.ranked ? ' active' : ''}`,
+          'aria-pressed': String(!!entry.ranked),
+          title: entry.ranked
+            ? 'Higher rank (pennant on the tile): click for the base rank'
+            : 'Base rank: click if this stack has the pennant of a higher rank',
+          onclick: () => {
+            if (entry.ranked) delete entry.ranked;
+            else entry.ranked = true;
+            state.roster = mergeSame(state.roster);
+            persist();
+            renderRoster();
+            renderResult();
+          },
+        }, pennant()),
         countInput(entry, () => { persist(); renderResult(); }),
         h('button', {
           type: 'button', class: 'icon', 'aria-label': `Remove ${unit.name}`,
@@ -195,7 +225,7 @@ function renderResult() {
     ? 'Enter at least one enemy unit with a count.'
     : rosterStacks.length === 0
       ? 'Add your troops to get a recommendation.'
-      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: melee in row I, ranged preferred in row II. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. A red rating means the unit is a poor match and only fills the slot.`;
+      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: melee in row I, ranged preferred in row II. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. Stacks of a higher rank (pennant) stay separate. A red rating means the unit is a poor match and only fills the slot.`;
   $('result-hint').textContent = hint;
   if (!result) return;
 
@@ -210,7 +240,7 @@ function renderResult() {
       const r = picked.shift();
       grid.append(
         r
-          ? tile(r.unit, h('span', { class: `badge ${counterClass(r.counter)}` }, `×${r.counter.toFixed(2)}`), h('span', { class: 'count' }, formatCount(r.count)))
+          ? tile(r.unit, r.ranked && pennant(), h('span', { class: `badge ${counterClass(r.counter)}` }, `×${r.counter.toFixed(2)}`), h('span', { class: 'count' }, formatCount(r.count)))
           : emptyTile(row.role, { disabled: true }),
       );
     }
@@ -224,6 +254,7 @@ function renderResult() {
         h('div', { class: 'rank-body' },
           h('div', { class: 'rank-head' },
             h('span', { class: 'who' }, r.unit.name),
+            r.ranked && pennant(),
             h('span', { class: 'muted small' }, `${formatCount(r.count)} · ${r.unit.role}`),
             r.inGrid && h('span', { class: 'tag' }, 'in grid'),
             r.inGrid && counterClass(r.counter) === 'bad' && h('span', { class: 'tag weak' }, 'weak here, but nothing better'),
@@ -345,7 +376,7 @@ async function handleScreenshot(blob) {
     openReview({
       result, bitmap, catalog, h, openPicker,
       onApply: ({ target, replace, block, items, allItems }) => {
-        const stacks = items.map((i) => ({ unitId: i.unitId, count: i.count ?? 0, row: i.row, col: i.col }));
+        const stacks = items.map((i) => ({ unitId: i.unitId, count: i.count ?? 0, row: i.row, col: i.col, ranked: !!i.ranked }));
         if (target === 'enemy') {
           state.enemy = toEnemySlots(stacks, block, (id) => catalog.byId.get(id).role);
         } else {
@@ -390,9 +421,11 @@ async function start() {
   $('roster-add').addEventListener('click', () =>
     openPicker({
       title: 'Add one of your units',
-      exclude: state.roster.map((e) => e.id),
+      // A unit can be in the list twice: once per rank.
+      exclude: state.roster.filter((e) => state.roster.some((o) => o.id === e.id && !!o.ranked !== !!e.ranked)).map((e) => e.id),
       onPick: (unit) => {
-        state.roster.push({ id: unit.id, count: 0 });
+        const base = state.roster.some((e) => e.id === unit.id && !e.ranked);
+        state.roster.push(base ? { id: unit.id, count: 0, ranked: true } : { id: unit.id, count: 0 });
         persist();
         renderRoster();
         renderResult();

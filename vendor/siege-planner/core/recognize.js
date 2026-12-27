@@ -729,6 +729,31 @@ function frameRedness(image, rect) {
   return n ? sum / n : 0;
 }
 
+// A stack of a higher rank carries a pennant in the top left corner of its
+// tile: a pale, cream-coloured chevron on a dark flag. The share of pixels of
+// that colour in the corner is about 0.2 with a pennant and at most 0.02
+// without, on every sample and at half to 1.6 times its size; the golden
+// tile backgrounds are more saturated and do not count.
+const PENNANT = { x0: 0.04, x1: 0.22, y0: 0.08, y1: 0.25, share: 0.08 };
+
+/** Whether the tile in a rectangle shows the pennant of a higher rank. */
+export function hasPennant(image, rect) {
+  const xa = Math.max(0, Math.round(rect.x + rect.w * PENNANT.x0));
+  const xb = Math.min(image.width, Math.round(rect.x + rect.w * PENNANT.x1));
+  const ya = Math.max(0, Math.round(rect.y + rect.h * PENNANT.y0));
+  const yb = Math.min(image.height, Math.round(rect.y + rect.h * PENNANT.y1));
+  let pale = 0;
+  for (let y = ya; y < yb; y += 1)
+    for (let x = xa; x < xb; x += 1) {
+      const i = (y * image.width + x) * 4;
+      const r = image.data[i];
+      const b = image.data[i + 2];
+      if (r > 200 && image.data[i + 1] > 175 && b > 110 && r - b < 120) pale += 1;
+    }
+  const area = (xb - xa) * (yb - ya);
+  return area > 0 && pale / area >= PENNANT.share;
+}
+
 const UNSURE_COUNT = { tiny: 0.85, small: 0.8, large: 0.7 }; // digit score below which a count is doubted
 const NOT_A_TILE = 0.45; // a box that looks like a count box but has no known portrait above it
 const UNSURE_PORTRAIT = 0.8; // below this score, or with a close runner-up, ask the user
@@ -771,6 +796,7 @@ export function recognize(image, templates, digits) {
           row: cell.row,
           rect: top.rect,
           unitId: top.unitId,
+          ranked: hasPennant(image, top.rect),
           score: top.score,
           alternatives: perUnit.slice(1, 4).map((c) => ({ unitId: c.unitId, score: c.score })),
           count: read.value,

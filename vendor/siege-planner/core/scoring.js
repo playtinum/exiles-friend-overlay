@@ -136,8 +136,10 @@ function rate(stack, enemies, rules) {
     counter: Math.sqrt(Math.max(offence, MIN_FACTOR) / defence),
     strength: count * perUnit,
     power: count * unit.power,
+    ranked: !!stack.ranked,
     reasons: collectReasons(unit, enemies, rules),
-    notes: unit.notes,
+    // How a higher rank changes Life and damage is not known: it is rated like the base rank.
+    notes: stack.ranked ? [...unit.notes, { text: 'the higher rank (rated with the base rank\'s Life and damage)' }] : unit.notes,
   };
 }
 

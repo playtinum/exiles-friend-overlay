@@ -284,3 +284,27 @@ h3 .num { color: var(--fg); }
   border-color: rgba(232, 195, 90, 0.4);
 }
 .tag.weak { color: var(--red); }
+
+/* The pennant of a higher rank: a dark flag with a pale chevron, as in game. */
+.pennant {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 12px;
+  background: #2a2420;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  position: relative;
+  vertical-align: middle;
+}
+.pennant::after {
+  content: "";
+  position: absolute;
+  inset: 2px 2px 1px;
+  background: #e1c79a;
+  clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 45%, 50% 100%, 0 45%);
+}
+.tile > .pennant { position: absolute; top: 16px; left: 3px; width: 18px; height: 15px; }
+.rank-toggle { padding: 2px 5px; line-height: 1; opacity: 0.35; }
+.rank-toggle:hover { opacity: 0.7; }
+.rank-toggle.active { opacity: 1; border-color: #e1c79a; }
+.roster-row { grid-template-columns: 32px minmax(0, 1fr) max-content max-content 72px max-content; }
