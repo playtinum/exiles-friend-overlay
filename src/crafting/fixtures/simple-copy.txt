@@ -1,0 +1,25 @@
+Item Class: Gloves
+Rarity: Rare
+Vortex Grip
+Utility Wraps
+--------
+Quality: +20% (augmented)
+Evasion Rating: 402 (augmented)
+Energy Shield: 127 (augmented)
+--------
+Requires: Level 61, 42 Dex, 42 Int
+--------
+Sockets: S 
+--------
+Item Level: 71
+--------
++18% to Lightning Resistance (rune)
+--------
+37(33-38)% increased Evasion and Energy Shield
++36(33-41) to maximum Life
+88(80-91)% increased Evasion and Energy Shield
++72(65-78) to Evasion Rating
++23(22-25) to maximum Energy Shield
++24(21-25)% to Fire Resistance
+12(11-14)% increased Rarity of Items found
+Leech 5.88(5-5.9)% of Physical Attack Damage as Mana

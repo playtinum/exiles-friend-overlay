@@ -276,8 +276,8 @@ The engine is pure, so a mock is an Item Text (a fixture) plus a list of scripte
 
 1. **Spike** (done, see "Spike findings"; throw-away, in the game): a non-activating window that stays open through game clicks, hides and returns with the game, can be dragged by its header, and takes and gives back the keyboard for a text field. Also confirm on a Magic and a Rare Item that the copied text has the prefix/suffix headers. The window technique is spec 0004's; staying open, dragging and returning the focus without closing are new.
 2. (Done: 204 icons, every listed upstream test passes with the shim.) Vendor the files and data, write the `mod-data.ts` shim, extend the sync script's lists, run the vendored tests and the type check. Then write and run the icon script once and commit its output.
-3. `src/crafting/model.ts` with its tests (no DOM).
-4. The page with all mocks, narrow and wide.
+3. (Done.) `src/crafting/model.ts` with its tests (no DOM).
+4. (Done: every mock checked in the browser; the built page refuses a request to another host.) The page with all mocks, narrow and wide.
 5. Rust: shared `item_copy.rs`, config keys, `crafting.rs`, commands, capability; then live in the game.
 6. Settings section and consent notice.
 7. The `Craft` button in the Price Check window.

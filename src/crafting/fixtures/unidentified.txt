@@ -1,0 +1,11 @@
+Item Class: Gloves
+Rarity: Rare
+Engraved Bracers
+--------
+Evasion Rating: 139
+--------
+Requires: Level 76, 76 Dex
+--------
+Item Level: 79
+--------
+Unidentified (Tier 2)
