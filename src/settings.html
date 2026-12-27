@@ -103,6 +103,29 @@
         </div>
       </section>
 
+      <section class="module" id="crafting-section">
+        <header>
+          <h2><span class="dot"></span>Crafting</h2>
+          <label class="switch" title="Simulate crafting steps on an item with a hotkey">
+            <input type="checkbox" id="cr-enabled" />
+            <span class="track"></span>
+          </label>
+        </header>
+        <div id="cr-enabled-error" class="field-error" role="alert"></div>
+        <div id="cr-consent" class="consent" hidden role="group" aria-label="Turn on Crafting">
+          <p>Crafting sends one key press to the game (its own item copy) when you press its hotkey and reads the copied item from the clipboard. It is a simulation: nothing is crafted in the game, and nothing is sent to the internet.</p>
+          <div class="buttons">
+            <button type="button" id="cr-consent-yes">Turn on</button>
+            <button type="button" id="cr-consent-no">Cancel</button>
+          </div>
+        </div>
+        <p class="muted small">Press the hotkey in PoE2 with the cursor over an item: a window shows the item and the crafting methods, and simulates each step you choose.</p>
+        <label class="field" for="cr-hotkey"><span>Hotkey</span><input id="cr-hotkey" class="hotkey-text" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+        <div id="cr-hotkey-error" class="field-error" role="alert"></div>
+        <label class="check" for="cr-chances"><input type="checkbox" id="cr-chances" /><span>Show chances (experimental, from poe2db's spawn weights)</span></label>
+        <p id="cr-data" class="muted small"></p>
+      </section>
+
       <section class="module" id="timer-section">
         <header>
           <h2><span class="dot"></span>Act Timer</h2>
@@ -155,5 +178,6 @@
     </main>
     <script type="module" src="settings.js"></script>
     <script type="module" src="settings-price-check.js"></script>
+    <script type="module" src="settings-crafting.js"></script>
   </body>
 </html>

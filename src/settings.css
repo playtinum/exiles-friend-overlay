@@ -333,3 +333,8 @@ input.hotkey-text { width: 170px; }
   gap: 8px;
 }
 .consent p { margin: 0; }
+
+/* Crafting section (spec 0005) */
+label.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+label.check input { margin: 0; accent-color: var(--accent); }
+label.check input:disabled + span { color: var(--muted); }

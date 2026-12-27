@@ -1,3 +1,4 @@
+import { closeSync, openSync, readSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
@@ -20,8 +21,23 @@ const craftingCsp = (): Plugin => ({
   },
 });
 
+// The game data the Crafting Module works from, for the line in Settings:
+// read from the head of the bundled mod data, which is too large to load there.
+const craftingData = (): { version: string; date: string } => {
+  const file = openSync(resolve(import.meta.dirname, "vendor/lazypoe2/src/data/mod-data.json"), "r");
+  const head = Buffer.alloc(400);
+  readSync(file, head, 0, 400, 0);
+  closeSync(file);
+  const text = head.toString("utf8");
+  return {
+    version: /"version":"([^"]+)"/.exec(text)?.[1] ?? "",
+    date: /"generatedAt":"(\d{4}-\d{2}-\d{2})/.exec(text)?.[1] ?? "",
+  };
+};
+
 export default defineConfig({
   plugins: [craftingCsp()],
+  define: { __CRAFTING_DATA__: JSON.stringify(craftingData()) },
   root: "src",
   // Relative asset URLs, so the built pages work from any folder.
   base: "./",

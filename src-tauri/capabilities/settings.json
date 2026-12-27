@@ -18,6 +18,7 @@
     "allow-set-price-check",
     "allow-get-crafting-settings",
     "allow-set-crafting",
+    "allow-log-message",
     "allow-trade-leagues"
   ]
 }
