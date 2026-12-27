@@ -19,6 +19,7 @@ const check = (itemText: string, league = "Standard", listings: 10 | 20 = 10): C
 
 export const MOCKS: Record<string, Mock> = {
   rare: { payload: check(gloves), search: { total: 143 } },
+  "rare-craft": { payload: { ...check(gloves), crafting: true }, search: { total: 143 } },
   unique: { payload: check(helmet), search: { total: 37 } },
   searching: { payload: check(gloves), search: "never" },
   "no-listings": { payload: check(gloves), search: { total: 0 } },
@@ -86,6 +87,7 @@ export function mockApi(mock: Mock, log: (text: string) => void = () => {}): Api
     reportSize() {},
     focus: () => log("focus"),
     close: () => log("close"),
+    openCrafting: async () => log("open crafting"),
     log: (message: string) => log(`log: ${message}`),
     deliver: () => api.item?.(mock.payload),
   };

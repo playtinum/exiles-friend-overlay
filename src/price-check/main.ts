@@ -105,7 +105,14 @@ function mount(root: HTMLElement, api: Api): void {
     if (meta) title.append(el("div", "meta", meta));
     const close = el("button", "close", "×", { type: "button", title: "Close (Esc)", "aria-label": "Close" });
     close.addEventListener("click", () => api.close());
-    head.replaceChildren(title, close);
+    if (payload?.crafting) {
+      const craft = el("button", "craft", "Craft", { type: "button", title: "Open this item in the Crafting window" });
+      craft.addEventListener("click", () => {
+        api.log("price check: craft button clicked");
+        api.openCrafting().catch((e) => api.log(`price check: craft button failed: ${e}`));
+      });
+      head.replaceChildren(title, craft, close);
+    } else head.replaceChildren(title, close);
   }
 
   /** The preset buttons and every Search Row. Rebuilt when ticks change as a whole. */

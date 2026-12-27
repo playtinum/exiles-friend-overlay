@@ -24,6 +24,7 @@ fn main() {
             "report_price_check_size",
             "focus_price_check",
             "close_price_check",
+            "open_crafting_from_price_check",
             "get_price_check_settings",
             "set_price_check",
             "log_message",

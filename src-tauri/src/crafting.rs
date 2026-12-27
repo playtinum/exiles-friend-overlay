@@ -346,10 +346,12 @@ fn on_hotkey(app: &AppHandle, shared: &SharedState, hotkey: ActionHotkey, config
 
 /// Shows an Item Text in the Crafting window and opens it. Sends nothing to
 /// the game and reads nothing: the text is given.
-pub fn show_item(app: &AppHandle, shared: &SharedState, text: &str, config: &CraftingConfig, game: isize) {
+/// `false`: the window does not exist yet.
+pub fn show_item(app: &AppHandle, shared: &SharedState, text: &str, config: &CraftingConfig, game: isize) -> bool {
     let hwnd = WINDOW.load(Ordering::SeqCst);
     if hwnd == 0 {
-        return;
+        logln!("crafting: item given, but the window does not exist yet");
+        return false;
     }
     let head: Vec<&str> = text.lines().take(4).collect();
     let headers = |kind: &str| text.lines().filter(|l| l.starts_with("{ ") && l.contains(kind)).count();
@@ -375,6 +377,7 @@ pub fn show_item(app: &AppHandle, shared: &SharedState, text: &str, config: &Cra
         fit(hwnd);
         OPEN.store(true, Ordering::SeqCst);
     }
+    true
 }
 
 /// The last Item, for a page that loaded after its event (`null`: none yet).

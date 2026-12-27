@@ -63,6 +63,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 button.primary { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); font-weight: 600; }
 button.close { padding: 0 7px; font-size: 16px; line-height: 20px; }
+button.craft { padding: 0 8px; line-height: 20px; }
 select { padding: 2px 4px; }
 select option { background: #1b1815; }
 

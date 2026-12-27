@@ -214,7 +214,8 @@ fn run(app: AppHandle, shared: SharedState) {
                 }
                 if msg.wParam == HOTKEY_ID as usize {
                     if let Some(key) = registered {
-                        on_hotkey(&app, key, &config);
+                        let crafting = live::lock(&shared).config.crafting.enabled;
+                        on_hotkey(&app, key, &config, crafting);
                     }
                 } else if msg.wParam == ESC_ID as usize {
                     hide(&app);
@@ -234,7 +235,7 @@ fn cursor_over_window() -> bool {
 
 /// One press of the hotkey: one copy, one clipboard read. With an Item, the
 /// window opens with it; without one, nothing happens.
-fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig) {
+fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig, crafting: bool) {
     let game = unsafe { GetForegroundWindow() } as isize;
     let Some(item_text) = copy_hovered_item(hotkey.key.to_vk()) else {
         logln!("price check: hotkey pressed, no item under the cursor");
@@ -243,7 +244,7 @@ fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig) {
     let head: Vec<&str> = item_text.lines().take(4).collect();
     logln!("price check: {} ({} lines), league {:?}", head.join(" | "), item_text.lines().count(), config.league);
     GAME.store(game, Ordering::SeqCst);
-    let payload = json!({ "itemText": item_text, "league": config.league, "listings": config.listings });
+    let payload = json!({ "itemText": item_text, "league": config.league, "listings": config.listings, "crafting": crafting });
     *lock(&LAST) = Some(payload.clone());
     let _ = app.emit_to(LABEL, "price-check://item", payload);
 
@@ -302,14 +303,40 @@ fn fitted_height(content: f64, scale: f64, monitor_height: i32) -> i32 {
 }
 
 /// The last check, for a page that loaded after its event (`null` while the
-/// window is hidden).
+/// window is hidden). `crafting` says whether the Crafting Module is on now.
 #[tauri::command]
-pub fn get_price_check() -> Option<Value> {
-    if SHOWN.load(Ordering::SeqCst) {
-        lock(&LAST).clone()
-    } else {
-        None
+pub fn get_price_check(shared: tauri::State<'_, SharedState>) -> Option<Value> {
+    if !SHOWN.load(Ordering::SeqCst) {
+        return None;
     }
+    let crafting = live::lock(&shared).config.crafting.enabled;
+    let mut payload = lock(&LAST).clone()?;
+    payload["crafting"] = json!(crafting);
+    Some(payload)
+}
+
+/// The `Craft` button (spec 0005): opens the Crafting window with the Item
+/// of the Price Check on screen and closes this window. Sends nothing to the
+/// game and reads nothing: the Item Text is the one already held here.
+#[tauri::command]
+pub fn open_crafting_from_price_check(app: AppHandle, shared: tauri::State<'_, SharedState>) -> Result<(), String> {
+    let config = live::lock(&shared).config.crafting.clone();
+    if !config.enabled {
+        logln!("price check: craft button refused, Crafting is off");
+        return Err("Crafting is turned off.".into());
+    }
+    let text = if SHOWN.load(Ordering::SeqCst) { lock(&LAST).as_ref().and_then(|p| p["itemText"].as_str().map(str::to_string)) } else { None };
+    let Some(text) = text else {
+        logln!("price check: craft button refused, no Price Check shown");
+        return Err("No Price Check is shown.".into());
+    };
+    let game = GAME.load(Ordering::SeqCst);
+    logln!("price check: craft button, item handed to Crafting");
+    if !crate::crafting::show_item(&app, &shared, &text, &config, game) {
+        return Err("The Crafting window is not ready yet.".into());
+    }
+    close_price_check(app);
+    Ok(())
 }
 
 /// The page measured its panel: fit the window to it and keep it beside the

@@ -8,6 +8,8 @@ export interface CheckPayload {
   /** League id as the Trade Site names it; empty: none chosen. */
   league: string;
   listings: 10 | 20;
+  /** The Crafting Module is on: the `Craft` button is shown. */
+  crafting?: boolean;
 }
 
 export interface Api extends TradeApi {
@@ -22,6 +24,8 @@ export interface Api extends TradeApi {
   /** A number field was clicked: the window needs the keyboard. */
   focus(): void;
   close(): void;
+  /** Opens the Crafting window with this Item and closes this window; nothing is sent to the game. */
+  openCrafting(): Promise<void>;
   /** A line for the app's log file. */
   log(message: string): void;
 }
@@ -45,6 +49,7 @@ export function tauriApi(t: Tauri): Api {
     reportSize: (height) => quiet(t.core.invoke("report_price_check_size", { height })),
     focus: () => quiet(t.core.invoke("focus_price_check")),
     close: () => quiet(t.core.invoke("close_price_check")),
+    openCrafting: () => t.core.invoke("open_crafting_from_price_check"),
     log: (message) => quiet(t.core.invoke("log_message", { message })),
   };
 }

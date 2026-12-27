@@ -91,6 +91,7 @@ fn main() {
             price_check::report_price_check_size,
             price_check::focus_price_check,
             price_check::close_price_check,
+            price_check::open_crafting_from_price_check,
             log::log_message,
             crafting::get_crafting,
             crafting::report_crafting_size,
