@@ -16,6 +16,8 @@
     "allow-close-settings",
     "allow-get-price-check-settings",
     "allow-set-price-check",
-    "allow-trade-leagues"
+    "allow-trade-leagues",
+    "allow-get-siege-planner-settings",
+    "allow-set-siege-planner"
   ]
 }

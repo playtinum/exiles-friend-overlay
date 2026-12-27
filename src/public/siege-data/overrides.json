@@ -1,0 +1,4 @@
+{
+  "comment": "Your corrections to units.json, keyed by unit id. Fields listed here replace the imported ones and survive a re-import.",
+  "units": {}
+}

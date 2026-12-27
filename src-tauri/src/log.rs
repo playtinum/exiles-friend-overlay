@@ -5,7 +5,8 @@
 //!
 //! Logged: start, config and window problems, each Price Check (the Item's
 //! first lines), each Trade Site request (kind, status, time, limits) and
-//! every error shown to the user. Never logged: the clipboard when it holds
+//! every error shown to the user, and each Siege Planner picture (its size
+//! and how long it took, never the picture). Never logged: the clipboard when it holds
 //! no Item, anything of the Client Log's chat.
 
 use std::io::Write;

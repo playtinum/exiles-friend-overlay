@@ -103,6 +103,27 @@
         </div>
       </section>
 
+      <section class="module" id="siege-planner-section">
+        <header>
+          <h2><span class="dot"></span>Siege Planner</h2>
+          <label class="switch" title="Read a siege's armies from the screen with a hotkey and get a line-up">
+            <input type="checkbox" id="sp-enabled" />
+            <span class="track"></span>
+          </label>
+        </header>
+        <div id="sp-enabled-error" class="field-error" role="alert"></div>
+        <div id="sp-consent" class="consent" hidden role="group" aria-label="Turn on Siege Planner">
+          <p>Siege Planner takes one picture of the game window each time you press its hotkey, and reads the army tiles from it. The picture stays on this computer, is not saved and is not sent anywhere. Nothing is sent to the game, and the screen is never read without a key press.</p>
+          <div class="buttons">
+            <button type="button" id="sp-consent-yes">Turn on</button>
+            <button type="button" id="sp-consent-no">Cancel</button>
+          </div>
+        </div>
+        <p class="muted small">Press the hotkey in PoE2 with a siege's enemy panel or your army screen open: a window shows the units it read and the best line-up from your troops. The game must run in Windowed Fullscreen or in a window.</p>
+        <label class="field" for="sp-hotkey"><span>Hotkey</span><input id="sp-hotkey" class="hotkey-text" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
+        <div id="sp-hotkey-error" class="field-error" role="alert"></div>
+      </section>
+
       <section class="module" id="timer-section">
         <header>
           <h2><span class="dot"></span>Act Timer</h2>
@@ -155,5 +176,6 @@
     </main>
     <script type="module" src="settings.js"></script>
     <script type="module" src="settings-price-check.js"></script>
+    <script type="module" src="settings-siege-planner.js"></script>
   </body>
 </html>

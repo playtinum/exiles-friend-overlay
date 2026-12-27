@@ -1,0 +1,13 @@
+{
+  "identifier": "siege-planner",
+  "description": "The Siege Planner window (spec 0006): listen to its events, take the picture of the last hotkey press, be dragged by its title bar, close itself and write to the log file.",
+  "windows": ["siege-planner"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-take-siege-picture",
+    "allow-close-siege-planner",
+    "allow-log-message"
+  ]
+}

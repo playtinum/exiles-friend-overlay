@@ -27,6 +27,10 @@ fn main() {
             "get_price_check_settings",
             "set_price_check",
             "log_message",
+            "get_siege_planner_settings",
+            "set_siege_planner",
+            "take_siege_picture",
+            "close_siege_planner",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

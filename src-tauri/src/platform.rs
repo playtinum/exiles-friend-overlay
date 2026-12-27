@@ -1,7 +1,9 @@
 //! Thin Win32 glue: foreground detection, process check, key state, clocks,
 //! window styles, registry, opening the browser. Reads no game memory and
 //! sends no input (ADR 0002); the one input the app ever sends, the Price
-//! Check's item copy, is in `price_check.rs` (ADR 0004).
+//! Check's item copy, is in `price_check.rs` (ADR 0004). The one picture of
+//! the screen the app ever takes, the Siege Planner's, is in `capture.rs`
+//! (ADR 0006).
 
 use crate::core::hotkey::{ActionHotkey, MoveHotkey};
 use crate::core::layout::WindowRect;

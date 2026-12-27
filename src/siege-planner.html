@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- The Siege Planner window (spec 0006). The body is the Siege Planner's own page
+     (its src/index.html) with a title bar; scripts/sync-siege-planner.mjs says
+     when that page changed. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exiles Friend: Siege Planner</title>
+</head>
+<body>
+  <header class="titlebar" data-tauri-drag-region>
+    <span class="title">Siege Planner</span>
+    <button type="button" id="titlebar-close" title="Close (Esc)" aria-label="Close">✕</button>
+  </header>
+  <main class="window">
+    <p id="notice" class="notice error" hidden></p>
+
+    <section class="module screenshot" id="screenshot-panel">
+      <h2><span class="dot"></span>Screenshot</h2>
+      <p class="muted" id="screenshot-status">Press the Siege Planner hotkey in PoE2 with the enemy panel or your army screen open: one picture of the game is taken and read. A screenshot pasted with Ctrl+V or dropped here works too.</p>
+      <label class="file-button">Choose a file<input type="file" id="screenshot-file" accept="image/*" hidden></label>
+    </section>
+
+    <section class="module" id="enemy-panel">
+      <header>
+        <h2><span class="dot"></span>Enemy army</h2>
+        <span class="muted">Power <span class="num" id="enemy-power">0</span></span>
+      </header>
+      <p class="muted small">Click a slot to pick a unit, then type its count.</p>
+      <div class="grid" id="enemy-grid"></div>
+      <div class="buttons"><button type="button" id="enemy-clear">Clear enemy</button></div>
+    </section>
+
+    <section class="module" id="roster-panel">
+      <header>
+        <h2><span class="dot"></span>Your troops</h2>
+        <span class="muted">Power <span class="num" id="roster-power">0</span></span>
+      </header>
+      <p class="muted small">Everything you own: Your Army plus Reserve Troops.</p>
+      <div class="roster" id="roster"></div>
+      <div class="buttons"><button type="button" id="roster-add">Add unit</button></div>
+    </section>
+
+    <section class="module" id="result-panel">
+      <header>
+        <h2><span class="dot"></span>Recommendation</h2>
+        <span class="muted">Power <span class="num" id="grid-power">0</span></span>
+      </header>
+      <p class="muted small" id="result-hint"></p>
+      <div class="field-row"><span class="muted">Siege weapon in row II, position</span><div class="chips" id="siege-weapons"></div></div>
+      <div class="grid" id="result-grid"></div>
+      <h3>Your units, best counter first</h3>
+      <div class="ranking" id="ranking"></div>
+    </section>
+
+    <p class="muted legal">Not affiliated with or endorsed by Grinding Gear Games.</p>
+  </main>
+
+  <dialog id="picker">
+    <header>
+      <h2 id="picker-title">Pick a unit</h2>
+      <button type="button" id="picker-close" aria-label="Close">✕</button>
+    </header>
+    <input type="search" id="picker-search" placeholder="Search name, faction, tag or trait" autocomplete="off">
+    <div class="chips" id="picker-roles"></div>
+    <div class="chips" id="picker-factions"></div>
+    <div class="picker-list" id="picker-list"></div>
+  </dialog>
+
+  <dialog id="review">
+    <header>
+      <h2>Check the screenshot</h2>
+      <button type="button" id="review-close" aria-label="Close">✕</button>
+    </header>
+    <p id="review-summary"></p>
+    <div class="chips" id="review-target"></div>
+    <label class="check" id="review-replace-row"><input type="checkbox" id="review-replace"> Replace my current troop list (the screenshot shows everything I own)</label>
+    <div id="review-blocks"></div>
+    <div class="buttons">
+      <button type="button" id="review-apply" class="primary">Apply</button>
+      <button type="button" id="review-cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="siege-planner/main.js"></script>
+</body>
+</html>

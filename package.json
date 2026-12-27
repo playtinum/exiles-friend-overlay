@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "sync:lazypoe2": "node scripts/sync-lazypoe2.mjs",
-    "icons:crafting": "node scripts/fetch-crafting-icons.mjs"
+    "icons:crafting": "node scripts/fetch-crafting-icons.mjs",
+    "sync:siege-planner": "node scripts/sync-siege-planner.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

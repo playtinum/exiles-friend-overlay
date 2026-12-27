@@ -1,0 +1,42 @@
+{
+  "comment": "Scoring rules. Trait keys are the poe2db feature icon ids stored in units.json. Change factors here, not in the code.",
+  "elements": {
+    "fire": { "vulnerable": 2, "resistant": 0.5 },
+    "cold": { "vulnerable": 2, "resistant": 0.5 },
+    "lightning": { "vulnerable": 2, "resistant": 0.5 }
+  },
+  "traits": {
+    "EffectiveAgainstBeasts": { "type": "bonusVsTag", "tag": "Beast", "factor": 2 },
+    "EffectiveAgainstHumans": { "type": "bonusVsTag", "tag": "Human", "factor": 2 },
+    "EffectiveAgainstUndead": { "type": "bonusVsTag", "tag": "Undead", "factor": 2 },
+    "EffectiveGargantuan": { "type": "bonusVsTag", "tag": "Gargantuan", "factor": 2 },
+    "EffectiveLightweight": { "type": "bonusVsTag", "tag": "Lightweight", "factor": 2 },
+    "DamageFire": { "type": "damageType", "damageType": "fire" },
+    "DamageCold": { "type": "damageType", "damageType": "cold" },
+    "DamageLightning": { "type": "damageType", "damageType": "lightning" },
+    "UnholyMagic": { "type": "damageType", "damageType": "unholy" },
+    "HitsTwice": { "type": "hits", "count": 2 },
+    "BlocksRangedAttacks": { "type": "lessFromRanged", "factor": 0.25 },
+    "Sturdy": { "type": "lessPhysical", "factor": 0.5 },
+    "Intangible": { "type": "lessPhysical", "factor": 0.1 },
+    "ImmunityUndeadMagic": { "type": "immune", "damageType": "unholy" },
+    "Grounded": { "type": "resistance", "element": "lightning", "value": "resistant" },
+    "Vampiric": { "type": "vampiric", "perOther": 0.2 },
+
+    "ArmourBreaking": { "type": "note", "group": "control" },
+    "DazesHumans": { "type": "note", "group": "control" },
+    "SiphoningShot": { "type": "note", "group": "control" },
+    "TargetsBackLine": { "type": "note", "group": "control" },
+    "Unstoppable": { "type": "note", "group": "control" },
+    "AlliesIntangible": { "type": "note", "group": "support" },
+    "BuffAlliedLife": { "type": "note", "group": "support" },
+    "BuffsAllies": { "type": "note", "group": "support" },
+    "EmpowersMeleeWithFire": { "type": "note", "group": "support" },
+    "EmpowersMeleeWithLightning": { "type": "note", "group": "support" },
+    "MotivatingPercent": { "type": "note", "group": "support" },
+    "Unleashed": { "type": "note", "group": "position" },
+    "ThrownWeapon": { "type": "note", "group": "position" },
+    "AlwaysRemoved": { "type": "note", "group": "upkeep" },
+    "NeverRemoved": { "type": "note", "group": "upkeep" }
+  }
+}

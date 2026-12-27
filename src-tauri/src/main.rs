@@ -10,6 +10,7 @@
 #[macro_use]
 mod log;
 
+mod capture;
 mod core;
 mod live;
 mod overlay;
@@ -17,6 +18,7 @@ mod persist;
 mod platform;
 mod price_check;
 mod settings;
+mod siege_planner;
 mod trade;
 mod tray;
 
@@ -92,6 +94,10 @@ fn main() {
             log::log_message,
             settings::get_price_check_settings,
             settings::set_price_check,
+            settings::get_siege_planner_settings,
+            settings::set_siege_planner,
+            siege_planner::take_siege_picture,
+            siege_planner::close_siege_planner,
         ])
         .setup(move |app| {
             // The single Overlay window's position of older versions becomes
@@ -117,6 +123,7 @@ fn main() {
             spawn_housekeeping(shared.clone(), moves.clone());
             overlay::spawn_loop(app.handle().clone(), shared.clone(), actions.clone(), moves, windows);
             price_check::spawn(app.handle().clone(), shared.clone());
+            siege_planner::spawn(app.handle().clone(), shared.clone());
             Ok(())
         })
         .build(tauri::generate_context!())
