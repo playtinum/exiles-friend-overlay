@@ -5,10 +5,11 @@ A small, unobtrusive overlay for Path of Exile 2 on Windows. It is a set of **Mo
 - **XP Penalty**: the current Area, its Area Level, your Character Level, the Safe Zone and your XP Multiplier, coloured green, yellow or red when an XP Penalty applies.
 - **Act Timer**: how much Game Time the Current Run has spent in the current Act and in total (`Act 2 · 0:47:12 · Run 2:05:40`). Act Times are recorded per Character and listed in Settings, so you can compare campaign Runs.
 - **Price Check** (off by default, no badge): press a hotkey (`Alt+F`) in the game with the cursor over an item, and a window beside the cursor shows the item's Search Rows and the cheapest Listings from the official trade site.
+- **Crafting** (off by default, no badge): press a hotkey (`Alt+V`) over an item, and a window shows which Craft Methods work on it and simulates the Craft Steps you choose. Nothing is crafted in the game.
 
-XP Penalty and Act Timer know everything from the game's Client Log. Price Check, once you switch it on, sends one key press to the game (its own item copy), reads the copied item from the clipboard, and sends your search to pathofexile.com; it never logs in.
+XP Penalty and Act Timer know everything from the game's Client Log. Price Check, once you switch it on, sends one key press to the game (its own item copy), reads the copied item from the clipboard, and sends your search to pathofexile.com; it never logs in. Crafting, once you switch it on, makes the same single item copy on its own hotkey and sends nothing to the internet.
 
-See [GLOSSARY.md](GLOSSARY.md) for the terms used here, [spec 0001](docs/spec/0001-xp-penalty-overlay.md), [spec 0002](docs/spec/0002-modules-settings-act-timer.md) [spec 0003](docs/spec/0003-module-grouping.md) and [spec 0004](docs/spec/0004-price-check-module.md) for the full behaviour.
+See [GLOSSARY.md](GLOSSARY.md) for the terms used here, [spec 0001](docs/spec/0001-xp-penalty-overlay.md), [spec 0002](docs/spec/0002-modules-settings-act-timer.md) [spec 0003](docs/spec/0003-module-grouping.md), [spec 0004](docs/spec/0004-price-check-module.md) and [spec 0005](docs/spec/0005-crafting-module.md) for the full behaviour.
 
 ## Prerequisites
 
@@ -60,6 +61,14 @@ Run the Rust tests with `cargo test` in `src-tauri`. The web UI also runs standa
 
 After Reset or Start Run the row shows `Starts in next Area`, and the new Run starts with the next Area you enter.
 
+## Crafting
+
+Switch it on in Settings (tray icon → Settings → Crafting) and press `Alt+V` over an item in the game, or press `Craft` in the head of a Price Check window to open that item without another copy. The window lists the Craft Methods by family, each marked as usable, uncertain or not usable on this item with the reason. Pick a method, then the result you got or want: the window shows the Simulated Item, the Craft Steps so far and the Materials used. `Undo last step` and `Reset to the copied item` go back.
+
+The window stays open while you play and closes with `×` only. Drag it by its head; it opens again where you left it. `⇔` switches between one and two columns. A click into the search field takes the keyboard, `Esc` gives it back to the game. Copying the same item again shows its steps as you left them (the last 20 items, until the app is quit).
+
+It is a simulation from bundled game data: it never applies a Craft Method in the game, never picks a random result for you, and makes no network request. The rules and texts are LazyPoe2's, shown unchanged; chances (experimental, from poe2db's spawn weights) appear only where a step is a single weighted roll and can be switched off in Settings.
+
 ## Configuration
 
 Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional. The Settings window writes it (only the keys it changes; everything else in the file is kept), and you can edit it by hand: changes apply while running. If it is not valid JSON, the defaults are used and Settings shows an error instead of overwriting it. Example:
@@ -95,20 +104,28 @@ Settings live in `%APPDATA%\ExilesFriend\`. `config.json` is optional. The Setti
 | `modules.actTimer.pauseHotkey` | Pause/resume on press. | `"Ctrl+Shift+P"` |
 | `modules.actTimer.resetHotkey` | Reset Run (or Start Run) when held 1 s. | `"Ctrl+Shift+R"` |
 | `modules.actTimer.finishHotkey` | Finish Run when held 1 s. | `"Ctrl+Shift+F"` |
+| `modules.priceCheck.enabled` | Switch the Price Check on. | `false` |
+| `modules.priceCheck.hotkey` | Price Check hotkey. | `"Alt+F"` |
+| `modules.priceCheck.league` | League id as the trade site names it. | `""` |
+| `modules.priceCheck.listings` | Listings shown: `10` or `20`. | `10` |
+| `modules.crafting.enabled` | Switch Crafting on. | `false` |
+| `modules.crafting.hotkey` | Crafting hotkey. | `"Alt+V"` |
+| `modules.crafting.showChances` | Show chances where the engine gives them. | `true` |
+| `modules.crafting.wide` | Two-column Crafting window. | `false` |
 | `layout.grouped` | Show all enabled Modules together in one window. | `false` |
 | `layout.direction` | `"vertical"` (stacked) or `"horizontal"` (side by side). | `"vertical"` |
 | `layout.align` | `"left"` or `"right"`: the edge the badges line up on, which also stays in place when the group gets wider. | `"left"` |
 | `layout.order` | Module ids, first = top or left. Unknown ids are ignored, missing Modules go to the end. | `["xpPenalty", "actTimer"]` |
 
-An action hotkey is modifiers (`Ctrl`, `Shift`, `Alt`, at least one) plus one key (`A`–`Z`, `0`–`9`, `F1`–`F24`), e.g. `Ctrl+Alt+F9`. An empty string disables it; an invalid value means the default.
+An action hotkey is modifiers (`Ctrl`, `Shift`, `Alt`, at least one) plus one key (`A`–`Z`, `0`–`9`, `F1`–`F24`), e.g. `Ctrl+Alt+F9`. An empty string disables it; an invalid value means the default. The Price Check and Crafting hotkeys must differ from each other and from the Act Timer hotkeys.
 
-`state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge and of the group, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
+`state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge, of the group and of the Crafting window, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
 
-`exiles-friend.log` in the same folder is the app's log: its start, problems with the config or a window, each Price Check (the Item's first lines), each trade site request (kind, status, time, limits) and every error it showed. Look there first when something does not work. Past 1 MB it becomes `exiles-friend.old.log` and a new one starts. It holds nothing of the Client Log's chat and is never uploaded.
+`exiles-friend.log` in the same folder is the app's log: its start, problems with the config or a window, each Price Check and each Crafting copy (the Item's first lines), each trade site request (kind, status, time, limits) and every error it showed. Look there first when something does not work. Past 1 MB it becomes `exiles-friend.old.log` and a new one starts. It holds nothing of the Client Log's chat and is never uploaded.
 
 ## Privacy
 
-Exiles Friend reads game data only from the Client Log ([ADR 0002](docs/adr/0002-client-log-is-the-only-game-data-source.md)). It never reads game memory, modifies game files or sends input to the game. To know whether the game is still running, it checks the names of running processes. The Client Log also contains private chat: it is processed locally only, never uploaded, and only derived state (Characters, levels, current Area, Runs and Act Times, read position) is stored in `state.json`.
+Exiles Friend reads game data only from the Client Log ([ADR 0002](docs/adr/0002-client-log-is-the-only-game-data-source.md)). It never reads game memory or modifies game files. It sends input to the game only as the single item copy of the Price Check and Crafting Modules, each off by default, once per press of their hotkey ([ADR 0004](docs/adr/0004-item-text-and-trade-site-for-the-price-check.md), [ADR 0006](docs/adr/0006-the-item-copy-has-two-triggers.md)); Crafting makes no network request. To know whether the game is still running, it checks the names of running processes. The Client Log also contains private chat: it is processed locally only, never uploaded, and only derived state (Characters, levels, current Area, Runs and Act Times, read position) is stored in `state.json`.
 
 ## Licence and vendored code
 

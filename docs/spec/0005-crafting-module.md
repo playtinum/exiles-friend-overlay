@@ -281,7 +281,7 @@ The engine is pure, so a mock is an Item Text (a fixture) plus a list of scripte
 5. (Done: the window runs in the game.) Rust: shared `item_copy.rs`, config keys, `crafting.rs`, commands, capability; then live in the game.
 6. (Done: the four mocks checked in the browser.) Settings section and consent notice.
 7. (Done: mock `rare-craft` checked in the browser.) The `Craft` button in the Price Check window.
-8. README, GLOSSARY check, `NOTICE.md`, ADR 0006.
+8. (Done.) README, GLOSSARY check, `NOTICE.md`, ADR 0006.
 
 ## Out of scope (backlog)
 
