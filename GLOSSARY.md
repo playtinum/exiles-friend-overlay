@@ -126,6 +126,60 @@ _Avoid_: Price lookup, appraisal, trade check
 One searchable property of the checked Item in the Price Check window (a modifier, a total, a defence, a DPS value), which the user ticks and bounds to shape the search.
 _Avoid_: Filter (the Trade Site's own term for more), stat line, criterion
 
+### Crafting
+
+**Modifier**:
+A property an Item carries beyond its base type, shown as one or more lines of its Item Text, e.g. "+36 to maximum Life".
+_Avoid_: Mod (in prose), affix (for every Modifier), stat
+
+**Prefix**, **Suffix**:
+The two sides the explicit Modifiers of a Magic or Rare Item belong to; each side has a limited number of slots.
+_Avoid_: Affix type, left/right side
+
+**Tier**:
+The strength step of a Modifier within its Modifier Family; T1 is the best.
+_Avoid_: Rank, level (a Modifier's level is another number), grade
+
+**Modifier Family**:
+The Modifiers that are Tiers of one another; an Item can carry only one Modifier of a family.
+_Avoid_: Mod group, family (alone, where a Method Family could be meant)
+
+**Crafting**:
+The Module that shows which Craft Methods work on a copied Item and simulates Craft Steps on it; in the game, changing an Item with Craft Methods. The Module never does the latter.
+_Avoid_: Advanced Crafting (LazyPoe2's name), craft simulator, mod check
+
+**Craft Method**:
+One way the game offers to change an Item, named by what it uses: an orb, an essence, a bone, a rune, a bench recipe.
+_Avoid_: Currency (not every method is one), recipe, action
+
+**Method Family**:
+A group of Craft Methods under one heading of the Crafting window, e.g. Basic orbs, Essences, Runeforging.
+_Avoid_: Category, tab, family (alone)
+
+**Omen**:
+A consumable of the game that changes what the next use of certain Craft Methods does; in a Craft Session it is switched on for one Craft Step.
+_Avoid_: Modifier (of a method), option, buff
+
+**Material**:
+An object a Craft Step uses up: the Craft Method's own item, its Omens, a recipe's ingredients.
+_Avoid_: Cost (that would be a price), currency, ingredient
+
+**Simulated Item**:
+The copy of an Item, inside the Crafting window only, as the Craft Steps so far leave it.
+_Avoid_: Preview, result, crafted item
+
+**Craft Step**:
+One use of a Craft Method on the Simulated Item, with the result the user stated for it.
+_Avoid_: Action, roll, attempt
+
+**Craft Session**:
+An Item as copied together with its Craft Steps, kept in memory per Item Text.
+_Avoid_: Craft (as a noun for this), plan, saved craft
+
+**Assumption**:
+A fact a Craft Method depends on that the Item Text does not state and the user enters, e.g. how many sockets are empty.
+_Avoid_: Setting, option, guess
+
 ### Tool
 
 **Overlay**:
@@ -133,7 +187,7 @@ The always-on-top, click-through badges Exiles Friend draws over the game: one w
 _Avoid_: HUD, widget, app window
 
 **Module**:
-A self-contained part of the Overlay with its own settings that the user can switch on and off. Most Modules have a badge (in its own window, placed independently, unless grouped), e.g. XP Penalty or Act Timer; the Price Check has a window that opens on its hotkey instead.
+A self-contained part of the Overlay with its own settings that the user can switch on and off. Most Modules have a badge (in its own window, placed independently, unless grouped), e.g. XP Penalty or Act Timer; the Price Check and Crafting have a window that opens on demand instead.
 _Avoid_: Plugin, widget, feature, panel
 
 **Group**:
