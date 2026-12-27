@@ -635,6 +635,9 @@ function mount(root: HTMLElement, api: Api, mock?: Mock): void {
   // Script errors go to the app's log file, where they can be traced.
   window.addEventListener("error", (e) => api.log(`script error: ${e.message} (${e.filename}:${e.lineno})`));
   window.addEventListener("unhandledrejection", (e) => api.log(`unhandled rejection: ${String(e.reason)}`));
+  // So is anything the page's content security policy refused (spec 0005, "Network").
+  document.addEventListener("securitypolicyviolation", (e) => api.log(`crafting: the page's policy refused ${e.violatedDirective} for ${e.blockedURI}`));
+  api.log("crafting: page ready");
 
   api.onItem(show);
   render();

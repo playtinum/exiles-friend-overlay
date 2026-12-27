@@ -58,6 +58,8 @@ pub struct Shared {
     pub log: Option<LogPosition>,
     /// Where the user last dragged each Module window and the Group window.
     pub overlay_positions: OverlayPositions,
+    /// Where the user last dragged the Crafting window (spec 0005).
+    pub crafting_position: Option<crate::persist::OverlayPosition>,
     /// The Group window's content size in logical pixels as its page last
     /// measured it (spec 0003); the overlay loop fits the window to it.
     pub group_content: Option<(f64, f64)>,
@@ -90,6 +92,7 @@ impl Shared {
             dirty: false,
             log: saved.log,
             overlay_positions: saved.overlay_positions,
+            crafting_position: saved.crafting_position,
             group_content: None,
             overlay_flags: OverlayFlags::default(),
             config,
@@ -223,6 +226,7 @@ pub fn save(shared: &SharedState) -> bool {
         log: s.log.clone(),
         overlay_positions: s.overlay_positions,
         legacy_overlay_position: None,
+        crafting_position: s.crafting_position,
         timer_needs_rebuild: false,
     };
     match persist::save_state(&dir, &saved) {

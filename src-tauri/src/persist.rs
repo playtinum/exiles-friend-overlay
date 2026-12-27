@@ -239,6 +239,9 @@ pub struct SavedState {
     /// migration (see [`OverlayPositions::migrated`]), never written.
     #[serde(rename = "overlayPosition", skip_serializing, deserialize_with = "lenient_position")]
     pub legacy_overlay_position: Option<OverlayPosition>,
+    /// Where the user last dragged the Crafting window (spec 0005).
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient_position")]
+    pub crafting_position: Option<OverlayPosition>,
     /// The stored `state.timer` was missing, malformed or of another schema
     /// version: rebuild it from the Client Log (not persisted).
     #[serde(skip)]
@@ -696,6 +699,7 @@ mod tests {
                 group: Some(GroupPosition { x: -320, y: 25, width: Some(700) }),
             },
             legacy_overlay_position: None,
+            crafting_position: Some(OverlayPosition { x: -12, y: 34 }),
             timer_needs_rebuild: false,
         };
         save_state(&d.0, &saved).unwrap();
@@ -732,5 +736,16 @@ mod tests {
         // Another file, or nothing stored.
         assert_eq!(resume(Some(&stored), Path::new(r"E:\Client.txt"), 5000, None), 0);
         assert_eq!(resume(None, path, 5000, None), 0);
+    }
+
+    #[test]
+    fn the_crafting_position_is_kept_and_read_leniently() {
+        let pos = |json: &str| serde_json::from_str::<SavedState>(json).unwrap().crafting_position;
+        assert_eq!(pos(r#"{"craftingPosition": {"x": -40, "y": 12}}"#), Some(OverlayPosition { x: -40, y: 12 }));
+        assert_eq!(pos(r#"{"craftingPosition": "nope"}"#), None);
+        assert_eq!(pos("{}"), None);
+        assert!(!serde_json::to_string(&SavedState::default()).unwrap().contains("craftingPosition"));
+        let saved = SavedState { crafting_position: Some(OverlayPosition { x: 5, y: 6 }), ..SavedState::default() };
+        assert_eq!(serde_json::to_value(&saved).unwrap()["craftingPosition"], serde_json::json!({"x": 5, "y": 6}));
     }
 }

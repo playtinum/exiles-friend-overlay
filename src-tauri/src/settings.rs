@@ -56,7 +56,7 @@ pub fn get_settings(shared: tauri::State<'_, SharedState>) -> SettingsModel {
     live::lock(&shared).settings_model()
 }
 
-fn write_config(shared: &SharedState, edits: &[(&[&str], serde_json::Value)]) -> Result<(), String> {
+pub(crate) fn write_config(shared: &SharedState, edits: &[(&[&str], serde_json::Value)]) -> Result<(), String> {
     let dir = live::lock(shared)
         .data_dir()
         .map(|d| d.to_path_buf())
@@ -233,4 +233,67 @@ pub fn set_price_check(shared: tauri::State<'_, SharedState>, patch: PriceCheckP
     let edits: Vec<(&[&str], serde_json::Value)> = paths.iter().zip(edits).map(|(path, (_, value))| (&path[..], value)).collect();
     write_config(&shared, &edits)?;
     Ok(get_price_check_settings(shared))
+}
+
+/// The Crafting section of Settings (spec 0005, "Settings").
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CraftingSettings {
+    enabled: bool,
+    /// Canonical text, `""` when the Module has no hotkey.
+    hotkey: String,
+    /// Windows refused the hotkey.
+    hotkey_error: Option<String>,
+    show_chances: bool,
+    /// `config.json` is malformed: the controls are disabled.
+    config_error: Option<String>,
+}
+
+#[tauri::command]
+pub fn get_crafting_settings(shared: tauri::State<'_, SharedState>) -> CraftingSettings {
+    let s = live::lock(&shared);
+    let c = &s.config.crafting;
+    CraftingSettings {
+        enabled: c.enabled,
+        hotkey: c.hotkey.map(|k| k.to_string()).unwrap_or_default(),
+        hotkey_error: (c.enabled && crate::crafting::hotkey_refused()).then(|| crate::price_check::HOTKEY_TAKEN.to_string()),
+        show_chances: c.show_chances,
+        config_error: s.config_error.clone(),
+    }
+}
+
+/// What Settings may change of Crafting; only the keys given are written.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CraftingPatch {
+    enabled: Option<bool>,
+    hotkey: Option<String>,
+    show_chances: Option<bool>,
+}
+
+/// Validates and saves Crafting settings to `config.json`
+/// (`modules.crafting`); returns the settings as they are afterwards.
+#[tauri::command(async)]
+pub fn set_crafting(shared: tauri::State<'_, SharedState>, patch: CraftingPatch) -> Result<CraftingSettings, String> {
+    let mut edits: Vec<(&str, serde_json::Value)> = Vec::new();
+    {
+        let s = live::lock(&shared);
+        if let Some(e) = &s.config_error {
+            return Err(e.clone());
+        }
+        if let Some(enabled) = patch.enabled {
+            edits.push(("enabled", json!(enabled)));
+        }
+        if let Some(hotkey) = &patch.hotkey {
+            edits.push(("hotkey", json!(crate::core::config::validate_crafting_hotkey(&s.config, hotkey)?)));
+        }
+        if let Some(show) = patch.show_chances {
+            edits.push(("showChances", json!(show)));
+        }
+    }
+    let paths: Vec<[&str; 3]> = edits.iter().map(|(key, _)| ["modules", "crafting", *key]).collect();
+    let edits: Vec<(&[&str], serde_json::Value)> = paths.iter().zip(edits).map(|(path, (_, value))| (&path[..], value)).collect();
+    write_config(&shared, &edits)?;
+    logln!("crafting settings changed: {patch:?}");
+    Ok(get_crafting_settings(shared))
 }

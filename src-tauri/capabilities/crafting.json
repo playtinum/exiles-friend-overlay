@@ -1,0 +1,17 @@
+{
+  "identifier": "crafting",
+  "description": "The Crafting window (spec 0005): listen to its events, report its size, store the narrow or wide choice, ask to be dragged, ask for the keyboard and give it back, close itself and write to the log file. No network command.",
+  "windows": ["crafting"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-get-crafting",
+    "allow-report-crafting-size",
+    "allow-set-crafting-wide",
+    "allow-drag-crafting",
+    "allow-focus-crafting",
+    "allow-release-crafting-focus",
+    "allow-close-crafting",
+    "allow-log-message"
+  ]
+}

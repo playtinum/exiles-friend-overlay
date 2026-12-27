@@ -11,6 +11,8 @@
 mod log;
 
 mod core;
+mod crafting;
+mod item_copy;
 mod live;
 mod overlay;
 mod persist;
@@ -90,6 +92,15 @@ fn main() {
             price_check::focus_price_check,
             price_check::close_price_check,
             log::log_message,
+            crafting::get_crafting,
+            crafting::report_crafting_size,
+            crafting::set_crafting_wide,
+            crafting::drag_crafting,
+            crafting::focus_crafting,
+            crafting::release_crafting_focus,
+            crafting::close_crafting,
+            settings::get_crafting_settings,
+            settings::set_crafting,
             settings::get_price_check_settings,
             settings::set_price_check,
         ])
@@ -117,6 +128,7 @@ fn main() {
             spawn_housekeeping(shared.clone(), moves.clone());
             overlay::spawn_loop(app.handle().clone(), shared.clone(), actions.clone(), moves, windows);
             price_check::spawn(app.handle().clone(), shared.clone());
+            crafting::spawn(app.handle().clone(), shared.clone());
             Ok(())
         })
         .build(tauri::generate_context!())

@@ -27,6 +27,15 @@ fn main() {
             "get_price_check_settings",
             "set_price_check",
             "log_message",
+            "get_crafting",
+            "report_crafting_size",
+            "set_crafting_wide",
+            "drag_crafting",
+            "focus_crafting",
+            "release_crafting_focus",
+            "close_crafting",
+            "get_crafting_settings",
+            "set_crafting",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

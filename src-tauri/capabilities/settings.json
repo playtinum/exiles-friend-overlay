@@ -16,6 +16,8 @@
     "allow-close-settings",
     "allow-get-price-check-settings",
     "allow-set-price-check",
+    "allow-get-crafting-settings",
+    "allow-set-crafting",
     "allow-trade-leagues"
   ]
 }

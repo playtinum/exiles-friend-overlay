@@ -278,7 +278,7 @@ The engine is pure, so a mock is an Item Text (a fixture) plus a list of scripte
 2. (Done: 204 icons, every listed upstream test passes with the shim.) Vendor the files and data, write the `mod-data.ts` shim, extend the sync script's lists, run the vendored tests and the type check. Then write and run the icon script once and commit its output.
 3. (Done.) `src/crafting/model.ts` with its tests (no DOM).
 4. (Done: every mock checked in the browser; the built page refuses a request to another host.) The page with all mocks, narrow and wide.
-5. Rust: shared `item_copy.rs`, config keys, `crafting.rs`, commands, capability; then live in the game.
+5. (Done: the window runs in the game.) Rust: shared `item_copy.rs`, config keys, `crafting.rs`, commands, capability; then live in the game.
 6. Settings section and consent notice.
 7. The `Craft` button in the Price Check window.
 8. README, GLOSSARY check, `NOTICE.md`, ADR 0006.
