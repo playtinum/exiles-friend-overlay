@@ -133,7 +133,7 @@ fn refresh(app: &AppHandle) {
         None => Ok(()),
     });
     if let Err(e) = result {
-        eprintln!("exiles-friend: cannot update the tray menu: {e}");
+        logln!("cannot update the tray menu: {e}");
         invalidate(app);
     }
 }
@@ -255,10 +255,10 @@ fn open_config_folder(app: &AppHandle) {
         return;
     };
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        eprintln!("exiles-friend: cannot create {}: {e}", dir.display());
+        logln!("cannot create {}: {e}", dir.display());
         return;
     }
     if let Err(e) = std::process::Command::new("explorer.exe").arg(&dir).spawn() {
-        eprintln!("exiles-friend: cannot open Explorer: {e}");
+        logln!("cannot open Explorer: {e}");
     }
 }

@@ -22,6 +22,8 @@ export interface Api extends TradeApi {
   /** A number field was clicked: the window needs the keyboard. */
   focus(): void;
   close(): void;
+  /** A line for the app's log file. */
+  log(message: string): void;
 }
 
 interface Tauri {
@@ -43,5 +45,6 @@ export function tauriApi(t: Tauri): Api {
     reportSize: (height) => quiet(t.core.invoke("report_price_check_size", { height })),
     focus: () => quiet(t.core.invoke("focus_price_check")),
     close: () => quiet(t.core.invoke("close_price_check")),
+    log: (message) => quiet(t.core.invoke("log_message", { message })),
   };
 }

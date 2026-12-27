@@ -26,6 +26,7 @@ fn main() {
             "close_price_check",
             "get_price_check_settings",
             "set_price_check",
+            "log_message",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

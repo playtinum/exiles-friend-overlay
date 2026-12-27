@@ -265,8 +265,8 @@ fn create_window(app: &AppHandle, spec: &WindowSpec, moves: &Moves) -> tauri::Re
                     builder = builder.inner_size(f64::from(w) / m.scale, spec.size.1);
                 }
             }
-            None => eprintln!(
-                "exiles-friend: saved {} position {},{} is off every monitor, using the default",
+            None => logln!(
+                "saved {} position {},{} is off every monitor, using the default",
                 key.label(),
                 pos.x,
                 pos.y
@@ -364,7 +364,7 @@ pub fn create_wanted(app: &AppHandle, shared: &SharedState, moves: &Moves) -> Ve
         .filter_map(|key| match open(app, shared, key, false, moves) {
             Ok(opened) => Some(opened),
             Err(e) => {
-                eprintln!("exiles-friend: cannot create the {} window: {e}", key.label());
+                logln!("cannot create the {} window: {e}", key.label());
                 None
             }
         })
@@ -444,7 +444,7 @@ pub fn spawn_loop(app: AppHandle, shared: SharedState, actions: ActionSender, mo
                 for key in unwanted {
                     if let Some(w) = windows.remove(&key) {
                         if let Err(e) = w.win.destroy() {
-                            eprintln!("exiles-friend: cannot close the {} window: {e}", key.label());
+                            logln!("cannot close the {} window: {e}", key.label());
                         }
                     }
                     if key == WindowKey::Group {
@@ -467,7 +467,7 @@ pub fn spawn_loop(app: AppHandle, shared: SharedState, actions: ActionSender, mo
                             windows.insert(key, OverlayWin::new(opened.win));
                         }
                         Err(e) => {
-                            eprintln!("exiles-friend: cannot create the {} window: {e}", key.label());
+                            logln!("cannot create the {} window: {e}", key.label());
                             retry_at.insert(key, Instant::now() + CREATE_RETRY);
                         }
                     }
@@ -564,7 +564,7 @@ fn fit_group_window(hwnd: isize, content: (f64, f64), align: Align, fit: &mut Gr
     if next != rect {
         lock_moves(moves).placed(WindowKey::Group, OverlayPosition { x: next.x, y: next.y });
         if !platform::set_window_rect(hwnd as _, next) {
-            eprintln!("exiles-friend: cannot resize the Group window");
+            logln!("cannot resize the Group window");
             return;
         }
     }

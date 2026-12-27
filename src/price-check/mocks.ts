@@ -86,6 +86,7 @@ export function mockApi(mock: Mock, log: (text: string) => void = () => {}): Api
     reportSize() {},
     focus: () => log("focus"),
     close: () => log("close"),
+    log: (message: string) => log(`log: ${message}`),
     deliver: () => api.item?.(mock.payload),
   };
   return api;

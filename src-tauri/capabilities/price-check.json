@@ -1,6 +1,6 @@
 {
   "identifier": "price-check",
-  "description": "The Price Check window (spec 0004): listen to its events, search the Trade Site, fetch Listings, open a search in the browser, report its size, ask for the keyboard and close itself.",
+  "description": "The Price Check window (spec 0004): listen to its events, search the Trade Site, fetch Listings, open a search in the browser, report its size, ask for the keyboard, close itself and write to the log file.",
   "windows": ["price-check"],
   "permissions": [
     "core:event:allow-listen",
@@ -11,6 +11,7 @@
     "allow-get-price-check",
     "allow-report-price-check-size",
     "allow-focus-price-check",
-    "allow-close-price-check"
+    "allow-close-price-check",
+    "allow-log-message"
   ]
 }

@@ -231,7 +231,7 @@ pub fn save(shared: &SharedState) -> bool {
             true
         }
         Err(e) => {
-            eprintln!("exiles-friend: cannot write state.json: {e}");
+            logln!("cannot write state.json: {e}");
             false
         }
     }
@@ -249,7 +249,7 @@ pub fn reload_config(shared: &SharedState) -> bool {
         return false;
     }
     if s.config.move_hotkey != config.move_hotkey {
-        eprintln!("exiles-friend: move hotkey is now {:?}", config.move_hotkey);
+        logln!("move hotkey is now {:?}", config.move_hotkey);
     }
     s.config = config;
     s.config_error = error;
@@ -407,8 +407,8 @@ impl<P: Publisher> Reader<P> {
         let opened_at = first_line_time(path);
         let stored = lock(&self.shared).log.clone();
         let offset = LogPosition::resume_offset(stored.as_ref(), path, len, opened_at.as_deref());
-        eprintln!(
-            "exiles-friend: Client Log at {} ({len} bytes), reading from offset {offset}",
+        logln!(
+            "Client Log at {} ({len} bytes), reading from offset {offset}",
             path.display()
         );
         self.rebuild_timer_if_needed(path, offset);
@@ -447,14 +447,14 @@ impl<P: Publisher> Reader<P> {
                 s.state.timer = rebuilt.timer;
                 timer::normalize(&mut s.state);
                 s.dirty = true;
-                eprintln!(
-                    "exiles-friend: timer rebuilt from {} lines up to offset {offset} in {} ms: {} Runs",
+                logln!(
+                    "timer rebuilt from {} lines up to offset {offset} in {} ms: {} Runs",
                     stats.lines,
                     started.elapsed().as_millis(),
                     stats.runs
                 );
             }
-            Err(e) => eprintln!("exiles-friend: cannot rebuild the timer: {e}"),
+            Err(e) => logln!("cannot rebuild the timer: {e}"),
         }
     }
 
@@ -469,7 +469,7 @@ impl<P: Publisher> Reader<P> {
             Ok(outcome) => {
                 feeder.end_of_poll(&mut events);
                 if outcome.restarted {
-                    eprintln!("exiles-friend: Client Log shrank, re-reading from offset 0");
+                    logln!("Client Log shrank, re-reading from offset 0");
                     self.opened_at = first_line_time(tailer.path());
                 }
                 let position = LogPosition {
@@ -495,8 +495,8 @@ impl<P: Publisher> Reader<P> {
                 }
                 if !self.caught_up {
                     self.caught_up = true;
-                    eprintln!(
-                        "exiles-friend: catch-up done: {} bytes in {} ms",
+                    logln!(
+                        "catch-up done: {} bytes in {} ms",
                         outcome.bytes_read,
                         started.elapsed().as_millis()
                     );

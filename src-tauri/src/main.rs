@@ -7,6 +7,9 @@
 // window control it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[macro_use]
+mod log;
+
 mod core;
 mod live;
 mod overlay;
@@ -53,6 +56,7 @@ impl Publisher for AppPublisher {
 }
 
 fn main() {
+    logln!("started, version {}", env!("CARGO_PKG_VERSION"));
     let data_dir = persist::data_dir();
     let saved = data_dir.as_deref().map(persist::load_state).unwrap_or_default();
     let legacy_position = saved.legacy_overlay_position;
@@ -85,6 +89,7 @@ fn main() {
             price_check::report_price_check_size,
             price_check::focus_price_check,
             price_check::close_price_check,
+            log::log_message,
             settings::get_price_check_settings,
             settings::set_price_check,
         ])
@@ -95,7 +100,7 @@ fn main() {
                 let monitors = overlay::monitors(app.handle());
                 let mut s = live::lock(&shared);
                 if let Some(positions) = s.overlay_positions.migrated(legacy_position, &monitors) {
-                    eprintln!("exiles-friend: migrated the Overlay position to the Module windows: {positions:?}");
+                    logln!("migrated the Overlay position to the Module windows: {positions:?}");
                     s.overlay_positions = positions;
                     s.dirty = true; // saved with the next state.json write
                 }

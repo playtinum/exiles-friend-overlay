@@ -109,7 +109,7 @@ fn create_window(app: &AppHandle) -> Option<isize> {
         .focusable(false)
         .visible(false)
         .build()
-        .map_err(|e| eprintln!("exiles-friend: cannot create the Price Check window: {e}"))
+        .map_err(|e| logln!("cannot create the Price Check window: {e}"))
         .ok()?;
     let hwnd = win.hwnd().ok()?.0 as isize;
     set_no_activate(hwnd, true);
@@ -185,7 +185,7 @@ fn run(app: AppHandle, shared: SharedState) {
                         HOTKEY_REFUSED.store(false, Ordering::SeqCst);
                     } else {
                         if refused.is_none() {
-                            eprintln!("exiles-friend: the Price Check hotkey {key} is in use by another program");
+                            logln!("the Price Check hotkey {key} is in use by another program");
                         }
                         refused = Some((key, Instant::now()));
                         HOTKEY_REFUSED.store(true, Ordering::SeqCst);
@@ -248,7 +248,12 @@ fn cursor_over_window() -> bool {
 /// window opens with it; without one, nothing happens.
 fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig) {
     let game = unsafe { GetForegroundWindow() } as isize;
-    let Some(item_text) = copy_hovered_item(hotkey.key.to_vk()) else { return };
+    let Some(item_text) = copy_hovered_item(hotkey.key.to_vk()) else {
+        logln!("price check: hotkey pressed, no item under the cursor");
+        return;
+    };
+    let head: Vec<&str> = item_text.lines().take(4).collect();
+    logln!("price check: {} ({} lines), league {:?}", head.join(" | "), item_text.lines().count(), config.league);
     GAME.store(game, Ordering::SeqCst);
     let payload = json!({ "itemText": item_text, "league": config.league, "listings": config.listings });
     *lock(&LAST) = Some(payload.clone());

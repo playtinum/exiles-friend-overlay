@@ -104,6 +104,8 @@ An action hotkey is modifiers (`Ctrl`, `Shift`, `Alt`, at least one) plus one ke
 
 `state.json` in the same folder is written by the app (known Characters, Active Character, the position of each Overlay badge and of the group, read position in the Client Log, and the Act Timer's Runs and your timer actions). Deleting it resets that state; the Runs are then rebuilt from the Client Log on the next start.
 
+`exiles-friend.log` in the same folder is the app's log: its start, problems with the config or a window, each Price Check (the Item's first lines), each trade site request (kind, status, time, limits) and every error it showed. Look there first when something does not work. Past 1 MB it becomes `exiles-friend.old.log` and a new one starts. It holds nothing of the Client Log's chat and is never uploaded.
+
 ## Privacy
 
 Exiles Friend reads game data only from the Client Log ([ADR 0002](docs/adr/0002-client-log-is-the-only-game-data-source.md)). It never reads game memory, modifies game files or sends input to the game. To know whether the game is still running, it checks the names of running processes. The Client Log also contains private chat: it is processed locally only, never uploaded, and only derived state (Characters, levels, current Area, Runs and Act Times, read position) is stored in `state.json`.

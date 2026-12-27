@@ -148,6 +148,10 @@ The English game client only, as for the rest of the Overlay. LazyPoe2's French 
 
 Invalid values fall back to the default, as for the other keys. `layout.order` ignores `priceCheck`.
 
+### `exiles-friend.log`
+
+The app's log file in the same folder (`log.rs`, `logln!`): each Price Check (the Item's first four lines and its line count, or that no Item was under the cursor), each Trade Site request (kind, status, milliseconds, the limit headers), each search's query and outcome, each fetch's counts, every error given to the page, and script errors of the page (command `log_message`). Past 1 MB it is renamed to `exiles-friend.old.log`.
+
 ### `state.json`
 
 Nothing new. The Price Check keeps no history and no cache on disk.

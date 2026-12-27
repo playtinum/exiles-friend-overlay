@@ -215,7 +215,7 @@ impl Config {
             keys[i] = match raw {
                 None => defaults[i],
                 Some(Value::String(text)) => ActionHotkey::parse(text).unwrap_or_else(|e| {
-                    eprintln!("exiles-friend: config.json {}: {e} Using the default.", action.config_key());
+                    logln!("config.json {}: {e} Using the default.", action.config_key());
                     defaults[i]
                 }),
                 Some(_) => defaults[i],
@@ -236,7 +236,7 @@ impl Config {
         match pc.and_then(|m| m.get("hotkey")) {
             Some(Value::String(text)) => match ActionHotkey::parse(text) {
                 Ok(key) => config.price_check.hotkey = key,
-                Err(e) => eprintln!("exiles-friend: config.json priceCheck hotkey: {e} Using the default."),
+                Err(e) => logln!("config.json priceCheck hotkey: {e} Using the default."),
             },
             _ => {}
         }

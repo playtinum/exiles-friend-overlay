@@ -46,7 +46,7 @@ pub fn open_window(app: &AppHandle) {
             .background_color(tauri::window::Color(24, 21, 18, 255))
             .build();
         if let Err(e) = result {
-            eprintln!("exiles-friend: cannot open the Settings window: {e}");
+            logln!("cannot open the Settings window: {e}");
         }
     });
 }

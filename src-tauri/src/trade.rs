@@ -27,6 +27,8 @@ const NO_ANSWER: &str = "The trade site did not answer.";
 const HOST: &str = "https://www.pathofexile.com";
 /// Listings fetched in one request (the site's maximum).
 const FETCH_MAX: usize = 10;
+const LISTING_ID_MAX: usize = 128;
+const SEARCH_ID_MAX: usize = 8192;
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 /// The kinds of request, each with its own limits on the Trade Site.
@@ -96,13 +98,24 @@ impl Site {
         if let Some(secs) = with_limiter(kind, |l| l.wait(Instant::now())) {
             return Err(format!("wait:{secs}"));
         }
-        with_limiter(kind, |l| l.sent(Instant::now()));
-        let response = request.send().await.map_err(|_| NO_ANSWER.to_string())?;
+        let started = Instant::now();
+        with_limiter(kind, |l| l.sent(started));
+        let response = request.send().await.map_err(|e| {
+            logln!("trade {kind:?}: no answer after {} ms: {e}", started.elapsed().as_millis());
+            NO_ANSWER.to_string()
+        })?;
         let now = Instant::now();
         let headers = response.headers().clone();
         let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).map(str::to_string);
         with_limiter(kind, |l| l.learn(&header, now));
         let status = response.status();
+        logln!(
+            "trade {kind:?}: {} in {} ms, limits {} used {}",
+            status.as_u16(),
+            started.elapsed().as_millis(),
+            header("x-rate-limit-ip").unwrap_or_default(),
+            header("x-rate-limit-ip-state").unwrap_or_default()
+        );
         if status.as_u16() == 429 {
             let secs = header("retry-after").and_then(|v| v.trim().parse().ok()).unwrap_or(60);
             with_limiter(kind, |l| l.block(now, secs));
@@ -174,11 +187,16 @@ fn check_league(league: &str) -> Result<(), String> {
 }
 
 /// A search id and 1 to 10 listing ids, each only of `[A-Za-z0-9_-]`, so
-/// that nothing else can end up in the request's address.
+/// that nothing else can end up in the request's address. A listing id is
+/// 64 characters; a search id is short for a simple search and grows with
+/// the search (it is the packed query: 136 characters seen for one filter).
 fn check_ids(search_id: &str, ids: &[String]) -> Result<(), String> {
-    let plain = |s: &String| !s.is_empty() && s.len() <= 128 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    let ok = !ids.is_empty() && ids.len() <= FETCH_MAX && plain(&search_id.to_string()) && ids.iter().all(plain);
-    ok.then_some(()).ok_or_else(|| "bad listing ids".to_string())
+    let plain = |s: &str, max: usize| !s.is_empty() && s.len() <= max && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if !plain(search_id, SEARCH_ID_MAX) {
+        return Err(format!("The trade site's search id is not usable ({} characters).", search_id.len()));
+    }
+    let ok = !ids.is_empty() && ids.len() <= FETCH_MAX && ids.iter().all(|id| plain(id, LISTING_ID_MAX));
+    ok.then_some(()).ok_or_else(|| format!("The trade site's listing ids are not usable ({} ids).", ids.len()))
 }
 
 fn urlencode(text: &str) -> String {
@@ -206,26 +224,48 @@ fn trade_site_url(league: &str, query: &Value) -> Result<String, String> {
 /// Searches the Trade Site: `{ id, total, result: [listing ids, cheapest first] }`.
 #[tauri::command]
 pub async fn trade_search(league: String, query: Value) -> Result<Value, String> {
-    Site::official().search(&league, &query).await
+    logln!("trade search in {league:?}: {query}");
+    let found = Site::official().search(&league, &query).await;
+    match &found {
+        Ok(json) => logln!(
+            "trade search: {} found, {} ids, search id of {} characters",
+            json["total"],
+            json["result"].as_array().map_or(0, Vec::len),
+            json["id"].as_str().map_or(0, str::len)
+        ),
+        Err(e) => logln!("trade search failed: {e}"),
+    }
+    found
 }
 
 /// The Listings (price, seller, Item) of up to 10 ids of a search.
 #[tauri::command]
 pub async fn trade_fetch(search_id: String, ids: Vec<String>) -> Result<Value, String> {
-    Site::official().fetch(&search_id, &ids).await
+    let listings = Site::official().fetch(&search_id, &ids).await;
+    match &listings {
+        Ok(json) => logln!("trade fetch: asked for {}, got {}", ids.len(), json.as_array().map_or(0, Vec::len)),
+        Err(e) => logln!("trade fetch failed ({} ids, search id of {} characters): {e}", ids.len(), search_id.len()),
+    }
+    listings
 }
 
 /// The Trade Site's PoE2 Leagues, for Settings.
 #[tauri::command]
 pub async fn trade_leagues() -> Result<Vec<League>, String> {
-    Site::official().leagues().await
+    let leagues = Site::official().leagues().await;
+    match &leagues {
+        Ok(list) => logln!("trade leagues: {}", list.iter().map(|l| l.id.as_str()).collect::<Vec<_>>().join(", ")),
+        Err(e) => logln!("trade leagues failed: {e}"),
+    }
+    leagues
 }
 
 /// Opens a search on the Trade Site in the default browser. Sends nothing
 /// from the app itself.
 #[tauri::command]
 pub fn open_trade_site(league: String, query: Value) -> Result<(), String> {
-    let url = trade_site_url(&league, &query)?;
+    let url = trade_site_url(&league, &query).inspect_err(|e| logln!("trade site link failed: {e}"))?;
+    logln!("trade site opened in the browser for {league:?}: {query}");
     crate::platform::open_in_browser(&url).then_some(()).ok_or_else(|| "The browser could not be opened.".to_string())
 }
 
@@ -394,6 +434,10 @@ mod tests {
         assert!(check_ids("abc", &ids(&[])).is_err());
         assert!(check_ids("abc", &ids(&["x"; 11])).is_err());
         assert!(check_ids("abc", &ids(&["x"; 10])).is_ok());
+        // As the site answers: a long search id, 64-character listing ids.
+        assert!(check_ids(&"H4sIAAAA_-".repeat(40), &ids(&[&"5e96f597".repeat(8)])).is_ok());
+        assert!(check_ids(&"a".repeat(SEARCH_ID_MAX + 1), &ids(&["x"])).is_err());
+        assert!(check_ids("abc", &ids(&[&"a".repeat(LISTING_ID_MAX + 1)])).is_err());
         for bad in ["", "a/b", "a?b", "a b", "a,b", "../x", "a%2f", "ä"] {
             assert!(check_ids("abc", &ids(&[bad])).is_err(), "{bad:?}");
             assert!(check_ids(bad, &ids(&["x"])).is_err(), "{bad:?}");

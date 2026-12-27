@@ -294,7 +294,8 @@ function mount(root: HTMLElement, api: Api): void {
     if (!r) return;
     if (stale) resultsBox.append(el("div", "notice warn", "The ticks changed: press Search."));
     if (!r.listings.length && !search.loading) {
-      resultsBox.append(el("div", "notice", r.total ? "No priced listings among the first results." : "No listings found."));
+      // After an error nothing is known about the Listings: the error says it all.
+      if (search.notice.kind !== "error") resultsBox.append(el("div", "notice", r.total ? "No priced listings among the first results." : "No listings found."));
       return;
     }
     const list = el("div", stale ? "listings stale" : "listings");
@@ -352,6 +353,9 @@ function mount(root: HTMLElement, api: Api): void {
   // needs, not what it got: the Rust side fits the window to it.
   const sizes = new ResizeObserver(() => api.reportSize(Math.ceil(head.offsetHeight + body.scrollHeight + 2)));
   for (const part of [head, rowsBox, filtersBox, actionsBox, resultsBox]) sizes.observe(part);
+  // Script errors go to the app's log file, where they can be traced.
+  window.addEventListener("error", (e) => api.log(`script error: ${e.message} (${e.filename}:${e.lineno})`));
+  window.addEventListener("unhandledrejection", (e) => api.log(`unhandled rejection: ${String(e.reason)}`));
   api.onItem(start);
   api.onClosed(() => search.clear());
   void api.initial().then((p) => {

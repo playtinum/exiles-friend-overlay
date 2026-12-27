@@ -285,7 +285,7 @@ pub fn load_config_checked(dir: &Path) -> (Config, Option<String>) {
         Some(text) => match Config::parse(&text) {
             Ok(config) => (config, None),
             Err(e) => {
-                eprintln!("exiles-friend: ignoring malformed config.json: {e}");
+                logln!("ignoring malformed config.json: {e}");
                 (Config::default(), Some(CONFIG_MALFORMED_MESSAGE.to_string()))
             }
         },
@@ -323,7 +323,7 @@ fn parse_state(text: &str) -> SavedState {
     let value: serde_json::Value = match serde_json::from_str(text.trim_start_matches('\u{feff}')) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("exiles-friend: ignoring malformed state.json: {e}");
+            logln!("ignoring malformed state.json: {e}");
             return SavedState {
                 timer_needs_rebuild: true,
                 ..SavedState::default()
@@ -341,7 +341,7 @@ fn parse_state(text: &str) -> SavedState {
             ..saved
         },
         Err(e) => {
-            eprintln!("exiles-friend: ignoring malformed state.json: {e}");
+            logln!("ignoring malformed state.json: {e}");
             SavedState {
                 timer_needs_rebuild: true,
                 ..SavedState::default()
@@ -357,7 +357,7 @@ fn read_text(path: &Path) -> Option<String> {
         Ok(text) => Some(text.trim_start_matches('\u{feff}').to_string()),
         Err(e) if e.kind() == io::ErrorKind::NotFound => None,
         Err(e) => {
-            eprintln!("exiles-friend: cannot read {}: {e}", path.display());
+            logln!("cannot read {}: {e}", path.display());
             None
         }
     }
