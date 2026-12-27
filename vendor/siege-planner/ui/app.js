@@ -225,7 +225,7 @@ function renderResult() {
     ? 'Enter at least one enemy unit with a count.'
     : rosterStacks.length === 0
       ? 'Add your troops to get a recommendation.'
-      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: melee in row I, ranged preferred in row II. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. Stacks of a higher rank (pennant) stay separate. A red rating means the unit is a poor match and only fills the slot.`;
+      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: row I takes the melee stacks that hold best, row II the strongest of the rest with ranged preferred; the best stack of row II stands behind the front stack that holds best. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. Stacks of a higher rank (pennant) stay separate. A red rating means the unit is a poor match and only fills the slot.`;
   $('result-hint').textContent = hint;
   if (!result) return;
 

@@ -70,7 +70,7 @@ function splitFront(melee, value, slots) {
     for (let i = 0; i < n; i += 1) {
       const count = Math.floor(r.count / n) + (i < r.count % n ? 1 : 0);
       const share = count / r.count;
-      pieces.push({ ...r, count, strength: r.strength * share, power: r.power * share, source: r, pieces: n });
+      pieces.push({ ...r, count, strength: r.strength * share, power: r.power * share, hold: r.hold * share, source: r, pieces: n });
     }
   }
   return pieces;
@@ -136,6 +136,8 @@ function rate(stack, enemies, rules) {
     counter: Math.sqrt(Math.max(offence, MIN_FACTOR) / defence),
     strength: count * perUnit,
     power: count * unit.power,
+    // How much damage of this enemy the stack can absorb: what makes it hold a column.
+    hold: (count * unit.life) / defence,
     ranked: !!stack.ranked,
     reasons: collectReasons(unit, enemies, rules),
     // How a higher rank changes Life and damage is not known: it is rated like the base rank.
@@ -157,17 +159,20 @@ const BACK_ROW_RANGED = 1.5;
  * Vampiric stacks boost each other, so the best pick depends on how many of
  * them end up in the grid: try every possible number, keep the best.
  */
-function pickGrid(rated, backSlots) {
+function pickGrid(rated, backSlots, siegeSlot) {
   const usable = rated.filter((r) => r.count > 0);
   const isRanged = (r) => r.unit.role !== 'melee';
-  const sturdiness = (r) => r.count * r.unit.life;
 
   const pick = (vampiricStacks) => {
     const value = (r) => r.strength * vampiricFactor(r.unit, vampiricStacks);
     const byValue = (a, b) => value(b) - value(a);
     const backValue = (r) => value(r) * (isRanged(r) ? BACK_ROW_RANGED : 1);
 
-    const front = splitFront(usable.filter((r) => !isRanged(r)), value, ROW_SIZE).sort(byValue);
+    // Row I is chosen and split by holding power, not by overall strength: in
+    // the recorded battles a column stood or fell with its front stack.
+    const hold = (r) => r.hold * vampiricFactor(r.unit, vampiricStacks);
+    const byHold = (a, b) => hold(b) - hold(a);
+    const front = splitFront(usable.filter((r) => !isRanged(r)), hold, ROW_SIZE).sort(byHold);
     const used = new Set(front.map((r) => r.source ?? r));
     // No melee to fill row I: take enough of the rest for both rows and move
     // the sturdiest of them to the front.
@@ -176,8 +181,16 @@ function pickGrid(rated, backSlots) {
       .filter((r) => !used.has(r))
       .sort((a, b) => backValue(b) - backValue(a))
       .slice(0, backSlots + gaps);
-    const movers = [...chosen].sort((a, b) => sturdiness(b) - sturdiness(a)).slice(0, gaps);
+    const movers = [...chosen].sort(byHold).slice(0, gaps);
     front.push(...movers);
+    front.sort(byHold);
+    // Columns: the most valuable stack of row II stands behind the front stack
+    // that holds best, and so on down. The column of the siege weapon has no
+    // stack of ours behind it, so it gets the front stack that holds least.
+    if (siegeSlot !== null && front.length === ROW_SIZE) {
+      const weakest = front.pop();
+      front.splice(siegeSlot, 0, weakest);
+    }
     return { front, back: chosen.filter((r) => !movers.includes(r)).sort(byValue) };
   };
 
@@ -210,7 +223,7 @@ export function recommend(enemyStacks, rosterStacks, rules, options = {}) {
   if (enemies.length === 0) return null;
 
   const rated = rosterStacks.map((stack) => rate(stack, enemies, rules));
-  const grid = pickGrid(rated, siegeSlot === null ? ROW_SIZE : ROW_SIZE - 1);
+  const grid = pickGrid(rated, siegeSlot === null ? ROW_SIZE : ROW_SIZE - 1, siegeSlot);
   const inGrid = new Set([...grid.front, ...grid.back].map((r) => r.source ?? r));
 
   for (const r of rated) {

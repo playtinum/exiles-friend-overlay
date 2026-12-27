@@ -1,13 +1,13 @@
 {
-  "commit": "3a4d887afb0c857dfc7d226e8059bd0edb72e94d",
+  "commit": "bdd080a7549f187ca6d9e31db571da9906b83faf",
   "date": "2026-12-27",
   "page": "e8ec5f4073611e8077c23915d110e3498ebd025700ed2b2fc0ae8aa15aae8a02",
   "files": {
     "vendor/siege-planner/core/apply.js": "29557229fb0698cc39e767b0df48d303f8079dc94841d9bf3e06e92b9741fb68",
     "vendor/siege-planner/core/recognize.js": "4806c8909ad2bda5fc69bb023b8cdf5ac7848d34ee6e0a530697648bf1ce08ad",
-    "vendor/siege-planner/core/scoring.js": "58c4b8912292a53bdec6082c330b8ced9c7a165634a6d686405f72bd3770b2f8",
+    "vendor/siege-planner/core/scoring.js": "adf4aca2a124b9ef2fb2f9668075bc1ecb53247f61d345db0d29a7635355d3a4",
     "vendor/siege-planner/core/units.js": "c3c0c83b620fd2575878f5f018ab7287704cc7b4e892446206dcddaff32a4dea",
-    "vendor/siege-planner/ui/app.js": "8d61a156e1f84032a65c814928e86fbc051a5ba085fdd5736d64e352bac6e2bb",
+    "vendor/siege-planner/ui/app.js": "915b1d1a42cde32f3c74680170b65b5d8a293834bcb159c4ec6445107d1732d7",
     "vendor/siege-planner/ui/review.js": "0ee9167562deac2f181dfa9770d7155f6540f9519a84f4845cc2bc8ba2aebe6b",
     "vendor/siege-planner/ui/styles.css": "4d44f59164125b08037a7636b0d08cc2943b203f7f7cac1cb405c237aea78aad",
     "src/public/siege-data/units.json": "a5b881ed2642811cdf64cedcea90dad33c8cde1f23bb45034720a100dcf2a47a",
