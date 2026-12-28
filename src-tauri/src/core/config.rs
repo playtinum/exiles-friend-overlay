@@ -69,6 +69,21 @@ pub struct PriceCheckConfig {
     pub listings: u8,
     /// Where the window opens (spec 0007).
     pub position: PriceCheckPosition,
+    /// The preset a check starts with for Rare, Unique and Normal Items:
+    /// `"keyStats"` or `"similar"` (spec 0007).
+    pub first_ticks: &'static str,
+    /// The same for Magic Items: `"base"`, `"keyStats"` or `"similar"`.
+    pub first_ticks_magic: &'static str,
+}
+
+/// The presets a Price Check can start with, as `config.json` names them.
+pub fn first_ticks(text: &str, magic: bool) -> Option<&'static str> {
+    match text {
+        "keyStats" => Some("keyStats"),
+        "similar" => Some("similar"),
+        "base" if magic => Some("base"),
+        _ => None,
+    }
 }
 
 /// Where the Price Check window opens.
@@ -107,7 +122,7 @@ impl PriceCheckConfig {
 
 impl Default for PriceCheckConfig {
     fn default() -> Self {
-        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10, position: PriceCheckPosition::Panel }
+        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10, position: PriceCheckPosition::Panel, first_ticks: "keyStats", first_ticks_magic: "base" }
     }
 }
 
@@ -333,6 +348,13 @@ impl Config {
         }
         if let Some(position) = pc.and_then(|m| m.get("position")).and_then(Value::as_str).and_then(PriceCheckPosition::parse) {
             config.price_check.position = position;
+        }
+        let ticks = |key: &str, magic: bool| pc.and_then(|m| m.get(key)).and_then(Value::as_str).and_then(|text| first_ticks(text, magic));
+        if let Some(preset) = ticks("firstTicks", false) {
+            config.price_check.first_ticks = preset;
+        }
+        if let Some(preset) = ticks("firstTicksMagic", true) {
+            config.price_check.first_ticks_magic = preset;
         }
 
         let crafting = module("crafting");
@@ -688,6 +710,17 @@ mod tests {
         assert_eq!(read(r#"{"modules":{"priceCheck":{"position":"panel"}}}"#), PriceCheckPosition::Panel);
         assert_eq!(read(r#"{"modules":{"priceCheck":{"position":"left"}}}"#), PriceCheckPosition::Panel);
         assert_eq!(read(r#"{"modules":{"priceCheck":{"position":5}}}"#), PriceCheckPosition::Panel);
+    }
+
+    #[test]
+    fn price_check_first_ticks_default_to_key_stats_and_the_base_for_magic() {
+        let c = Config::default().price_check;
+        assert_eq!((c.first_ticks, c.first_ticks_magic), ("keyStats", "base"));
+        let c = Config::parse(r#"{"modules":{"priceCheck":{"firstTicks":"similar","firstTicksMagic":"keyStats"}}}"#).unwrap().price_check;
+        assert_eq!((c.first_ticks, c.first_ticks_magic), ("similar", "keyStats"));
+        // The base preset is for Magic Items only; anything unknown means the default.
+        let c = Config::parse(r#"{"modules":{"priceCheck":{"firstTicks":"base","firstTicksMagic":"exact"}}}"#).unwrap().price_check;
+        assert_eq!((c.first_ticks, c.first_ticks_magic), ("keyStats", "base"));
     }
 
     #[test]

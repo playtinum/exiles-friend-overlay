@@ -28,6 +28,7 @@ import {
   tickedCount,
   tiersOf,
   toggle,
+  usefulItemLevel,
   type Check,
   type Preset,
   type SearchRarity,
@@ -81,7 +82,7 @@ function mount(root: HTMLElement, api: Api): void {
   };
 
   function start(p: CheckPayload): void {
-    const next = newCheck(p.itemText);
+    const next = newCheck(p.itemText, { rare: p.firstTicks ?? "keyStats", magic: p.firstTicksMagic ?? "base" });
     if (!next) return;
     payload = p;
     check = next;
@@ -131,13 +132,15 @@ function mount(root: HTMLElement, api: Api): void {
       const b = el("button", c.preset === id ? "chip on" : "chip", label, { type: "button", "aria-pressed": c.preset === id ? "true" : "false" });
       b.addEventListener("click", () => {
         applyPreset(c, id);
+        api.log(`price check: preset ${id}, ${tickedCount(c)} rows ticked`);
         renderRows();
+        renderFilters();
         renderResults();
       });
       return b;
     };
     const all = (on: boolean, label: string) => {
-      const b = el("button", "chip plain", label, { type: "button" });
+      const b = el("button", "chip plain", label, { type: "button", title: on ? "Tick all" : "Untick all" });
       b.addEventListener("click", () => {
         tickAll(c, on);
         renderRows();
@@ -145,7 +148,7 @@ function mount(root: HTMLElement, api: Api): void {
       });
       return b;
     };
-    presets.append(preset("similar", "Similar"), preset("exact", "Exact"), preset("base", "Base only"), el("span", "spacer"), all(true, "Tick all"), all(false, "Untick all"));
+    presets.append(preset("keyStats", "Key stats"), preset("similar", "Similar"), preset("exact", "Exact"), preset("base", "Base item"), el("span", "spacer"), all(true, "All"), all(false, "None"));
     rowsBox.append(presets);
     for (const group of groupsOf(c)) {
       rowsBox.append(el("h3", undefined, group.title));
@@ -248,6 +251,11 @@ function mount(root: HTMLElement, api: Api): void {
       same.append(box, el("span", undefined, "Same base type"));
       const rarities: [SearchRarity, string][] = [["any", "Any rarity"], ["normal", "Normal only"], ["magic", "Magic only"], ["rare", "Rare only"]];
       filtersBox.append(same, cycle("Rarity", rarities, () => c.rarity, (v) => (c.rarity = v)));
+      const level = usefulItemLevel(c.item);
+      if (level !== undefined) {
+        const levels: ["any" | "min", string][] = [["any", "Item level: any"], ["min", `Item level ≥ ${level}`]];
+        filtersBox.append(cycle("Item level", levels, () => (c.minItemLevel === undefined ? "any" : "min"), (v) => (c.minItemLevel = v === "min" ? level : undefined)));
+      }
     }
     for (const state of ITEM_STATES) {
       const choices: [StateChoice, string][] = [["any", `${state.label}: any`], ["true", `${state.label}: yes`], ["false", `${state.label}: no`]];
@@ -296,6 +304,8 @@ function mount(root: HTMLElement, api: Api): void {
       resultsBox.append(el("div", "notice error", lastError, { role: "alert" }));
       lastError = "";
     }
+
+    if (check.preset === "keyStats" && tickedCount(check) === 0) resultsBox.append(el("div", "notice", "Nothing ticked: tick what matters on this item."));
 
     const r = search.results;
     const stale = search.stale(queryOf(check));

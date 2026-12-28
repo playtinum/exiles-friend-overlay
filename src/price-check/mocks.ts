@@ -3,6 +3,8 @@
 // name the gallery of all of them. Never used inside Tauri.
 import divine from "../../vendor/lazypoe2/src/item/fixtures/currency-divine.txt?raw";
 import crossbow from "../../vendor/lazypoe2/src/item/fixtures/rare-crossbow.txt?raw";
+import sword from "../../vendor/lazypoe2/src/item/fixtures/magic-sword.txt?raw";
+import boots from "../../vendor/lazypoe2/src/item/fixtures/rare-boots.txt?raw";
 import gloves from "../../vendor/lazypoe2/src/item/fixtures/rare-gloves.txt?raw";
 import helmet from "../../vendor/lazypoe2/src/item/fixtures/unique-helmet.txt?raw";
 import type { Api, CheckPayload } from "./api";
@@ -20,6 +22,11 @@ const check = (itemText: string, league = "Standard", listings: 10 | 20 = 10): C
 export const MOCKS: Record<string, Mock> = {
   rare: { payload: check(gloves), search: { total: 143 } },
   "rare-craft": { payload: { ...check(gloves), crafting: true }, search: { total: 143 } },
+  similar: { payload: { ...check(gloves), firstTicks: "similar" }, search: { total: 143 } },
+  "key-stats-boots": { payload: check(boots), search: { total: 88 } },
+  "key-stats-weapon": { payload: check(crossbow), search: { total: 61 } },
+  "magic-base": { payload: check(sword), search: { total: 24 } },
+  "magic-key-stats": { payload: { ...check(sword), firstTicksMagic: "keyStats" }, search: { total: 24 } },
   docked: { payload: { ...check(gloves), position: "panel" }, search: { total: 143 } },
   unique: { payload: check(helmet), search: { total: 37 } },
   searching: { payload: check(gloves), search: "never" },

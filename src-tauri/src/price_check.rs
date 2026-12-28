@@ -268,7 +268,7 @@ fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig, c
     DOCKED.store(slot.is_some(), Ordering::SeqCst);
     let position = if slot.is_some() { PriceCheckPosition::Panel } else { PriceCheckPosition::Cursor };
     let payload =
-        json!({ "itemText": item_text, "league": config.league, "listings": config.listings, "crafting": crafting, "position": position.id() });
+        json!({ "itemText": item_text, "league": config.league, "listings": config.listings, "crafting": crafting, "position": position.id(), "firstTicks": config.first_ticks, "firstTicksMagic": config.first_ticks_magic });
     *lock(&LAST) = Some(payload.clone());
     let _ = app.emit_to(LABEL, "price-check://item", payload);
 

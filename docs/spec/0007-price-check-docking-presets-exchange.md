@@ -1,6 +1,6 @@
 # Spec 0007: Price Check beside the game panel, a `Key stats` preset, and currency with its Exchange Group
 
-Status: draft, decisions taken (see "Decisions" at the end); nothing is implemented
+Status: parts 1 and 2 implemented (the owner confirmed part 1 in the game on 2026-12-28); part 3 not started
 Context: read [GLOSSARY.md](../../GLOSSARY.md), [spec 0004](0004-price-check-module.md) (the Price Check this spec changes) and [ADR 0004](../adr/0004-item-text-and-trade-site-for-the-price-check.md) first. Everything of spec 0004 that is not named here stays as it is: one item copy per key press, no login, the Trade Site as the only host, the window technique. The other Modules are untouched.
 
 ## Goal
@@ -35,28 +35,44 @@ How EE2 does each was read from its source (MIT licence, commit `a025aeb`) on 20
 
 `Window position` in the Price Check section: `Beside the game panel` (default) or `At the cursor` (spec 0004's placement and content height). Key `modules.priceCheck.position`: `"panel"` | `"cursor"`.
 
-## Part 2: the `Key stats` preset
+## Part 2: the `Key stats` and `Base item` presets
 
 ### Behaviour
 
-- A fourth preset button, first in the row and the default: `Key stats`, then `Similar`, `Exact`, `Base only`.
+- Four preset buttons: `Key stats`, `Similar`, `Exact`, `Base item`. `Key stats` is new; `Base item` replaces LazyPoe2's `Base only` (which only unticked everything). A Rare, Unique or Normal Item starts with `Key stats`, a Magic one with `Base item` (see "Settings" below).
+- A preset sets its filters as well as its ticks; `Similar` and `Exact` put the filters back to where a check starts (any base, any state, any item level).
 - For a Magic or Rare Item it ticks only what usually decides the price, and leaves every Modifier row visible and unticked for the user:
-  - **Totals**: total elemental resistance, chaos resistance, total maximum life, movement speed.
+  - **Totals**: elemental resistance (the sum, or one element's where the Item has only one), chaos resistance, maximum life; and the movement speed Modifier, for which the rows have no total. A total that only a rune fills is not ticked.
   - **Defences**: armour, evasion, energy shield (at 20 % quality, as the rows already are).
   - **Weapons**: physical DPS when it is at least 67 % of the total DPS; elemental DPS when it is at least 15 %; total DPS when the weapon has elemental damage.
   - Mana, attributes, block, attack speed and critical rows: shown, unticked.
 - Each ticked value is searched from **90 %** of the Item's value, maximum open.
 - Filters set by the preset: any base of the kind (`Same base type` off), `Any rarity`, and for an Item that is not corrupted `Corrupted: no`, not mirrored `Mirrored: no`. A corrupted or mirrored Item leaves them at `any`.
 - **Uniques**: the lines whose value was rolled are ticked, as `Similar` does; the minimum is the value less 10 % of the line's roll range where the range is known (a perfect roll is searched exactly).
-- **Normal and unidentified Items, flasks, charms, tablets, relics**: `Key stats` gives the same ticks as `Similar`.
+- **Normal and unidentified Items, flasks, charms, tablets, relics, jewels, waystones**: `Key stats` gives the same ticks and filters as `Similar`.
+
+### `Base item`
+
+Is the base itself worth something? Built after Exiled Exchange 2's "base item" search:
+
+- **Filters**: `Same base type` on; `Magic only` for a Magic Item, `Any rarity` otherwise; `Item level ≥ n`, where n is the Item's level up to the level that still matters (82; wands and staves 81; none for jewels, tablets, waystones); `Corrupted: no`, `Mirrored: no`, `Sanctified: no`, `Fractured: no`, each left at `any` when the Item is in that state.
+- **Ticked**: the implicit, enchantments and granted skills, and only the Modifiers of **tier 1 and 2**, each from 98 % of its value. Totals, defences, DPS, sockets and runes are not ticked.
+- A fractured Item: no Modifier and no implicit ticked (the rows do not say which Modifier is the fractured one).
+- A unique has no base to price: the button gives LazyPoe2's `Base only` (nothing ticked).
+- The item level filter is a chip like the others (`Item level: any` / `Item level ≥ 71`) and can be used with every preset.
+- Not taken from EE2: its `# Empty Modifier` filter (the vendored query builder has no such row), and its rule to offer the base search only for Items with crafting value (here the button is always there).
 - With nothing ticked by these rules (a Rare with none of the key values), the search still runs on the kind and the filters; the window shows `Nothing ticked: tick what matters on this item.` above the Listings.
 
 ### Rules
 
-- The preset is computed here (`src/price-check/key-stats.ts`) from the vendored `TradeRows`; no vendored file changes. Where the vendored rows have no row for a rule (step 3 lists them against fixtures), that rule is dropped and named in this spec.
+- Both presets are computed here (`src/price-check/presets.ts`) from the vendored `TradeRows`; no vendored file changes. Rules of EE2 for which the vendored rows have no row are dropped: block, runic ward, weapon spirit, and the empty-modifier filter.
 - A Modifier that counts in a ticked total is not ticked itself.
-- `Similar`, `Exact` and `Base only` stay exactly LazyPoe2's.
-- Setting `First ticks`: `Key stats` (default) or `Similar`. Key `modules.priceCheck.firstTicks`: `"keyStats"` | `"similar"`.
+- `Similar` and `Exact` stay exactly LazyPoe2's.
+
+### Settings
+
+- `First ticks` (Rare, Unique and Normal Items): `Key stats` (default) or `Similar`. Key `modules.priceCheck.firstTicks`: `"keyStats"` | `"similar"`.
+- `First ticks, magic`: `Base item` (default), `Key stats` or `Similar`. Key `modules.priceCheck.firstTicksMagic`: `"base"` | `"keyStats"` | `"similar"`.
 
 ## Part 3: currency and its Exchange Group
 
@@ -94,11 +110,11 @@ Gems, waystones as Items with Modifiers, price history and charts, what a boss i
 
 ## Contracts (changes)
 
-- Payload of `price-check://item` and `get_price_check()` gains `position: "panel" | "cursor"` (how the window was placed: the page fills the height or fits its content) and `firstTicks`.
+- Payload of `price-check://item` and `get_price_check()` gains `position: "panel" | "cursor"` (how the window was placed: the page fills the height or fits its content), `firstTicks` and `firstTicksMagic`.
 - `report_price_check_size` is ignored while the window is in a Panel Slot.
 - New commands for the page: `trade_exchange({ league, query })` → the Trade Site's answer; same error and `wait:<s>` contract as `trade_search`. Added to the `price-check` capability.
-- `set_price_check` accepts `position` and `firstTicks`.
-- Browser mocks: `price-check.html?mock=docked` (full height), `key-stats`, `key-stats-weapon`, `key-stats-none`, `currency`, `currency-loading`, `currency-limited`; `settings.html?mock=price-check-on` shows the two new settings.
+- `set_price_check` accepts `position`, `firstTicks` and `firstTicksMagic`.
+- Browser mocks: `price-check.html?mock=docked` (full height), `rare` (now `Key stats`), `similar`, `key-stats-boots`, `key-stats-weapon`, `magic-base`, `magic-key-stats`, `currency`, `currency-loading`, `currency-limited`; `settings.html?mock=price-check-on` shows the two new settings.
 
 ## Acceptance criteria
 
@@ -112,8 +128,8 @@ Gems, waystones as Items with Modifiers, price history and charts, what a boss i
 ## Suggested order
 
 1. (Built together with step 2; to be confirmed by the owner in the game.) **Spike, placement** (in the game, throw-away): the window in both slots; measure the panel's edge at the owner's resolution and one other; confirm the constant and the DPI handling.
-2. Placement in `price_check.rs` (pure function with tests, as `placement` today), the setting, the page's full-height layout, mock `docked`.
-3. `Key stats`: first a table of every rule against the rows the vendored logic gives for the fixtures (which rules have a row, which are dropped), then `key-stats.ts` with tests, the button, the setting, mocks.
+2. (Done.) Placement in `price_check.rs` (pure function with tests, as `placement` today), the setting, the page's full-height layout, mock `docked`.
+3. (Done: `presets.ts` with tests on the fixtures, mocks checked in the browser; `Base item` added on the owner's request.) `Key stats`: first a table of every rule against the rows the vendored logic gives for the fixtures (which rules have a row, which are dropped), then `key-stats.ts` with tests, the button, the setting, mocks.
 4. **Spike, Currency Exchange** (a few requests, sent by the owner's key press in a throw-away build, logged in full): the exact address and body, whether one request can ask for several Items and what comes back, the limits the site names, and which offers a sensible Approximate Price ignores.
 5. Currency check for one Item: Rust command, page, mocks.
 6. The Exchange Group with its cache and the limit handling.
@@ -131,6 +147,7 @@ Taken by the owner on 2026-12-28, each as recommended with the draft:
 4. **Large Exchange Groups** (Runes 146, Essences 82, Ritual 73, Vaal 66 Items): recommended to show only the Items that share the checked Item's tier word or family (`Greater Essence of …`, `Lesser … Rune`), worked out from the names, and the whole group for the small categories. Alternative: take EE2's hand-kept group list (MIT, 115 groups, no essences or runes) with attribution.
 5. **If a group costs one request per Item** and the limits make that slow: recommended to load the checked Item first, then the group in the order shown until the limit, and the rest on `Load prices`. Asking another price site (poe.ninja) instead would break the rule "network only to the official Trade Site" and needs its own ADR and a second line in the notice; not recommended unless the exchange proves unusable.
 6. **Corrupted and mirrored filters set by `Key stats`** (`no` for an Item that is neither): recommended, an uncorrupted Item should not be priced against corrupted ones; the chips show it and one click changes it.
+7. **Magic Items start with `Base item`, built after EE2's base search, with its own setting** (asked for by the owner on 2026-12-28 after trying part 1): a Magic Item is usually worth its base, not its two Modifiers.
 
 ## Findings from Exiled Exchange 2 (2026-12-28)
 

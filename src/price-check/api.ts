@@ -10,6 +10,9 @@ export interface CheckPayload {
   listings: 10 | 20;
   /** How the window was placed: in the Panel Slot (as tall as the game) or beside the cursor (as tall as its content). */
   position?: "panel" | "cursor";
+  /** The preset a check starts with (Settings): for Rare, Unique and Normal Items, and for Magic ones. */
+  firstTicks?: "keyStats" | "similar";
+  firstTicksMagic?: "base" | "keyStats" | "similar";
   /** The Crafting Module is on: the `Craft` button is shown. */
   crafting?: boolean;
 }

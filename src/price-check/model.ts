@@ -2,17 +2,16 @@
 // ticked and bounded, the filters, and the query that results. Pure: no DOM,
 // no Tauri. The rows, presets and query come from the logic vendored from
 // LazyPoe2 (ADR 0005); this file only holds what the window adds around them.
+// The presets `Key stats` and `Base item` are written here (`presets.ts`,
+// spec 0007).
 import {
   DEFAULT_TRADE_OPTIONS,
   ITEM_STATES,
   presetPicks,
-  startRarity,
-  startStates,
   tradeQuery,
   tradeRows,
   type ItemStates,
   type Picks,
-  type Preset,
   type RowGroup,
   type SearchRarity,
   type StateChoice,
@@ -21,9 +20,19 @@ import {
   type TradeRows,
 } from "../../vendor/lazypoe2/src/item/trade";
 import { modData, readItem, type ParsedItem } from "../item/item-data";
+import { baseItem, keyStats, startFilters, usefulItemLevel, type Preset, type PresetResult } from "./presets";
 
-export { ITEM_STATES };
+export { ITEM_STATES, usefulItemLevel };
 export type { ItemStates, Picks, Preset, SearchRarity, StateChoice, TradeRow };
+
+/** The preset a Price Check starts with, by the Item's rarity (Settings, spec 0007). */
+export interface FirstTicks {
+  /** Rare, Unique and Normal Items. */
+  rare: "keyStats" | "similar";
+  magic: "base" | "keyStats" | "similar";
+}
+/** LazyPoe2's own first ticks, as in spec 0004. */
+export const SIMILAR_FIRST: FirstTicks = { rare: "similar", magic: "similar" };
 
 /** One Price Check: the Item and everything the user can change about its search. */
 export interface Check {
@@ -34,30 +43,42 @@ export interface Check {
   sameBase: boolean;
   rarity: SearchRarity;
   states: ItemStates;
+  /** Lowest item level searched; undefined: any. */
+  minItemLevel?: number;
 }
 
 /** Why an Item gets no search (spec 0004, "Edge cases"). */
 export type Refusal = "unsupported" | "unknown-base";
 
-const options = (check: Pick<Check, "sameBase" | "rarity" | "states">): TradeOptions => ({
+const options = (check: Pick<Check, "sameBase" | "rarity" | "states" | "minItemLevel">): TradeOptions => ({
   ...DEFAULT_TRADE_OPTIONS,
   sameBase: check.sameBase,
   rarity: check.rarity,
   states: check.states,
+  minItemLevel: check.minItemLevel,
 });
+
+/** The ticks, bounds and filters of a preset for an Item. */
+function presetOf(found: TradeRows, item: ParsedItem, preset: Preset): PresetResult {
+  if (preset === "keyStats") return keyStats(found, item);
+  // A unique is found by its name: it has no base to price.
+  if (preset === "base" && !found.unique) return baseItem(found, item);
+  const start = startFilters(item);
+  return { picks: presetPicks(found, preset, options(start)), ...start };
+}
 
 /** Currency, other stackable Items and gems: not in this version. */
 export function isSupported(item: ParsedItem): boolean {
   return !item.gem && item.stackSize === undefined && !["Currency", "Gem"].includes(item.rarity);
 }
 
-/** Reads Item Text into a new Check with the `Similar` ticks; `null` if it is not an Item's text. */
-export function newCheck(itemText: string): Check | null {
+/** Reads Item Text into a new Check with its first preset; `null` if it is not an Item's text. */
+export function newCheck(itemText: string, first: FirstTicks = SIMILAR_FIRST): Check | null {
   const item = readItem(itemText);
   if (!item) return null;
   const found = tradeRows(item, modData);
-  const start = { sameBase: DEFAULT_TRADE_OPTIONS.sameBase, rarity: startRarity(item, DEFAULT_TRADE_OPTIONS.rarityFilter), states: startStates() };
-  return { item, found, preset: "similar", picks: presetPicks(found, "similar", options(start)), ...start };
+  const preset: Preset = item.rarity === "Magic" ? first.magic : first.rare;
+  return { item, found, preset, ...presetOf(found, item, preset) };
 }
 
 export function refusal(check: Check): Refusal | null {
@@ -113,10 +134,9 @@ export function bounds(check: Check, r: TradeRow): [number, number] | null {
 
 export const step = (r: TradeRow) => (r.group === "socket" ? 1 : Math.abs(r.value) < 10 ? 0.1 : 1);
 
-/** `Similar`, `Exact` or `Base only`: replaces every tick and bound. */
+/** A preset replaces every tick and bound, and sets the filters that belong to it. */
 export function applyPreset(check: Check, preset: Preset): void {
-  check.preset = preset;
-  check.picks = presetPicks(check.found, preset, options(check));
+  Object.assign(check, presetOf(check.found, check.item, preset), { preset });
 }
 
 export function toggle(check: Check, r: TradeRow): void {

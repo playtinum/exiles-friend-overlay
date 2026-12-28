@@ -22,6 +22,8 @@ const mockModel = {
   league: mockName.startsWith("price-check-") && mockName !== "price-check-off" && mockName !== "price-check-consent" ? "Fate of the Vaal" : "",
   listings: 10,
   position: "panel",
+  firstTicks: "keyStats",
+  firstTicksMagic: "base",
   configError: null,
 };
 
@@ -47,6 +49,13 @@ const api = tauri
       },
     };
 
+// The either-or settings: the group's element id and the model's key.
+const CHOICES = [
+  ["pc-position", "position"],
+  ["pc-first", "firstTicks"],
+  ["pc-first-magic", "firstTicksMagic"],
+];
+
 let model = null;
 
 function showError(id, err) {
@@ -71,9 +80,11 @@ function render() {
     b.setAttribute("aria-checked", String(Number(b.dataset.value) === m.listings));
     b.disabled = locked;
   }
-  for (const b of $("pc-position").querySelectorAll("button")) {
-    b.setAttribute("aria-checked", String(b.dataset.value === m.position));
-    b.disabled = locked;
+  for (const [id, key] of CHOICES) {
+    for (const b of $(id).querySelectorAll("button")) {
+      b.setAttribute("aria-checked", String(b.dataset.value === m[key]));
+      b.disabled = locked;
+    }
   }
 }
 
@@ -171,10 +182,12 @@ $("pc-listings").addEventListener("click", (e) => {
   if (b && model && Number(b.dataset.value) !== model.listings) save({ listings: Number(b.dataset.value) }, "pc-enabled-error");
 });
 
-$("pc-position").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (b && model && b.dataset.value !== model.position) save({ position: b.dataset.value }, "pc-enabled-error");
-});
+for (const [id, key] of CHOICES) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b && model && b.dataset.value !== model[key]) save({ [key]: b.dataset.value }, "pc-enabled-error");
+  });
+}
 
 async function load() {
   try {

@@ -173,6 +173,9 @@ pub struct PriceCheckSettings {
     listings: u8,
     /// `"panel"` or `"cursor"` (spec 0007).
     position: &'static str,
+    /// The first preset for Rare Items and for Magic ones (spec 0007).
+    first_ticks: &'static str,
+    first_ticks_magic: &'static str,
     /// `config.json` is malformed: the controls are disabled.
     config_error: Option<String>,
 }
@@ -188,6 +191,8 @@ pub fn get_price_check_settings(shared: tauri::State<'_, SharedState>) -> PriceC
         league: c.league.clone(),
         listings: c.listings,
         position: c.position.id(),
+        first_ticks: c.first_ticks,
+        first_ticks_magic: c.first_ticks_magic,
         config_error: s.config_error.clone(),
     }
 }
@@ -201,6 +206,8 @@ pub struct PriceCheckPatch {
     league: Option<String>,
     listings: Option<u8>,
     position: Option<String>,
+    first_ticks: Option<String>,
+    first_ticks_magic: Option<String>,
 }
 
 /// Validates and saves Price Check settings to `config.json`
@@ -237,6 +244,14 @@ pub fn set_price_check(shared: tauri::State<'_, SharedState>, patch: PriceCheckP
                 return Err("The window position can be panel or cursor.".into());
             };
             edits.push(("position", json!(position.id())));
+        }
+        for (key, value, magic) in [("firstTicks", &patch.first_ticks, false), ("firstTicksMagic", &patch.first_ticks_magic, true)] {
+            if let Some(value) = value {
+                let Some(preset) = crate::core::config::first_ticks(value, magic) else {
+                    return Err("This preset cannot be the first one.".into());
+                };
+                edits.push((key, json!(preset)));
+            }
         }
     }
     let paths: Vec<[&str; 3]> = edits.iter().map(|(key, _)| ["modules", "priceCheck", *key]).collect();
