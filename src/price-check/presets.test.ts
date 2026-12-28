@@ -90,6 +90,24 @@ describe("Base item", () => {
     expect(c.picks).toEqual(newCheck(sword)!.picks);
   });
 
+  it("asks for the empty Modifier slots the Item has", () => {
+    // Boots with 3 prefixes and 3 suffixes are full: no row.
+    expect(newCheck(boots, FIRST)!.found.rows.some((r) => r.key === "empty-slots")).toBe(false);
+    // The same boots without their last suffix: one empty suffix slot.
+    const open = boots.replace(/\{ Suffix Modifier "[^\n]*\n[^{]*$/, "");
+    expect(open).not.toBe(boots);
+    const c = newCheck(open, FIRST)!;
+    const row = c.found.rows.find((r) => r.key === "empty-slots")!;
+    expect([row.label, row.value, row.target.id]).toEqual(["Empty Suffix Modifiers", 1, "pseudo.pseudo_number_of_empty_suffix_mods"]);
+    // Key stats leaves it unticked, Base item ticks it with the count as the minimum.
+    expect(pick(c, "empty-slots").checked).toBe(false);
+    applyPreset(c, "base");
+    expect(pick(c, "empty-slots")).toEqual({ checked: true, min: 1 });
+    expect(JSON.stringify(queryOf(c))).toContain('{"id":"pseudo.pseudo_number_of_empty_suffix_mods","value":{"min":1}');
+    // A unique has no slots to fill.
+    expect(newCheck(helmet, FIRST)!.found.rows.some((r) => r.key === "empty-slots")).toBe(false);
+  });
+
   it("leaves a unique to LazyPoe2's base preset", () => {
     const c = newCheck(helmet, FIRST)!;
     applyPreset(c, "base");

@@ -60,12 +60,13 @@ Is the base itself worth something? Built after Exiled Exchange 2's "base item" 
 - A fractured Item: no Modifier and no implicit ticked (the rows do not say which Modifier is the fractured one).
 - A unique has no base to price: the button gives LazyPoe2's `Base only` (nothing ticked).
 - The item level filter is a chip like the others (`Item level: any` / `Item level ≥ 71`) and can be used with every preset.
-- Not taken from EE2: its `# Empty Modifier` filter (the vendored query builder has no such row), and its rule to offer the base search only for Items with crafting value (here the button is always there).
+- **Empty Modifier slots** (asked for by the owner after trying it): a Magic or Rare Item that has Modifiers and still room for more gets a row under Totals, `Empty Prefix Modifiers: 1`, `Empty Suffix Modifiers: 2` or `Empty Modifiers: 3` (prefixes when the suffixes are full, suffixes when the prefixes are, otherwise both together; a Magic Item has one slot of each, a Rare three, a Rare jewel, tablet or relic two). `Base item` ticks it with the count as the minimum; the other presets show it unticked. It is searched with the Trade Site's own count (`pseudo.pseudo_number_of_empty_…_mods`). No row for an Item that is full, corrupted, mirrored, sanctified or unidentified, or whose copy has no prefix and suffix headers. The row is added here (`emptySlotsRow`), not by the vendored logic.
+- Not taken from EE2: its rule to offer the base search only for Items with crafting value (here the button is always there).
 - With nothing ticked by these rules (a Rare with none of the key values), the search still runs on the kind and the filters; the window shows `Nothing ticked: tick what matters on this item.` above the Listings.
 
 ### Rules
 
-- Both presets are computed here (`src/price-check/presets.ts`) from the vendored `TradeRows`; no vendored file changes. Rules of EE2 for which the vendored rows have no row are dropped: block, runic ward, weapon spirit, and the empty-modifier filter.
+- Both presets are computed here (`src/price-check/presets.ts`) from the vendored `TradeRows`; no vendored file changes. Rules of EE2 for which the vendored rows have no row are dropped: block, runic ward and weapon spirit.
 - A Modifier that counts in a ticked total is not ticked itself.
 - `Similar` and `Exact` stay exactly LazyPoe2's.
 

@@ -20,7 +20,7 @@ import {
   type TradeRows,
 } from "../../vendor/lazypoe2/src/item/trade";
 import { modData, readItem, type ParsedItem } from "../item/item-data";
-import { baseItem, keyStats, startFilters, usefulItemLevel, type Preset, type PresetResult } from "./presets";
+import { baseItem, emptySlotsRow, keyStats, startFilters, usefulItemLevel, type Preset, type PresetResult } from "./presets";
 
 export { ITEM_STATES, usefulItemLevel };
 export type { ItemStates, Picks, Preset, SearchRarity, StateChoice, TradeRow };
@@ -77,6 +77,15 @@ export function newCheck(itemText: string, first: FirstTicks = SIMILAR_FIRST): C
   const item = readItem(itemText);
   if (!item) return null;
   const found = tradeRows(item, modData);
+  // The empty Modifier slots, as a row of the window's own after the totals (spec 0007).
+  const empty = found.unique ? undefined : emptySlotsRow(item);
+  if (empty) {
+    let at = 0;
+    found.rows.forEach((r, i) => {
+      if (r.group === "total" || r.group === "defence" || r.group === "weapon") at = i + 1;
+    });
+    found.rows.splice(at, 0, empty);
+  }
   const preset: Preset = item.rarity === "Magic" ? first.magic : first.rare;
   return { item, found, preset, ...presetOf(found, item, preset) };
 }

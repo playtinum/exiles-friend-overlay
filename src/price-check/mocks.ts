@@ -25,6 +25,7 @@ export const MOCKS: Record<string, Mock> = {
   similar: { payload: { ...check(gloves), firstTicks: "similar" }, search: { total: 143 } },
   "key-stats-boots": { payload: check(boots), search: { total: 88 } },
   "key-stats-weapon": { payload: check(crossbow), search: { total: 61 } },
+  "base-empty": { payload: { ...check(sword.replace(/\{ Suffix Modifier[\s\S]*$/, "")), firstTicksMagic: "base" }, search: { total: 12 } },
   "magic-base": { payload: check(sword), search: { total: 24 } },
   "magic-key-stats": { payload: { ...check(sword), firstTicksMagic: "keyStats" }, search: { total: 24 } },
   docked: { payload: { ...check(gloves), position: "panel" }, search: { total: 143 } },

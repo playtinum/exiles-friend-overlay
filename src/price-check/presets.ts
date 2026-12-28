@@ -52,6 +52,30 @@ const NO_KEY_STATS = /Flask|Charm|Tablet|Relic|Waystone|Jewel/i;
 
 const isMod = (r: TradeRow) => r.group === "prefix" || r.group === "suffix";
 
+/** The key of the row for the Item's empty Modifier slots (see [`emptySlotsRow`]). */
+export const EMPTY_SLOTS_KEY = "empty-slots";
+
+/**
+ * A row for the Modifier slots a Magic or Rare Item still has free, searched
+ * with the Trade Site's own count ("# Empty Prefix Modifiers"…): what a base
+ * is worth depends on the room left on it. Prefixes when the suffixes are
+ * full, suffixes when the prefixes are, otherwise both together. Undefined
+ * for an Item that is full, has no Modifier, cannot be changed any more, or
+ * whose copy does not say which Modifiers are prefixes.
+ */
+export function emptySlotsRow(item: ParsedItem): TradeRow | undefined {
+  if (item.rarity !== "Magic" && item.rarity !== "Rare") return undefined;
+  if (!item.isAdvancedCopy || item.unidentified || item.corrupted || item.mirrored || item.sanctified || /Waystone/i.test(item.itemClass)) return undefined;
+  const each = item.rarity === "Magic" ? 1 : /Jewel|Tablet|Relic/i.test(item.itemClass) ? 2 : 3;
+  const prefixes = item.mods.filter((m) => m.kind === "prefix").length;
+  const suffixes = item.mods.filter((m) => m.kind === "suffix").length;
+  const used = prefixes + suffixes;
+  if (used === 0 || used >= 2 * each) return undefined;
+  const [what, label, free] =
+    suffixes >= each ? ["prefix", "Empty Prefix Modifiers", each - prefixes] : prefixes >= each ? ["suffix", "Empty Suffix Modifiers", each - suffixes] : ["affix", "Empty Modifiers", 2 * each - used];
+  return { key: EMPTY_SLOTS_KEY, group: "total", label, target: { kind: "stat", id: `pseudo.pseudo_number_of_empty_${what}_mods` }, value: free };
+}
+
 /** Item levels above this change nothing for what can roll. */
 export function usefulItemLevel(item: ParsedItem): number | undefined {
   if (!item.itemLevel || /Jewel|Tablet|Waystone/i.test(item.itemClass)) return undefined;
@@ -126,8 +150,8 @@ export function keyStats(found: TradeRows, item: ParsedItem): PresetResult {
  * `Base item`: is the base itself worth something? The same base type at
  * the Item's level (up to the level that still matters), untouched, with
  * the implicit, the enchantments, the granted skills and only the
- * Modifiers of tier 1 and 2, nearly as rolled. A Magic Item is compared
- * with Magic ones.
+ * Modifiers of tier 1 and 2, nearly as rolled, and at least as many empty
+ * Modifier slots as the Item has. A Magic Item is compared with Magic ones.
  */
 export function baseItem(found: TradeRows, item: ParsedItem): PresetResult {
   const picks = unticked(found, BASE_PERCENT);
@@ -138,7 +162,7 @@ export function baseItem(found: TradeRows, item: ParsedItem): PresetResult {
       if (!fractured && r.tier !== undefined && r.tier <= BASE_TIER) tick(picks, r);
     } else if (r.group === "implicit") {
       if (!fractured) tick(picks, r);
-    } else if (r.group === "enchant" || r.group === "skill") tick(picks, r);
+    } else if (r.group === "enchant" || r.group === "skill" || r.key === EMPTY_SLOTS_KEY) tick(picks, r);
   }
   return {
     picks,
