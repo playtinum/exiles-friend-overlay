@@ -6,6 +6,10 @@
 //! cursor with the Item Text. Nothing else is ever sent to the game, and
 //! nothing happens at all while the Module is off.
 //!
+//! Where it opens (spec 0007): in the Panel Slot, directly beside the game's
+//! side panel and as tall as the game, on the side the cursor is on; or
+//! beside the cursor (the setting, or a game window too narrow for a slot).
+//!
 //! The window is shown without activation and never takes the focus by
 //! itself; a click into a number field asks for the keyboard
 //! (`focus_price_check`). It closes by its button, by `Esc` (registered
@@ -15,7 +19,7 @@
 //! The copy and the clipboard read are in `item_copy.rs`, shared with the
 //! Crafting Module.
 
-use crate::core::config::PriceCheckConfig;
+use crate::core::config::{PriceCheckConfig, PriceCheckPosition};
 use crate::core::hotkey::ActionHotkey;
 use crate::core::layout::WindowRect;
 use crate::item_copy::{copy_hovered_item, key_down};
@@ -26,13 +30,13 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
-use windows_sys::Win32::Foundation::POINT;
-use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+use windows_sys::Win32::Foundation::{POINT, RECT};
+use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, VK_ESCAPE, VK_LBUTTON,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetCursorPos, GetForegroundWindow, GetWindowLongPtrW, PeekMessageW, SetForegroundWindow, SetWindowLongPtrW,
+    GetClientRect, GetCursorPos, GetForegroundWindow, GetWindowLongPtrW, PeekMessageW, SetForegroundWindow, SetWindowLongPtrW,
     SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST, MSG, PM_REMOVE, SWP_NOACTIVATE, SW_HIDE,
     SW_SHOWNOACTIVATE, WM_HOTKEY, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
@@ -51,12 +55,20 @@ const MIN_HEIGHT: f64 = 120.0;
 const MAX_HEIGHT_SHARE: f64 = 0.8;
 /// Distance between the cursor and the window.
 const CURSOR_GAP: i32 = 32;
+/// The game's side panels (inventory, stash) are this share of the game's
+/// height wide: 986 pixels at a height of 1600 (the constant Exiled
+/// Exchange 2 uses; spec 0007, "Rules").
+const PANEL_WIDTH_PER_HEIGHT: (i32, i32) = (986, 1600);
+/// A client area lower than this is no game to dock to (minimised, starting).
+const MIN_GAME_HEIGHT: i32 = 300;
 pub const HOTKEY_TAKEN: &str = "This hotkey is in use by another program.";
 
 /// The window, and the game window that was in front at the last check.
 static WINDOW: AtomicIsize = AtomicIsize::new(0);
 static GAME: AtomicIsize = AtomicIsize::new(0);
 static SHOWN: AtomicBool = AtomicBool::new(false);
+/// The window is in a Panel Slot: its size is the slot's, not the content's.
+static DOCKED: AtomicBool = AtomicBool::new(false);
 /// The last check's payload, for a page that loaded after its event.
 static LAST: Mutex<Option<Value>> = Mutex::new(None);
 /// Where the cursor was at the last check (the window is placed beside it).
@@ -244,20 +256,76 @@ fn on_hotkey(app: &AppHandle, hotkey: ActionHotkey, config: &PriceCheckConfig, c
     let head: Vec<&str> = item_text.lines().take(4).collect();
     logln!("price check: {} ({} lines), league {:?}", head.join(" | "), item_text.lines().count(), config.league);
     GAME.store(game, Ordering::SeqCst);
-    let payload = json!({ "itemText": item_text, "league": config.league, "listings": config.listings, "crafting": crafting });
-    *lock(&LAST) = Some(payload.clone());
-    let _ = app.emit_to(LABEL, "price-check://item", payload);
-
     let hwnd = WINDOW.load(Ordering::SeqCst);
-    set_no_activate(hwnd, true);
     let mut p = POINT { x: 0, y: 0 };
     unsafe { GetCursorPos(&mut p) };
     *lock(&CURSOR) = (p.x, p.y);
-    if let Some(size) = platform::window_rect(hwnd as _) {
-        place(hwnd, p, size.width, size.height);
+
+    // The Panel Slot, if it is wanted and the game is wide enough for one.
+    let client = client_rect(game);
+    let width = (WIDTH * platform::window_scale(game as _)).ceil() as i32;
+    let slot = if config.position == PriceCheckPosition::Panel { client.and_then(|c| panel_slot(p.x, c, width)) } else { None };
+    DOCKED.store(slot.is_some(), Ordering::SeqCst);
+    let position = if slot.is_some() { PriceCheckPosition::Panel } else { PriceCheckPosition::Cursor };
+    let payload =
+        json!({ "itemText": item_text, "league": config.league, "listings": config.listings, "crafting": crafting, "position": position.id() });
+    *lock(&LAST) = Some(payload.clone());
+    let _ = app.emit_to(LABEL, "price-check://item", payload);
+
+    set_no_activate(hwnd, true);
+    if let Some(s) = slot {
+        logln!(
+            "price check: panel slot {} at {},{} size {}x{} (cursor {},{}, game client {:?}, panel width {})",
+            if s.x > p.x { "left" } else { "right" },
+            s.x,
+            s.y,
+            s.width,
+            s.height,
+            p.x,
+            p.y,
+            client,
+            client.map(|c| panel_width(c.height)).unwrap_or(0)
+        );
+        unsafe { SetWindowPos(hwnd as _, HWND_TOPMOST, s.x, s.y, s.width, s.height, SWP_NOACTIVATE) };
+    } else {
+        logln!("price check: beside the cursor at {},{} (setting {}, game client {:?})", p.x, p.y, config.position.id(), client);
+        if let Some(size) = platform::window_rect(hwnd as _) {
+            // Coming from a slot, the window is as tall as the game: start from the first height again.
+            let height = if size.width == width { size.height.min((FIRST_HEIGHT * platform::window_scale(game as _)) as i32) } else { size.height };
+            place(hwnd, p, size.width, height);
+        }
     }
     unsafe { ShowWindow(hwnd as _, SW_SHOWNOACTIVATE) };
     SHOWN.store(true, Ordering::SeqCst);
+}
+
+/// A window's client area in physical screen pixels.
+fn client_rect(hwnd: isize) -> Option<WindowRect> {
+    let mut r: RECT = unsafe { std::mem::zeroed() };
+    let mut origin = POINT { x: 0, y: 0 };
+    if hwnd == 0 || unsafe { GetClientRect(hwnd as _, &mut r) } == 0 || unsafe { ClientToScreen(hwnd as _, &mut origin) } == 0 {
+        return None;
+    }
+    Some(WindowRect { x: origin.x, y: origin.y, width: r.right - r.left, height: r.bottom - r.top })
+}
+
+/// How wide the game's side panel is for a client height. Pure.
+fn panel_width(client_height: i32) -> i32 {
+    (f64::from(client_height) * f64::from(PANEL_WIDTH_PER_HEIGHT.0) / f64::from(PANEL_WIDTH_PER_HEIGHT.1)).round() as i32
+}
+
+/// The Panel Slot for a cursor position: directly beside the game's side
+/// panel on the cursor's half of the game, from the top to the bottom of
+/// the client area. `None` when both panels and the window do not fit side
+/// by side, or the client area is no game to dock to. Pure.
+fn panel_slot(cursor_x: i32, client: WindowRect, width: i32) -> Option<WindowRect> {
+    let panel = panel_width(client.height);
+    if client.height < MIN_GAME_HEIGHT || client.width < 2 * panel + width {
+        return None;
+    }
+    let right_half = cursor_x >= client.x + client.width / 2;
+    let x = if right_half { client.x + client.width - panel - width } else { client.x + panel };
+    Some(WindowRect { x, y: client.y, width, height: client.height })
 }
 
 /// The monitor under a point, as a rectangle in physical pixels.
@@ -344,7 +412,7 @@ pub fn open_crafting_from_price_check(app: AppHandle, shared: tauri::State<'_, S
 #[tauri::command]
 pub fn report_price_check_size(height: f64) {
     let hwnd = WINDOW.load(Ordering::SeqCst);
-    if hwnd == 0 || !height.is_finite() || height <= 0.0 {
+    if hwnd == 0 || !height.is_finite() || height <= 0.0 || DOCKED.load(Ordering::SeqCst) {
         return;
     }
     let (x, y) = *lock(&CURSOR);
@@ -405,6 +473,35 @@ mod tests {
         assert_eq!(placement((-1900, 500), size, left), (-1868, 200));
         // A window taller or wider than the monitor starts at its corner.
         assert_eq!(placement((100, 100), (3000, 2000), MONITOR), (0, 0));
+    }
+
+    #[test]
+    fn the_panel_slot_is_beside_the_side_panel_on_the_cursors_half() {
+        // 2560x1440: the side panels are 887 wide (986 at a height of 1600).
+        let game = WindowRect { x: 0, y: 0, width: 2560, height: 1440 };
+        assert_eq!(panel_width(1440), 887);
+        // Cursor over the inventory (right): the window ends where the inventory begins.
+        assert_eq!(panel_slot(2200, game, 420), Some(WindowRect { x: 2560 - 887 - 420, y: 0, width: 420, height: 1440 }));
+        // Cursor over the stash (left): the window begins where the stash ends.
+        assert_eq!(panel_slot(300, game, 420), Some(WindowRect { x: 887, y: 0, width: 420, height: 1440 }));
+        // The middle counts as the right half.
+        assert_eq!(panel_slot(1280, game, 420).map(|s| s.x), Some(2560 - 887 - 420));
+        // A game window on a second monitor, with a title bar: the slot follows its client area.
+        let windowed = WindowRect { x: 2560, y: 31, width: 1920, height: 1080 };
+        assert_eq!(panel_slot(2600, windowed, 420), Some(WindowRect { x: 2560 + 666, y: 31, width: 420, height: 1080 }));
+        assert_eq!(panel_slot(4400, windowed, 420), Some(WindowRect { x: 2560 + 1920 - 666 - 420, y: 31, width: 420, height: 1080 }));
+    }
+
+    #[test]
+    fn there_is_no_panel_slot_without_room_for_it() {
+        // 4:3: two panels of 740 and the window do not fit in 1600.
+        assert_eq!(panel_slot(100, WindowRect { x: 0, y: 0, width: 1600, height: 1200 }, 420), None);
+        // Exactly enough room is enough.
+        let panel = panel_width(1000);
+        assert!(panel_slot(0, WindowRect { x: 0, y: 0, width: 2 * panel + 420, height: 1000 }, 420).is_some());
+        assert!(panel_slot(0, WindowRect { x: 0, y: 0, width: 2 * panel + 419, height: 1000 }, 420).is_none());
+        // A minimised game has no client area to dock to.
+        assert_eq!(panel_slot(0, WindowRect { x: -32000, y: -32000, width: 160, height: 28 }, 420), None);
     }
 
     #[test]

@@ -21,6 +21,7 @@ const mockModel = {
   hotkeyError: mockName === "price-check-hotkey-taken" ? "This hotkey is in use by another program." : null,
   league: mockName.startsWith("price-check-") && mockName !== "price-check-off" && mockName !== "price-check-consent" ? "Fate of the Vaal" : "",
   listings: 10,
+  position: "panel",
   configError: null,
 };
 
@@ -68,6 +69,10 @@ function render() {
   for (const control of [league, hotkey, $("pc-leagues-refresh")]) control.disabled = locked;
   for (const b of $("pc-listings").querySelectorAll("button")) {
     b.setAttribute("aria-checked", String(Number(b.dataset.value) === m.listings));
+    b.disabled = locked;
+  }
+  for (const b of $("pc-position").querySelectorAll("button")) {
+    b.setAttribute("aria-checked", String(b.dataset.value === m.position));
     b.disabled = locked;
   }
 }
@@ -164,6 +169,11 @@ hotkey.addEventListener("blur", commitHotkey);
 $("pc-listings").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (b && model && Number(b.dataset.value) !== model.listings) save({ listings: Number(b.dataset.value) }, "pc-enabled-error");
+});
+
+$("pc-position").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b && model && b.dataset.value !== model.position) save({ position: b.dataset.value }, "pc-enabled-error");
 });
 
 async function load() {

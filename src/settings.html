@@ -81,7 +81,7 @@
             <button type="button" id="pc-consent-no">Cancel</button>
           </div>
         </div>
-        <p class="muted small">Press the hotkey in PoE2 with the cursor over an item: a window beside the cursor shows the item's rows and the cheapest listings.</p>
+        <p class="muted small">Press the hotkey in PoE2 with the cursor over an item: a window shows the item's rows and the cheapest listings.</p>
         <div class="field">
           <label for="pc-league">League</label>
           <span class="inline">
@@ -94,6 +94,13 @@
         <p id="pc-league-hint" class="muted small">Type the league as the trade site names it, or load the list.</p>
         <label class="field" for="pc-hotkey"><span>Hotkey</span><input id="pc-hotkey" class="hotkey-text" spellcheck="false" autocomplete="off" placeholder="disabled" /></label>
         <div id="pc-hotkey-error" class="field-error" role="alert"></div>
+        <div class="field">
+          <span>Window position</span>
+          <div class="segmented" id="pc-position" role="radiogroup" aria-label="Window position">
+            <button type="button" role="radio" data-value="panel" title="Directly beside the inventory or the stash, as tall as the game">Beside the game panel</button>
+            <button type="button" role="radio" data-value="cursor" title="Next to the cursor, as tall as its content">At the cursor</button>
+          </div>
+        </div>
         <div class="field">
           <span>Listings</span>
           <div class="segmented" id="pc-listings" role="radiogroup" aria-label="Listings">

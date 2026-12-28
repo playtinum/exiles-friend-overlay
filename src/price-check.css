@@ -38,6 +38,9 @@ html.in-app body { overflow: hidden; }
   border-radius: 8px;
   overflow: hidden;
 }
+/* In the Panel Slot (spec 0007): the panel fills the window, the rows and Listings scroll. */
+html.docked .panel { height: 100vh; }
+html.docked .body { flex: 1; min-height: 0; }
 .rarity-normal { --accent: #c8c8c8; }
 .rarity-magic { --accent: #8f9bff; }
 .rarity-rare { --accent: #f0d86a; }
@@ -129,6 +132,7 @@ input.num::placeholder { color: rgba(236, 228, 214, 0.28); }
 /* Browser only: one mock on a game-like backdrop, or the gallery of all. */
 html.mock body { background: #23201c; display: flex; justify-content: center; padding: 16px 0; height: auto; min-height: 100%; box-sizing: border-box; }
 html.mock .panel { max-height: 760px; }
+html.mock.docked .panel { height: 760px; }
 html.gallery body { background: #16130f; height: auto; }
 html.gallery #root { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; }
 .frame { margin: 0; }

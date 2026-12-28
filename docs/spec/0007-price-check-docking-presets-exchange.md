@@ -111,7 +111,7 @@ Gems, waystones as Items with Modifiers, price history and charts, what a boss i
 
 ## Suggested order
 
-1. **Spike, placement** (in the game, throw-away): the window in both slots; measure the panel's edge at the owner's resolution and one other; confirm the constant and the DPI handling.
+1. (Built together with step 2; to be confirmed by the owner in the game.) **Spike, placement** (in the game, throw-away): the window in both slots; measure the panel's edge at the owner's resolution and one other; confirm the constant and the DPI handling.
 2. Placement in `price_check.rs` (pure function with tests, as `placement` today), the setting, the page's full-height layout, mock `docked`.
 3. `Key stats`: first a table of every rule against the rows the vendored logic gives for the fixtures (which rules have a row, which are dropped), then `key-stats.ts` with tests, the button, the setting, mocks.
 4. **Spike, Currency Exchange** (a few requests, sent by the owner's key press in a throw-away build, logged in full): the exact address and body, whether one request can ask for several Items and what comes back, the limits the site names, and which offers a sensible Approximate Price ignores.

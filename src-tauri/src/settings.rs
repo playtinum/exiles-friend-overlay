@@ -171,6 +171,8 @@ pub struct PriceCheckSettings {
     hotkey_error: Option<String>,
     league: String,
     listings: u8,
+    /// `"panel"` or `"cursor"` (spec 0007).
+    position: &'static str,
     /// `config.json` is malformed: the controls are disabled.
     config_error: Option<String>,
 }
@@ -185,6 +187,7 @@ pub fn get_price_check_settings(shared: tauri::State<'_, SharedState>) -> PriceC
         hotkey_error: (c.enabled && crate::price_check::hotkey_refused()).then(|| crate::price_check::HOTKEY_TAKEN.to_string()),
         league: c.league.clone(),
         listings: c.listings,
+        position: c.position.id(),
         config_error: s.config_error.clone(),
     }
 }
@@ -197,6 +200,7 @@ pub struct PriceCheckPatch {
     hotkey: Option<String>,
     league: Option<String>,
     listings: Option<u8>,
+    position: Option<String>,
 }
 
 /// Validates and saves Price Check settings to `config.json`
@@ -228,10 +232,17 @@ pub fn set_price_check(shared: tauri::State<'_, SharedState>, patch: PriceCheckP
             }
             edits.push(("listings", json!(listings)));
         }
+        if let Some(position) = &patch.position {
+            let Some(position) = crate::core::config::PriceCheckPosition::parse(position) else {
+                return Err("The window position can be panel or cursor.".into());
+            };
+            edits.push(("position", json!(position.id())));
+        }
     }
     let paths: Vec<[&str; 3]> = edits.iter().map(|(key, _)| ["modules", "priceCheck", *key]).collect();
     let edits: Vec<(&[&str], serde_json::Value)> = paths.iter().zip(edits).map(|(path, (_, value))| (&path[..], value)).collect();
     write_config(&shared, &edits)?;
+    logln!("price check settings changed: {patch:?}");
     Ok(get_price_check_settings(shared))
 }
 

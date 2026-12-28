@@ -87,6 +87,8 @@ function mount(root: HTMLElement, api: Api): void {
     check = next;
     expanded.clear();
     panel.className = `panel rarity-${RARITY_CLASS[next.item.rarity] ?? "normal"}`;
+    // In the Panel Slot the window is as tall as the game and the panel fills it.
+    document.documentElement.classList.toggle("docked", p.position === "panel");
     renderHead();
     renderRows();
     renderFilters();

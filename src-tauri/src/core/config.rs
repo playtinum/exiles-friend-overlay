@@ -67,6 +67,35 @@ pub struct PriceCheckConfig {
     pub league: String,
     /// Listings shown: 10 or 20.
     pub listings: u8,
+    /// Where the window opens (spec 0007).
+    pub position: PriceCheckPosition,
+}
+
+/// Where the Price Check window opens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PriceCheckPosition {
+    /// In the Panel Slot: beside the game's side panel, as tall as the game.
+    Panel,
+    /// Beside the cursor, as tall as its content (spec 0004).
+    Cursor,
+}
+
+impl PriceCheckPosition {
+    /// The value in `config.json`.
+    pub fn id(self) -> &'static str {
+        match self {
+            PriceCheckPosition::Panel => "panel",
+            PriceCheckPosition::Cursor => "cursor",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "panel" => Some(PriceCheckPosition::Panel),
+            "cursor" => Some(PriceCheckPosition::Cursor),
+            _ => None,
+        }
+    }
 }
 
 impl PriceCheckConfig {
@@ -78,7 +107,7 @@ impl PriceCheckConfig {
 
 impl Default for PriceCheckConfig {
     fn default() -> Self {
-        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10 }
+        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10, position: PriceCheckPosition::Panel }
     }
 }
 
@@ -301,6 +330,9 @@ impl Config {
         }
         if pc.and_then(|m| m.get("listings")).and_then(Value::as_u64) == Some(20) {
             config.price_check.listings = 20;
+        }
+        if let Some(position) = pc.and_then(|m| m.get("position")).and_then(Value::as_str).and_then(PriceCheckPosition::parse) {
+            config.price_check.position = position;
         }
 
         let crafting = module("crafting");
@@ -646,6 +678,16 @@ mod tests {
         // Empty text disables the hotkey.
         let c = Config::parse(r#"{"modules":{"priceCheck":{"hotkey":""}}}"#).unwrap().price_check;
         assert_eq!(c.hotkey, None);
+    }
+
+    #[test]
+    fn price_check_position_defaults_to_the_panel_slot() {
+        assert_eq!(Config::default().price_check.position, PriceCheckPosition::Panel);
+        let read = |json: &str| Config::parse(json).unwrap().price_check.position;
+        assert_eq!(read(r#"{"modules":{"priceCheck":{"position":"cursor"}}}"#), PriceCheckPosition::Cursor);
+        assert_eq!(read(r#"{"modules":{"priceCheck":{"position":"panel"}}}"#), PriceCheckPosition::Panel);
+        assert_eq!(read(r#"{"modules":{"priceCheck":{"position":"left"}}}"#), PriceCheckPosition::Panel);
+        assert_eq!(read(r#"{"modules":{"priceCheck":{"position":5}}}"#), PriceCheckPosition::Panel);
     }
 
     #[test]

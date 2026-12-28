@@ -8,6 +8,8 @@ export interface CheckPayload {
   /** League id as the Trade Site names it; empty: none chosen. */
   league: string;
   listings: 10 | 20;
+  /** How the window was placed: in the Panel Slot (as tall as the game) or beside the cursor (as tall as its content). */
+  position?: "panel" | "cursor";
   /** The Crafting Module is on: the `Craft` button is shown. */
   crafting?: boolean;
 }
