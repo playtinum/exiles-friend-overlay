@@ -145,16 +145,17 @@ function rate(stack, enemies, rules) {
   };
 }
 
-// A ranged stack standing in row II counts for this much more when the grid
-// is picked. From recorded battles (data/battles.json): line-ups with ranged
-// stacks in row II lost far less than all-melee ones. The size is a judgment.
-const BACK_ROW_RANGED = 1.5;
+// A melee stack standing in row II counts for this little when the grid is
+// picked. Seen by the player (battle 2026-12-28-b in data/battles.json): it
+// stands behind the melee stacks of row I, cannot get through and does not
+// fight, yet still loses units to ranged enemies. It is a reserve at best, so
+// a ranged stack gets the slot unless it is far weaker. The size is a judgment.
+const BACK_ROW_MELEE = 0.25;
 
 /**
  * Picks the grid. Row I takes the four strongest melee stacks. Row II takes
- * the strongest of the rest, with ranged stacks preferred (BACK_ROW_RANGED);
- * the game lets melee stand there too, so a much stronger melee stack still
- * gets in. If row I has room left, the sturdiest remaining stacks fill it.
+ * the strongest of the rest, where a melee stack counts far less (BACK_ROW_MELEE):
+ * the game lets melee stand there, but it does not fight from there. If row I has room left, the sturdiest remaining stacks fill it.
  *
  * Vampiric stacks boost each other, so the best pick depends on how many of
  * them end up in the grid: try every possible number, keep the best.
@@ -166,7 +167,7 @@ function pickGrid(rated, backSlots, siegeSlot) {
   const pick = (vampiricStacks) => {
     const value = (r) => r.strength * vampiricFactor(r.unit, vampiricStacks);
     const byValue = (a, b) => value(b) - value(a);
-    const backValue = (r) => value(r) * (isRanged(r) ? BACK_ROW_RANGED : 1);
+    const backValue = (r) => value(r) * (isRanged(r) ? 1 : BACK_ROW_MELEE);
 
     // Row I is chosen and split by holding power, not by overall strength: in
     // the recorded battles a column stood or fell with its front stack.
@@ -191,7 +192,7 @@ function pickGrid(rated, backSlots, siegeSlot) {
       const weakest = front.pop();
       front.splice(siegeSlot, 0, weakest);
     }
-    return { front, back: chosen.filter((r) => !movers.includes(r)).sort(byValue) };
+    return { front, back: chosen.filter((r) => !movers.includes(r)).sort((a, b) => backValue(b) - backValue(a)) };
   };
 
   let best = null;
@@ -201,7 +202,7 @@ function pickGrid(rated, backSlots, siegeSlot) {
     const actual = countVampiric(all);
     const total =
       grid.front.reduce((sum, r) => sum + r.strength * vampiricFactor(r.unit, actual), 0) +
-      grid.back.reduce((sum, r) => sum + r.strength * vampiricFactor(r.unit, actual) * (isRanged(r) ? BACK_ROW_RANGED : 1), 0);
+      grid.back.reduce((sum, r) => sum + r.strength * vampiricFactor(r.unit, actual) * (isRanged(r) ? 1 : BACK_ROW_MELEE), 0);
     if (!best || total > best.total) best = { ...grid, total, vampiricStacks: actual };
   }
   return best;
@@ -260,7 +261,7 @@ function placeInColumns(grid, enemies, rules, siegeSlot) {
         const fr = fo[c] === null ? null : front[fo[c]][c];
         const br = bo[c] === null ? null : back[bo[c]][c];
         if (fr) total += fr.strength;
-        if (br) total += br.strength * (isRanged(br) ? BACK_ROW_RANGED : 1);
+        if (br) total += br.strength * (isRanged(br) ? 1 : BACK_ROW_MELEE);
         if (fr && br) tie += (fr.hold / holdScale) * (br.strength / scale);
         if (fr && c === siegeSlot) tie -= fr.hold / holdScale;
       }
