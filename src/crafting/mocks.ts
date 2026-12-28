@@ -102,6 +102,8 @@ export const MOCKS: Record<string, Mock> = {
     },
   },
   omen: { text: gloves, script: (m) => m.choose("Omen of Whittling") },
+  next: { text: gloves, script: (m) => step(m, "Chaos Orb") },
+  all: { text: gloves, script: (m) => void (m.onlyUsable = false) },
   steps: {
     text: gloves,
     script: (m) => {

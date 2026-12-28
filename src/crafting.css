@@ -204,3 +204,9 @@ html.gallery #root { display: flex; flex-wrap: wrap; gap: 18px; padding: 18px; a
 .card { margin: 0; }
 .card figcaption { color: #cfd6de; font: 600 12px/1.6 system-ui, sans-serif; }
 .card iframe { border: 0; background: #2b3440; }
+
+/* After a step: what works next (spec 0005, "Next step"). */
+.next { display: flex; flex-direction: column; gap: 3px; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); }
+.next h4 { margin: 0 0 2px; }
+button.link { align-self: flex-start; padding: 0; background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; }
+button.link:hover { color: var(--fg); background: none; }

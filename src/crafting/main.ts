@@ -19,7 +19,7 @@ import { INSTIL_PASSIVES, instilledLimit, instilledOn, searchPassives } from "..
 import { tauri, tauriApi, type Api, type ItemPayload } from "./api";
 import { iconOf, methodIcon } from "./icons";
 import { MOCKS, mockApi, payloadOf, type Mock } from "./mocks";
-import { CraftingModel, INSTILLING, MARKS, stateText, type CraftMethod, type CraftStage, type InstilPassive, type MethodState, type ModSide } from "./model";
+import { CraftingModel, INSTILLING, MARKS, stateText, type CraftMethod, type CraftStage, type FamilyGroup, type InstilPassive, type MethodState, type ModSide } from "./model";
 import { fill, logText, materialText } from "./text";
 
 type Attrs = Record<string, string | number | boolean | undefined>;
@@ -292,8 +292,15 @@ function mount(root: HTMLElement, api: Api, mock?: Mock): void {
     const found = model.found;
     results.append(el("p", "hint", `${found.length} methods and materials. ✓ works on the item as it is now, ? depends on something the copy doesn't say, ✗ doesn't work, i for information.`));
     if (!found.length) results.append(el("p", "notice warn", "Nothing matches this search."));
-    const searching = !!model.query.trim();
-    for (const family of model.families) {
+    const hidden = model.hidden;
+    if (hidden) results.append(button("link", `${hidden} more that don't work on this item: show all`, act(() => void (model.onlyUsable = false))));
+    renderFamilies(results, model.families, !!model.query.trim());
+    results.append(el("p", "hint", `Names from the public economy lists of ${CATALOGUE.snapshot} and the game data ${CATALOGUE.version}.`));
+  }
+
+  /** Method Families as folding headings with their methods; a click on one opens it. */
+  function renderFamilies(results: HTMLElement, families: FamilyGroup[], searching: boolean): void {
+    for (const family of families) {
       const open = model.isOpen(family.id);
       const heading = button("family", "", act(() => model.toggleFamily(family.id)), { "aria-expanded": open, disabled: searching });
       heading.append(el("span", "chevron", open ? "▾" : "▸", { "aria-hidden": true }), el("span", "family-name", family.name));
@@ -319,7 +326,6 @@ function mount(root: HTMLElement, api: Api, mock?: Mock): void {
       }
       results.append(list);
     }
-    results.append(el("p", "hint", `Names from the public economy lists of ${CATALOGUE.snapshot} and the game data ${CATALOGUE.version}.`));
   }
 
   function sideChip(side: ModSide, mine: boolean): HTMLElement {
@@ -420,6 +426,15 @@ function mount(root: HTMLElement, api: Api, mock?: Mock): void {
     }
 
     renderStage();
+
+    // A step was just added: what works on the item now, one click away.
+    const next = model.next;
+    if (next.length) {
+      const box = el("div", "next");
+      box.append(el("h4", undefined, "Next step: what works on the item now"));
+      renderFamilies(box, next, false);
+      main.append(box);
+    }
 
     const targets = model.targets;
     if (targets.length) {

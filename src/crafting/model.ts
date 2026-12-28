@@ -90,7 +90,8 @@ export class CraftingModel {
   session: CraftSession | null = null;
   omens: string[] = [];
   query = "";
-  onlyUsable = false;
+  /** The list leaves out what doesn't work on the Item; on at first. */
+  onlyUsable = true;
   opened: CraftFamilyId[] = [];
   chosen: string | null = null;
   showRecipes = false;
@@ -98,6 +99,8 @@ export class CraftingModel {
   stage: CraftStage | null = null;
   /** The user answered at least once: `Start this step again` is offered. */
   begun = false;
+  /** A Craft Step was just added from the method on screen: what works next is offered under it. */
+  finished = false;
   /** The Modifiers to mark on the Item, kept while their result is chosen. */
   marking: ModsStage | null = null;
   /** The marks, as indexes into the Simulated Item's Modifiers. */
@@ -124,6 +127,7 @@ export class CraftingModel {
     this.omens = [];
     this.chosen = null;
     this.showRecipes = false;
+    this.finished = false;
     this.context = null;
     this.restart();
     this.resume();
@@ -191,12 +195,37 @@ export class CraftingModel {
 
   /** The methods the search and the `Only what works` chip leave. */
   get found(): CraftMethod[] {
-    return searchMethods(this.methods, this.query).filter((m) => !this.onlyUsable || this.usable(m));
+    // On an Item nothing works on (a relic, a material) the list can still be browsed.
+    const only = this.onlyUsable && this.anyUsable;
+    return searchMethods(this.methods, this.query).filter((m) => !only || this.usable(m));
+  }
+
+  /** Whether any method works on the Simulated Item as it is. */
+  get anyUsable(): boolean {
+    return this.methods.some((m) => this.usable(m));
+  }
+
+  /** How many methods the `Only what works` chip hides from the search as it is. */
+  get hidden(): number {
+    return searchMethods(this.methods, this.query).length - this.found.length;
   }
 
   /** The Method Families that have a method left, usable methods first. */
   get families(): FamilyGroup[] {
-    const found = this.found;
+    return this.grouped(this.found);
+  }
+
+  /**
+   * After a Craft Step, while the next one is not begun: the methods that
+   * work on the Simulated Item now, by family, so that the next step is one
+   * click away. Empty at any other time.
+   */
+  get next(): FamilyGroup[] {
+    if (!this.finished || this.begun || this.marks.length) return [];
+    return this.grouped(this.methods.filter((m) => this.usable(m)));
+  }
+
+  private grouped(found: CraftMethod[]): FamilyGroup[] {
     return CRAFT_FAMILIES.map((f) => {
       const list = found.filter((m) => m.family === f.id);
       return {
@@ -230,6 +259,7 @@ export class CraftingModel {
   choose(name: string | null): void {
     this.chosen = name;
     this.showRecipes = false;
+    this.finished = false;
     this.restart();
   }
 
@@ -315,6 +345,9 @@ export class CraftingModel {
     // An Omen changes one use only.
     this.omens = this.omens.filter((o) => !spent.includes(o));
     this.restart();
+    // What works next is offered under the step, the method's own family unfolded.
+    this.finished = true;
+    if (!this.opened.includes(method.family)) this.opened = [...this.opened, method.family];
   }
 
   /** Why a Modifier can't be marked, if the stage names it at all. */
@@ -371,6 +404,7 @@ export class CraftingModel {
   undo(): void {
     if (!this.session?.steps.length) return;
     this.setSession({ ...this.session, steps: this.session.steps.slice(0, -1) });
+    this.finished = false;
     this.restart();
   }
 
@@ -378,6 +412,7 @@ export class CraftingModel {
   reset(): void {
     if (!this.source) return;
     this.setSession(newSession(this.source));
+    this.finished = false;
     this.restart();
   }
 

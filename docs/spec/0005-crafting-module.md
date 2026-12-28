@@ -68,7 +68,7 @@ A panel in the Overlay's style (dark, rounded, accent edge). **Narrow** (default
 
 **The methods**, one of two views:
 
-- **List**: a search field (`Search a method, an effect or a modifier…`), a chip `Only what works on this item`, a count line explaining the four marks, then the Method Families as folding headings with `n usable` and the total. Inside, each Craft Method with its mark (✓ ? ✗ i) and name; a ✗ shows its reason underneath. Usable methods come first. With a search text every family is unfolded. At the end, the data note (`Names from the public economy lists of {date} and the game data {version}. …`).
+- **List**: a search field (`Search a method, an effect or a modifier…`), a chip `Only what works on this item` (on at first, since 2026-12-28: the owner wants to see what is available and switch to everything by hand; a line under the count says how many it hides and shows them on a click; on an Item nothing works on, the chip hides nothing), a count line explaining the four marks, then the Method Families as folding headings with `n usable` and the total. Inside, each Craft Method with its mark (✓ ? ✗ i) and name; a ✗ shows its reason underneath. Usable methods come first. With a search text every family is unfolded. At the end, the data note (`Names from the public economy lists of {date} and the game data {version}. …`).
 - **One method**: `‹ All methods`, the name, the game's effect text and directions, the status in words (`Works on this item`, `May work: depends on something the copy doesn't say`, `Doesn't work on this item`, `Shown for information`) and its reason; what the method removes (in the warning colour); the engine's info, note, preview effect, limit and recipe (`Recipe: 4000 Verisium + …`); then, where they apply:
   - **Assumptions** (`Your assumptions: the copied item doesn't say this`): most sockets, empty sockets, replace an augment, restrictions checked, recipe unlocked at the Anvil: number fields and tick boxes.
   - **Omens that change it**: one chip per Omen with its effect text; a click switches it on or off (Omens that exclude each other switch each other off); an Omen that would do nothing on the Item is disabled with the reason.
@@ -282,6 +282,11 @@ The engine is pure, so a mock is an Item Text (a fixture) plus a list of scripte
 6. (Done: the four mocks checked in the browser.) Settings section and consent notice.
 7. (Done: mock `rare-craft` checked in the browser.) The `Craft` button in the Price Check window.
 8. (Done.) README, GLOSSARY check, `NOTICE.md`, ADR 0006.
+
+## Changes after the first version
+
+- 2026-12-28, asked for by the owner after using it: **`Next step`**. When a Craft Step has just been added, the one-method view shows under the stage `Next step: what works on the item now`: the usable methods by Method Family (the family of the method just used unfolded), each one click away, so that the next step does not need the way back through the whole list. It goes as soon as the next step is begun (a Modifier marked, an answer given) or another method is opened, and is not shown after `Undo last step`. Model: `next`; mock `next`.
+- 2026-12-28: `Only what works on this item` is on at first (see "The methods"); mock `all` shows the list with it off.
 
 ## Out of scope (backlog)
 

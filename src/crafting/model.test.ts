@@ -76,6 +76,50 @@ describe("the method list", () => {
     expect(model.found.every((m) => model.usable(m))).toBe(true);
   });
 
+  it("starts with only what works, and shows everything on an Item nothing works on", () => {
+    const model = modelOf(gloves);
+    expect(model.onlyUsable).toBe(true);
+    expect(model.found.every((m) => model.usable(m))).toBe(true);
+    expect(model.hidden).toBeGreaterThan(0);
+    model.onlyUsable = false;
+    expect(model.hidden).toBe(0);
+    expect(model.found.length).toBe(model.methods.length);
+  });
+
+  it("offers what works next after a step, until the next step is begun", () => {
+    const model = modelOf(gloves);
+    expect(model.next).toEqual([]);
+    model.choose("Chaos Orb");
+    expect(model.next).toEqual([]);
+    const steps = () => model.session!.steps.length;
+    for (let i = 0; i < 20 && steps() === 0; i++) {
+      const stage = model.stage!;
+      if (stage.type === "mods") model.toggleMark(stage.options.find((o) => !o.blocked)!.index);
+      else if (stage.type === "family") {
+        const family = [...stage.prefixes, ...stage.suffixes][0];
+        model.pickTier(family, family.tiers[0]);
+      } else throw new Error(`unexpected stage ${stage.type}`);
+    }
+    expect(steps()).toBe(1);
+    // The step is added and the same method is ready again: every usable method is offered, its family unfolded.
+    const next = model.next;
+    expect(next.length).toBeGreaterThan(0);
+    expect(next.flatMap((f) => f.methods).every((m) => model.usable(m))).toBe(true);
+    expect(next.flatMap((f) => f.methods).map((m) => m.name)).toContain("Orb of Annulment");
+    expect(model.isOpen("orbs")).toBe(true);
+    // Marking a Modifier begins the next step: the offer goes.
+    const stage = model.stage!;
+    if (stage.type === "mods") {
+      model.toggleMark(stage.options.find((o) => !o.blocked)!.index);
+      expect(model.next).toEqual([]);
+    }
+    // Another method opened from the offer: gone until that step is added.
+    model.choose("Orb of Annulment");
+    expect(model.next).toEqual([]);
+    model.undo();
+    expect(model.next).toEqual([]);
+  });
+
   it("has words for the four marks", () => {
     expect(Object.keys(MARKS)).toEqual(["yes", "maybe", "no", "info"]);
     expect(stateText("no")).toBe("Doesn't work on this item");
