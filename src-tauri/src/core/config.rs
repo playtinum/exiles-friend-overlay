@@ -372,17 +372,17 @@ pub fn validate_hotkey(config: &Config, action: HotkeyAction, value: &str) -> Re
 /// (canonical form, `""` to disable) or an error message. Refuses a hotkey
 /// an Act Timer action or the Crafting Module uses.
 pub fn validate_price_check_hotkey(config: &Config, value: &str) -> Result<String, String> {
-    validate_module_hotkey(config, value, config.crafting.hotkey, "Crafting")
+    validate_module_hotkey(config, value, &[(config.crafting.hotkey, "Crafting"), (config.siege_planner.hotkey, "the Siege Planner")])
 }
 
 /// Validates the Crafting hotkey typed in Settings, as
 /// [`validate_price_check_hotkey`]: it must differ from the Act Timer
 /// hotkeys and the Price Check hotkey.
 pub fn validate_crafting_hotkey(config: &Config, value: &str) -> Result<String, String> {
-    validate_module_hotkey(config, value, config.price_check.hotkey, "Price Check")
+    validate_module_hotkey(config, value, &[(config.price_check.hotkey, "Price Check"), (config.siege_planner.hotkey, "the Siege Planner")])
 }
 
-fn validate_module_hotkey(config: &Config, value: &str, other: Option<ActionHotkey>, other_name: &str) -> Result<String, String> {
+fn validate_module_hotkey(config: &Config, value: &str, others: &[(Option<ActionHotkey>, &str)]) -> Result<String, String> {
     let Some(key) = ActionHotkey::parse(value)? else {
         return Ok(String::new());
     };
@@ -391,8 +391,8 @@ fn validate_module_hotkey(config: &Config, value: &str, other: Option<ActionHotk
             return Err(format!("Already used for {}.", action.label()));
         }
     }
-    if other == Some(key) {
-        return Err(format!("Already used for {other_name}."));
+    if let Some((_, name)) = others.iter().find(|(other, _)| *other == Some(key)) {
+        return Err(format!("Already used for {name}."));
     }
     Ok(key.to_string())
 }
@@ -401,11 +401,7 @@ fn validate_module_hotkey(config: &Config, value: &str, other: Option<ActionHotk
 /// (canonical form, `""` to disable) or an error message. Refuses a hotkey
 /// an Act Timer action or the Price Check uses.
 pub fn validate_siege_planner_hotkey(config: &Config, value: &str) -> Result<String, String> {
-    let text = validate_price_check_hotkey(config, value)?;
-    if !text.is_empty() && ActionHotkey::parse(&text)? == config.price_check.hotkey {
-        return Err("Already used for the Price Check.".into());
-    }
-    Ok(text)
+    validate_module_hotkey(config, value, &[(config.price_check.hotkey, "the Price Check"), (config.crafting.hotkey, "Crafting")])
 }
 
 /// Sets keys in `config.json` text: `existing` is the current file content
@@ -614,6 +610,9 @@ mod tests {
         let config = Config::default();
         assert_eq!(validate_siege_planner_hotkey(&config, "alt+f"), Err("Already used for the Price Check.".into()));
         assert_eq!(validate_siege_planner_hotkey(&config, "ctrl+shift+p"), Err("Already used for Pause/Resume.".into()));
+        assert_eq!(validate_siege_planner_hotkey(&config, "alt+v"), Err("Already used for Crafting.".into()));
+        assert_eq!(validate_crafting_hotkey(&config, "alt+b"), Err("Already used for the Siege Planner.".into()));
+        assert_eq!(validate_price_check_hotkey(&config, "alt+b"), Err("Already used for the Siege Planner.".into()));
         assert_eq!(validate_siege_planner_hotkey(&config, " alt + b "), Ok("Alt+B".into()));
         assert_eq!(validate_siege_planner_hotkey(&config, ""), Ok(String::new()));
         assert!(validate_siege_planner_hotkey(&config, "B").is_err());
