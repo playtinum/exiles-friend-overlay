@@ -34,6 +34,9 @@ body {
 }
 .titlebar button:hover { background: rgba(255, 255, 255, 0.08); color: var(--fg); }
 html:not(.in-app) .titlebar button { display: none; }
+html:not(.in-app) .in-app-only { display: none; }
+.titlebar .title { flex: 1; }
+.titlebar button svg { display: block; }
 .window {
   flex: 1;
   width: 100%;

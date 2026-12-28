@@ -14,6 +14,9 @@ const close = () => void tauri?.core.invoke("close_siege_planner").catch(() => {
 
 document.documentElement.classList.toggle("in-app", !!tauri);
 document.getElementById("titlebar-close").addEventListener("click", close);
+// One click, one picture of the game window (ADR 0006): the same as the hotkey.
+const capture = () => void tauri?.core.invoke("capture_siege_picture").catch((error) => log(`siege planner: picture button: ${error}`));
+for (const id of ["titlebar-capture", "capture-now"]) document.getElementById(id).addEventListener("click", capture);
 // Esc closes an open dialog first (the browser does that); otherwise the window.
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !document.querySelector("dialog[open]")) close();

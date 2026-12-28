@@ -207,8 +207,79 @@ function pickGrid(rated, backSlots, siegeSlot) {
   return best;
 }
 
+const permutations = (items) =>
+  items.length <= 1 ? [items] : items.flatMap((x, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [x, ...rest]));
+
 /**
- * @param {{unit: object, count: number}[]} enemyStacks
+ * Hands the picked stacks out to the four columns. The game rates a stack
+ * against the enemy stacks of its own column (its arrows on the deployment
+ * screen say so), so every stack is rated again against each column and the
+ * placement with the highest total strength wins. Ties go to the placement
+ * that puts the best stack of row II behind the front stack that holds best
+ * and the front stack that holds least in the siege weapon's column.
+ * Needs the enemy's columns; without them the grid stays as picked.
+ * Rows come back with one entry per position: a stack, or null.
+ */
+function placeInColumns(grid, enemies, rules, siegeSlot) {
+  const columns = Array.from({ length: ROW_SIZE }, (_, c) => enemies.filter((e) => e.column === c));
+  if (columns.every((c) => c.length === 0)) return grid;
+  const isRanged = (r) => r.unit.role !== 'melee';
+  const boost = (r) => vampiricFactor(r.unit, grid.vampiricStacks);
+
+  const inColumn = (r, c) => {
+    if (columns[c].length === 0) return { ...r, arrows: 0 };
+    const rated = rate(r, columns[c], rules);
+    return {
+      ...r,
+      ...rated,
+      strength: rated.strength * boost(r),
+      hold: rated.hold * boost(r),
+      army: { counter: r.counter },
+      // The game's red arrows: enemy stacks of this column that hit this stack harder.
+      arrows: columns[c].filter((e) => matchup(e.unit, r.unit, rules).factor > 1).length,
+    };
+  };
+  const table = (stacks) => stacks.map((r) => Array.from({ length: ROW_SIZE }, (_, c) => inColumn(r, c)));
+  const front = table(grid.front);
+  const back = table(grid.back);
+  const pad = (n) => Array.from({ length: ROW_SIZE }, (_, i) => (i < n ? i : null));
+  const frontOrders = permutations(pad(front.length));
+  // Row II: the siege weapon's position stays empty.
+  const backOrders = permutations(pad(back.length)).filter((order) => siegeSlot === null || order[siegeSlot] === null);
+  const scale = Math.max(...[...front, ...back].flat().map((r) => r.strength), 1);
+  const holdScale = Math.max(...front.flat().map((r) => r.hold), 1);
+
+  let best = null;
+  for (const f of new Set(frontOrders.map((o) => o.join()))) {
+    const fo = f.split(',').map((x) => (x === '' ? null : Number(x)));
+    for (const b of new Set(backOrders.map((o) => o.join()))) {
+      const bo = b.split(',').map((x) => (x === '' ? null : Number(x)));
+      let total = 0;
+      let tie = 0;
+      for (let c = 0; c < ROW_SIZE; c += 1) {
+        const fr = fo[c] === null ? null : front[fo[c]][c];
+        const br = bo[c] === null ? null : back[bo[c]][c];
+        if (fr) total += fr.strength;
+        if (br) total += br.strength * (isRanged(br) ? BACK_ROW_RANGED : 1);
+        if (fr && br) tie += (fr.hold / holdScale) * (br.strength / scale);
+        if (fr && c === siegeSlot) tie -= fr.hold / holdScale;
+      }
+      const score = total / scale + tie * 1e-6;
+      if (!best || score > best.score + 1e-12) best = { score, fo, bo };
+    }
+  }
+  return {
+    ...grid,
+    front: best.fo.map((i, c) => (i === null ? null : front[i][c])),
+    back: best.bo.map((i, c) => (i === null ? null : back[i][c])),
+    byColumn: true,
+  };
+}
+
+/**
+ * Enemy stacks may carry `column` (0-3), their position in the enemy panel:
+ * column k of the enemy faces column k of your grid.
+ * @param {{unit: object, count: number, column?: number}[]} enemyStacks
  * @param {{unit: object, count: number}[]} rosterStacks
  * @param {{siegeSlot?: number|null}} [options] position in row II (0-3) taken by a siege weapon
  * @returns {null | { ranking: object[], grid: { front: object[], back: object[] }, enemyPower: number, gridPower: number }}
@@ -223,8 +294,9 @@ export function recommend(enemyStacks, rosterStacks, rules, options = {}) {
   if (enemies.length === 0) return null;
 
   const rated = rosterStacks.map((stack) => rate(stack, enemies, rules));
-  const grid = pickGrid(rated, siegeSlot === null ? ROW_SIZE : ROW_SIZE - 1, siegeSlot);
-  const inGrid = new Set([...grid.front, ...grid.back].map((r) => r.source ?? r));
+  const picked = pickGrid(rated, siegeSlot === null ? ROW_SIZE : ROW_SIZE - 1, siegeSlot);
+  const inGrid = new Set([...picked.front, ...picked.back].map((r) => r.source ?? r));
+  const grid = placeInColumns(picked, enemies, rules, siegeSlot);
 
   for (const r of rated) {
     r.inGrid = inGrid.has(r);
@@ -241,7 +313,8 @@ export function recommend(enemyStacks, rosterStacks, rules, options = {}) {
   const byStrength = (a, b) => b.strength - a.strength;
   return {
     ranking: [...rated].sort((a, b) => b.counter - a.counter || byStrength(a, b)),
-    grid: { front: grid.front, back: grid.back, siegeSlot },
+    // With enemy columns known, each row has one entry per position (a stack or null).
+    grid: { front: grid.front, back: grid.back, siegeSlot, byColumn: !!grid.byColumn },
     enemyPower: enemies.reduce((sum, e) => sum + e.count * e.unit.power, 0),
     gridPower: [...inGrid].reduce((sum, r) => sum + r.power, 0),
   };

@@ -60,6 +60,8 @@ static PLACED: AtomicBool = AtomicBool::new(false);
 static PICTURE: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 /// Windows refused the hotkey (shown in Settings).
 static HOTKEY_REFUSED: AtomicBool = AtomicBool::new(false);
+/// The window's picture button was clicked: one picture is owed.
+static BUTTON: AtomicBool = AtomicBool::new(false);
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
@@ -184,21 +186,27 @@ fn run(app: AppHandle, shared: SharedState) {
             let mut msg: MSG = std::mem::zeroed();
             while PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
                 if msg.message == WM_HOTKEY && msg.wParam == HOTKEY_ID as usize && registered.is_some() && hwnd != 0 {
-                    on_hotkey(&app, hwnd);
+                    take_picture(&app, hwnd, GetForegroundWindow() as isize, "hotkey pressed");
                 }
             }
+        }
+        // One click on the window's picture button: one picture of the game
+        // window the last picture came from.
+        if BUTTON.swap(false, Ordering::SeqCst) && config.enabled && hwnd != 0 {
+            take_picture(&app, hwnd, GAME.load(Ordering::SeqCst), "button clicked");
         }
         std::thread::sleep(Duration::from_millis(20));
     }
 }
 
-/// One press of the hotkey: one picture of the game window, and the window
-/// opens with it. Without a picture, nothing changes.
-fn on_hotkey(app: &AppHandle, hwnd: isize) {
+/// One press of the hotkey or one click on the window's picture button: one
+/// picture of the game window, and the window opens with it. Without a
+/// picture, nothing changes.
+fn take_picture(app: &AppHandle, hwnd: isize, game: isize, cause: &str) {
     let started = Instant::now();
-    let game = unsafe { GetForegroundWindow() };
+    let game = game as windows_sys::Win32::Foundation::HWND;
     let Some(area) = capture::client_area(game) else {
-        logln!("siege planner: hotkey pressed, the game window has no area to take a picture of");
+        logln!("siege planner: {cause}, the game window has no area to take a picture of");
         return;
     };
     // Our own window must not be in the picture.
@@ -212,7 +220,7 @@ fn on_hotkey(app: &AppHandle, hwnd: isize) {
     };
     let blank = capture::is_blank(&pixels);
     logln!(
-        "siege planner: picture {}x{} in {} ms{}",
+        "siege planner: {cause}, picture {}x{} in {} ms{}",
         area.width,
         area.height,
         started.elapsed().as_millis(),
@@ -263,6 +271,13 @@ fn place(hwnd: isize, game: isize) {
 #[tauri::command]
 pub fn take_siege_picture() -> tauri::ipc::Response {
     tauri::ipc::Response::new(lock(&PICTURE).take().unwrap_or_default())
+}
+
+/// The window's picture button: asks for one picture of the game window, the
+/// same as one press of the hotkey. One click, one picture.
+#[tauri::command]
+pub fn capture_siege_picture() {
+    BUTTON.store(true, Ordering::SeqCst);
 }
 
 /// Closes the window; if it had the keyboard, the game gets it back.

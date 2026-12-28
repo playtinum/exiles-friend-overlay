@@ -97,6 +97,7 @@ fn main() {
             settings::get_siege_planner_settings,
             settings::set_siege_planner,
             siege_planner::take_siege_picture,
+            siege_planner::capture_siege_picture,
             siege_planner::close_siege_planner,
         ])
         .setup(move |app| {

@@ -102,6 +102,7 @@ The Module being switched on and off, each picture (size, time taken, whether it
 
 - Event `siege-planner://picture` `{ width, height, blank }`: a picture is ready (`blank`: it is one colour).
 - Command `take_siege_picture` → the bytes of a BMP file (32 bits per pixel, top row first), once; empty if there is none.
+- Command `capture_siege_picture`: one click on the window's picture button (title bar or Screenshot section) asks for one picture of the game window the last picture came from; the picture arrives as the event above. It does nothing while the Module is off.
 - Command `close_siege_planner`: hides the window; if it had the keyboard, the game gets it back.
 - Command `log_message` (shared).
 

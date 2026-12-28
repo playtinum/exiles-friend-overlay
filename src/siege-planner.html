@@ -11,6 +11,9 @@
 <body>
   <header class="titlebar" data-tauri-drag-region>
     <span class="title">Siege Planner</span>
+    <button type="button" id="titlebar-capture" title="Take a picture of the game now and read it" aria-label="Take a picture of the game">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5.6 2.5 4.7 4H2.5A1.5 1.5 0 0 0 1 5.5v6A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 13.5 4h-2.2l-.9-1.5zM8 6a2.6 2.6 0 1 1 0 5.2A2.6 2.6 0 0 1 8 6"/></svg>
+    </button>
     <button type="button" id="titlebar-close" title="Close (Esc)" aria-label="Close">✕</button>
   </header>
   <main class="window">
@@ -18,7 +21,8 @@
 
     <section class="module screenshot" id="screenshot-panel">
       <h2><span class="dot"></span>Screenshot</h2>
-      <p class="muted" id="screenshot-status">Press the Siege Planner hotkey in PoE2 with the enemy panel or your army screen open: one picture of the game is taken and read. A screenshot pasted with Ctrl+V or dropped here works too.</p>
+      <p class="muted" id="screenshot-status">Press the Siege Planner hotkey in PoE2 with the enemy panel or your army screen open: one picture of the game is taken and read. After that, the camera button takes the next picture without the hotkey. A screenshot pasted with Ctrl+V or dropped here works too.</p>
+      <button type="button" id="capture-now" class="in-app-only">Take a picture of the game</button>
       <label class="file-button">Choose a file<input type="file" id="screenshot-file" accept="image/*" hidden></label>
     </section>
 

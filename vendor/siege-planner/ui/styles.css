@@ -308,3 +308,17 @@ h3 .num { color: var(--fg); }
 .rank-toggle:hover { opacity: 0.7; }
 .rank-toggle.active { opacity: 1; border-color: #e1c79a; }
 .roster-row { grid-template-columns: 32px minmax(0, 1fr) max-content max-content 72px max-content; }
+
+/* Folding a section to its header line */
+.fold {
+  width: 18px; height: 18px; padding: 0; margin-right: 2px; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; cursor: pointer; line-height: 1; opacity: 0.65;
+}
+.fold::before { content: '▾'; display: inline-block; transition: transform 0.12s; }
+.fold:hover, .fold:focus-visible { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+.module.collapsed .fold::before { transform: rotate(-90deg); }
+.module.collapsed > :not(header) { display: none; }
+.module.collapsed > header { margin-bottom: 0; }
+
+/* The game's red arrows: enemy stacks of the column that hit this stack harder */
+.tile .arrows { position: absolute; left: 3px; bottom: 28px; font-size: 10px; letter-spacing: -1px; color: #e5484d; text-shadow: 0 0 2px #000; }

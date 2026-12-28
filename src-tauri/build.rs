@@ -30,6 +30,7 @@ fn main() {
             "get_siege_planner_settings",
             "set_siege_planner",
             "take_siege_picture",
+            "capture_siege_picture",
             "close_siege_planner",
         ]),
     );

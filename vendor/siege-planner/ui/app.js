@@ -34,7 +34,7 @@ function h(tag, props = {}, ...children) {
 
 let catalog;
 let rules;
-const state = { enemy: Array(ROW_SIZE * 2).fill(null), roster: [], siegeSlot: null };
+const state = { enemy: Array(ROW_SIZE * 2).fill(null), roster: [], siegeSlot: null, collapsed: [] };
 
 function persist() {
   saveState(state);
@@ -48,7 +48,40 @@ function restore() {
     state.enemy = state.enemy.map((_, i) => (known(saved.enemy[i]) ? saved.enemy[i] : null));
   if (Array.isArray(saved.roster)) state.roster = mergeSame(saved.roster.filter(known));
   if (Number.isInteger(saved.siegeSlot) && saved.siegeSlot >= 0 && saved.siegeSlot < ROW_SIZE) state.siegeSlot = saved.siegeSlot;
+  if (Array.isArray(saved.collapsed)) state.collapsed = saved.collapsed.filter((id) => typeof id === 'string');
 }
+
+/** Every section with a header folds to its header line; which ones are folded is kept. */
+function setupCollapsing() {
+  for (const section of document.querySelectorAll('section.module')) {
+    const header = section.querySelector(':scope > header');
+    const title = header?.querySelector('h2');
+    if (!title || !section.id) continue;
+    const button = h('button', { type: 'button', class: 'fold' });
+    const apply = () => {
+      const folded = state.collapsed.includes(section.id);
+      section.classList.toggle('collapsed', folded);
+      button.setAttribute('aria-expanded', String(!folded));
+      button.title = folded ? 'Show this section' : 'Hide this section';
+      button.setAttribute('aria-label', button.title);
+    };
+    button.addEventListener('click', () => {
+      state.collapsed = state.collapsed.includes(section.id)
+        ? state.collapsed.filter((id) => id !== section.id)
+        : [...state.collapsed, section.id];
+      persist();
+      apply();
+    });
+    title.prepend(button);
+    apply();
+  }
+}
+
+/** The enemy slots are row II then row I: the column is the position within the row. */
+const toEnemyStacks = (slots) =>
+  slots
+    .map((e, i) => e && { unit: catalog.byId.get(e.id), count: e.count, ranked: !!e.ranked, column: i % ROW_SIZE })
+    .filter(Boolean);
 
 const toStacks = (entries) =>
   entries.filter(Boolean).map((e) => ({ unit: catalog.byId.get(e.id), count: e.count, ranked: !!e.ranked }));
@@ -199,7 +232,7 @@ const counterClass = (counter) => (counter >= 1.15 ? 'good' : counter <= 0.87 ? 
 
 function renderResult() {
   const rosterStacks = toStacks(state.roster);
-  const result = recommend(toStacks(state.enemy), rosterStacks, rules, { siegeSlot: state.siegeSlot });
+  const result = recommend(toEnemyStacks(state.enemy), rosterStacks, rules, { siegeSlot: state.siegeSlot });
   const setSiege = (slot) => { state.siegeSlot = slot; persist(); renderResult(); };
 
   $('siege-weapons').replaceChildren(
@@ -225,7 +258,7 @@ function renderResult() {
     ? 'Enter at least one enemy unit with a count.'
     : rosterStacks.length === 0
       ? 'Add your troops to get a recommendation.'
-      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: row I takes the melee stacks that hold best, row II the strongest of the rest with ranged preferred; the best stack of row II stands behind the front stack that holds best. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. Stacks of a higher rank (pennant) stay separate. A red rating means the unit is a poor match and only fills the slot.`;
+      : `Best line-up for ${state.siegeSlot === null ? 8 : 7} slots against this enemy: row I takes the melee stacks that hold best, row II the strongest of the rest with ranged preferred. Each stack then gets the column where it matches the enemy stacks opposite best; the rating on a tile is for its column, and red arrows count the enemy stacks there that hit it harder, as in game. A stack far larger than the others is split over several slots of row I, so split it in game to the counts shown. Stacks of a higher rank (pennant) stay separate. A red rating means the unit is a poor match and only fills the slot.`;
   $('result-hint').textContent = hint;
   if (!result) return;
 
@@ -237,10 +270,10 @@ function renderResult() {
         grid.append(h('button', { type: 'button', class: 'tile siege', title: 'Siege weapon: click to remove', onclick: () => setSiege(null) }, h('span', {}, 'Siege weapon')));
         continue;
       }
-      const r = picked.shift();
+      const r = result.grid.byColumn ? picked[c] : picked.shift();
       grid.append(
         r
-          ? tile(r.unit, r.ranked && pennant(), h('span', { class: `badge ${counterClass(r.counter)}` }, `×${r.counter.toFixed(2)}`), h('span', { class: 'count' }, formatCount(r.count)))
+          ? tile(r.unit, r.ranked && pennant(), h('span', { class: `badge ${counterClass(r.counter)}`, title: 'Counter rating against the enemy stacks of this column' }, `×${r.counter.toFixed(2)}`), r.arrows > 0 && h('span', { class: 'arrows', title: `${r.arrows} enemy stack${r.arrows > 1 ? 's' : ''} in this column hit this unit harder (the game shows red arrows)` }, '▼'.repeat(r.arrows)), h('span', { class: 'count' }, formatCount(r.count)))
           : emptyTile(row.role, { disabled: true }),
       );
     }
@@ -409,6 +442,7 @@ async function start() {
   }
 
   restore();
+  setupCollapsing();
 
   $('picker-search').addEventListener('input', renderPicker);
   $('picker-close').addEventListener('click', () => $('picker').close());
