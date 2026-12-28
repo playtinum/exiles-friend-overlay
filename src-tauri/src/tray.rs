@@ -222,6 +222,7 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     let id = event.id().as_ref();
     let command = match id {
         "quit" => {
+            logln!("quit chosen in the tray menu");
             app.exit(0); // the exit handler in main.rs saves state.json
             return;
         }

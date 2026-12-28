@@ -141,6 +141,7 @@ fn main() {
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::Exit => {
             live::save(&shared_for_exit); // final save on Quit
+            logln!("exiting, state saved");
         }
         _ => {}
     });
