@@ -37,6 +37,11 @@ fn main() {
             "close_crafting",
             "get_crafting_settings",
             "set_crafting",
+            "get_siege_planner_settings",
+            "set_siege_planner",
+            "take_siege_picture",
+            "capture_siege_picture",
+            "close_siege_planner",
         ]),
     );
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

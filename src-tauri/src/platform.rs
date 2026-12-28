@@ -2,6 +2,8 @@
 //! window styles, registry, opening the browser. Reads no game memory and
 //! sends no input (ADR 0002); the one input the app ever sends, the Price
 //! Check's and Crafting's item copy, is in `item_copy.rs` (ADR 0004).
+//! The one picture of the screen the app ever takes, the Siege Planner's, is
+//! in `capture.rs` (ADR 0007).
 
 use crate::core::hotkey::{ActionHotkey, MoveHotkey};
 use crate::core::layout::WindowRect;

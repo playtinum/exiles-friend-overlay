@@ -180,6 +180,40 @@ _Avoid_: Craft (as a noun for this), plan, saved craft
 A fact a Craft Method depends on that the Item Text does not state and the user enters, e.g. how many sockets are empty.
 _Avoid_: Setting, option, guess
 
+### Sieges
+
+**Siege**:
+A battle of the league mechanic Conquerors of Wraeclast: the player's Line-up against an Enemy Army, fought by the game itself once both stand.
+_Avoid_: Battle (in prose about the Module), fight, war
+
+**Unit**:
+One kind of troop, with its faction, role (melee or ranged), Power, Life, damage and traits.
+_Avoid_: Troop type, monster, mob
+
+**Stack**:
+A number of one Unit standing in one slot. The player can split a Stack over several slots.
+_Avoid_: Group (the Overlay's term), squad, pile
+
+**Enemy Army**:
+The up to eight Stacks of the enemy in a Siege, in two rows of four.
+_Avoid_: Opponent, defenders
+
+**Troops**:
+Every Stack the player owns: the army plus the reserve.
+_Avoid_: Roster (the code's word), inventory
+
+**Line-up**:
+The Stacks the player fields in a Siege: row I (front) and row II (back), four slots each, one of row II taken by a siege weapon in some Sieges.
+_Avoid_: Formation, grid (the code's word), deck
+
+**Recommendation**:
+The Line-up the Siege Planner suggests from the Troops against an Enemy Army, with each Unit's counter rating.
+_Avoid_: Solution, best army
+
+**Siege Planner**:
+The Module that, on its hotkey, takes one picture of the game window, reads the Enemy Army or the Troops from it and shows the Recommendation.
+_Avoid_: Army planner, battle helper
+
 ### Tool
 
 **Overlay**:
@@ -187,7 +221,7 @@ The always-on-top, click-through badges Exiles Friend draws over the game: one w
 _Avoid_: HUD, widget, app window
 
 **Module**:
-A self-contained part of the Overlay with its own settings that the user can switch on and off. Most Modules have a badge (in its own window, placed independently, unless grouped), e.g. XP Penalty or Act Timer; the Price Check and Crafting have a window that opens on demand instead.
+A self-contained part of the Overlay with its own settings that the user can switch on and off. Most Modules have a badge (in its own window, placed independently, unless grouped), e.g. XP Penalty or Act Timer; the Price Check, Crafting and the Siege Planner have a window that opens on demand instead.
 _Avoid_: Plugin, widget, feature, panel
 
 **Group**:

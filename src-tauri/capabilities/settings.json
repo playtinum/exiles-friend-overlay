@@ -19,6 +19,8 @@
     "allow-get-crafting-settings",
     "allow-set-crafting",
     "allow-log-message",
-    "allow-trade-leagues"
+    "allow-trade-leagues",
+    "allow-get-siege-planner-settings",
+    "allow-set-siege-planner"
   ]
 }

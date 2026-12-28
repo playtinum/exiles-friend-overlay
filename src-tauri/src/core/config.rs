@@ -32,6 +32,29 @@ pub struct Config {
     pub price_check: PriceCheckConfig,
     /// The Crafting Module (spec 0005). No badge either.
     pub crafting: CraftingConfig,
+    /// The Siege Planner Module (spec 0006). No badge either.
+    pub siege_planner: SiegePlannerConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SiegePlannerConfig {
+    /// Off by default (ADR 0007).
+    pub enabled: bool,
+    /// `None`: no hotkey (disabled, or the same as another Module's hotkey).
+    pub hotkey: Option<ActionHotkey>,
+}
+
+impl SiegePlannerConfig {
+    /// `Alt+B`.
+    pub fn default_hotkey() -> ActionHotkey {
+        ActionHotkey::parse("Alt+B").ok().flatten().expect("the default Siege Planner hotkey is valid")
+    }
+}
+
+impl Default for SiegePlannerConfig {
+    fn default() -> Self {
+        SiegePlannerConfig { enabled: false, hotkey: Some(Self::default_hotkey()) }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +132,7 @@ impl Default for Config {
             layout: LayoutConfig::default(),
             price_check: PriceCheckConfig::default(),
             crafting: CraftingConfig::default(),
+            siege_planner: SiegePlannerConfig::default(),
         }
     }
 }
@@ -302,6 +326,20 @@ impl Config {
         if let Some(on) = crafting.and_then(|m| m.get("wide")).and_then(Value::as_bool) {
             config.crafting.wide = on;
         }
+        if let Some(on) = enabled("siegePlanner") {
+            config.siege_planner.enabled = on;
+        }
+        if let Some(Value::String(text)) = module("siegePlanner").and_then(|m| m.get("hotkey")) {
+            match ActionHotkey::parse(text) {
+                Ok(key) => config.siege_planner.hotkey = key,
+                Err(e) => logln!("config.json siegePlanner hotkey: {e} Using the default."),
+            }
+        }
+        // The other Modules' hotkeys win: the Siege Planner then has none.
+        let sp = config.siege_planner.hotkey;
+        if sp.is_some() && (config.act_timer.hotkeys.all().contains(&sp) || config.price_check.hotkey == sp || config.crafting.hotkey == sp) {
+            config.siege_planner.hotkey = None;
+        }
         config
     }
 }
@@ -357,6 +395,17 @@ fn validate_module_hotkey(config: &Config, value: &str, other: Option<ActionHotk
         return Err(format!("Already used for {other_name}."));
     }
     Ok(key.to_string())
+}
+
+/// Validates the Siege Planner hotkey typed in Settings: `Ok(text to store)`
+/// (canonical form, `""` to disable) or an error message. Refuses a hotkey
+/// an Act Timer action or the Price Check uses.
+pub fn validate_siege_planner_hotkey(config: &Config, value: &str) -> Result<String, String> {
+    let text = validate_price_check_hotkey(config, value)?;
+    if !text.is_empty() && ActionHotkey::parse(&text)? == config.price_check.hotkey {
+        return Err("Already used for the Price Check.".into());
+    }
+    Ok(text)
 }
 
 /// Sets keys in `config.json` text: `existing` is the current file content
@@ -538,6 +587,36 @@ mod tests {
     fn writing_replaces_a_non_object_in_the_way() {
         let out = set_keys(Some(r#"{"modules": 5}"#), &[(&["modules", "actTimer", "enabled"], json!(true))]).unwrap();
         assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), json!({"modules": {"actTimer": {"enabled": true}}}));
+    }
+
+    #[test]
+    fn siege_planner_defaults_to_off_with_alt_b() {
+        let c = Config::default().siege_planner;
+        assert!(!c.enabled);
+        assert_eq!(c.hotkey.map(|k| k.to_string()).as_deref(), Some("Alt+B"));
+        assert_eq!(Config::parse("{}").unwrap().siege_planner, c);
+        let c = Config::parse(r#"{"modules":{"siegePlanner":{"enabled":true,"hotkey":"ctrl+g"}}}"#).unwrap().siege_planner;
+        assert!(c.enabled);
+        assert_eq!(c.hotkey.map(|k| k.to_string()).as_deref(), Some("Ctrl+G"));
+        // Wrong types and nonsense fall back to the defaults; "" disables the hotkey.
+        let c = Config::parse(r#"{"modules":{"siegePlanner":{"enabled":"yes","hotkey":"nonsense"}}}"#).unwrap().siege_planner;
+        assert_eq!(c, SiegePlannerConfig::default());
+        assert_eq!(Config::parse(r#"{"modules":{"siegePlanner":{"hotkey":""}}}"#).unwrap().siege_planner.hotkey, None);
+    }
+
+    #[test]
+    fn siege_planner_hotkey_must_differ_from_the_other_hotkeys() {
+        // Same as the Price Check's default or an Act Timer's: the Siege Planner has none.
+        for taken in ["Alt+F", "Ctrl+Shift+P"] {
+            let c = Config::parse(&format!(r#"{{"modules":{{"siegePlanner":{{"hotkey":"{taken}"}}}}}}"#)).unwrap();
+            assert_eq!(c.siege_planner.hotkey, None, "{taken}");
+        }
+        let config = Config::default();
+        assert_eq!(validate_siege_planner_hotkey(&config, "alt+f"), Err("Already used for the Price Check.".into()));
+        assert_eq!(validate_siege_planner_hotkey(&config, "ctrl+shift+p"), Err("Already used for Pause/Resume.".into()));
+        assert_eq!(validate_siege_planner_hotkey(&config, " alt + b "), Ok("Alt+B".into()));
+        assert_eq!(validate_siege_planner_hotkey(&config, ""), Ok(String::new()));
+        assert!(validate_siege_planner_hotkey(&config, "B").is_err());
     }
 
     #[test]

@@ -297,3 +297,58 @@ pub fn set_crafting(shared: tauri::State<'_, SharedState>, patch: CraftingPatch)
     logln!("crafting settings changed: {patch:?}");
     Ok(get_crafting_settings(shared))
 }
+
+/// The Siege Planner section of Settings (spec 0006, "Settings").
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SiegePlannerSettings {
+    enabled: bool,
+    /// Canonical text, `""` when the Module has no hotkey.
+    hotkey: String,
+    /// Windows refused the hotkey.
+    hotkey_error: Option<String>,
+    /// `config.json` is malformed: the controls are disabled.
+    config_error: Option<String>,
+}
+
+#[tauri::command]
+pub fn get_siege_planner_settings(shared: tauri::State<'_, SharedState>) -> SiegePlannerSettings {
+    let s = live::lock(&shared);
+    let c = &s.config.siege_planner;
+    SiegePlannerSettings {
+        enabled: c.enabled,
+        hotkey: c.hotkey.map(|k| k.to_string()).unwrap_or_default(),
+        hotkey_error: (c.enabled && crate::siege_planner::hotkey_refused()).then(|| crate::siege_planner::HOTKEY_TAKEN.to_string()),
+        config_error: s.config_error.clone(),
+    }
+}
+
+/// What Settings may change of the Siege Planner; only the keys given are written.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SiegePlannerPatch {
+    enabled: Option<bool>,
+    hotkey: Option<String>,
+}
+
+/// Validates and saves Siege Planner settings to `config.json`
+/// (`modules.siegePlanner`); returns the settings as they are afterwards.
+#[tauri::command(async)]
+pub fn set_siege_planner(shared: tauri::State<'_, SharedState>, patch: SiegePlannerPatch) -> Result<SiegePlannerSettings, String> {
+    let mut edits: Vec<(&[&str], serde_json::Value)> = Vec::new();
+    {
+        let s = live::lock(&shared);
+        if let Some(e) = &s.config_error {
+            return Err(e.clone());
+        }
+        if let Some(enabled) = patch.enabled {
+            edits.push((&["modules", "siegePlanner", "enabled"], json!(enabled)));
+        }
+        if let Some(hotkey) = &patch.hotkey {
+            let text = crate::core::config::validate_siege_planner_hotkey(&s.config, hotkey)?;
+            edits.push((&["modules", "siegePlanner", "hotkey"], json!(text)));
+        }
+    }
+    write_config(&shared, &edits)?;
+    Ok(get_siege_planner_settings(shared))
+}

@@ -1,0 +1,48 @@
+/* The Siege Planner window (spec 0006): what the Overlay adds around the
+   vendored page (vendor/siege-planner/ui/styles.css): a title bar to drag
+   and close the window, and a page that scrolls below it. */
+html,
+body { height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.titlebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(14, 12, 10, 0.9);
+  user-select: none;
+}
+.titlebar .title {
+  flex: 1;
+  font-weight: 600;
+  pointer-events: none;
+}
+.titlebar button {
+  border: 0;
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.titlebar button:hover { background: rgba(255, 255, 255, 0.08); color: var(--fg); }
+html:not(.in-app) .titlebar button { display: none; }
+html:not(.in-app) .in-app-only { display: none; }
+.titlebar .title { flex: 1; }
+.titlebar button svg { display: block; }
+.window {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  align-content: start;
+}
+.legal { margin: 0; padding: 0 2px 4px; font-size: 11px; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
