@@ -24,6 +24,7 @@ const mockModel = {
   position: "panel",
   firstTicks: "keyStats",
   firstTicksMagic: "base",
+  currencyPrices: false,
   configError: null,
 };
 
@@ -80,6 +81,8 @@ function render() {
     b.setAttribute("aria-checked", String(Number(b.dataset.value) === m.listings));
     b.disabled = locked;
   }
+  $("pc-currency").checked = m.currencyPrices;
+  $("pc-currency").disabled = locked;
   for (const [id, key] of CHOICES) {
     for (const b of $(id).querySelectorAll("button")) {
       b.setAttribute("aria-checked", String(b.dataset.value === m[key]));
@@ -119,6 +122,9 @@ $("pc-consent-no").addEventListener("click", () => {
   $("pc-consent").hidden = true;
   render();
 });
+
+// The second price source (spec 0007, part 3; ADR 0008): off until switched on here.
+$("pc-currency").addEventListener("change", (e) => save({ currencyPrices: e.target.checked }, "pc-currency-error"));
 
 // League: typed by hand or picked from the list the Trade Site names.
 const commitLeague = () => {

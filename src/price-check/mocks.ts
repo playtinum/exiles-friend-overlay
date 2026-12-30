@@ -8,6 +8,7 @@ import boots from "../../vendor/lazypoe2/src/item/fixtures/rare-boots.txt?raw";
 import gloves from "../../vendor/lazypoe2/src/item/fixtures/rare-gloves.txt?raw";
 import helmet from "../../vendor/lazypoe2/src/item/fixtures/unique-helmet.txt?raw";
 import type { Api, CheckPayload } from "./api";
+import type { CurrencyPrices } from "./currency";
 
 export interface Mock {
   payload: CheckPayload;
@@ -15,6 +16,31 @@ export interface Mock {
   search: { total: number } | "never" | { fail: string };
   /** After the first Listings arrived, untick a row (the "ticks changed" notice). */
   thenUntick?: boolean;
+  /** What poe.ninja answers for a Currency-like Item: prices (the default), never, or an error string. */
+  prices?: "never" | { fail: string };
+}
+
+const stackOf = (name: string, count: number) => `Item Class: Stackable Currency\nRarity: Currency\n${name}\n--------\nStack Size: ${count}/20\n--------\nRight click this item then left click an item to apply it.\n`;
+
+/** One divine orb in exalted orbs, and prices as poe.ninja gave them for the Abyssal Bones on 2026-12-30. */
+const DIVINE = 378.7;
+const BONES: [string, number, number][] = [
+  ["Altered Collarbone", 469.59, 63.79], ["Amanamu's Gaze", 3366.64, 4.12], ["Ancient Collarbone", 931.6, -6.16], ["Ancient Jawbone", 2950.07, 28.1], ["Ancient Rib", 946.75, -41.26],
+  ["Gnawed Jawbone", 7.51, -0.15], ["Kurgal's Gaze", 289.78, -73.6], ["Preserved Cranium", 144.51, 40.59], ["Preserved Jawbone", 4.31, -44.34], ["Tecrod's Gaze", 11595.79, 39.81],
+  ["Gnawed Collarbone", 10.72, -20.62], ["Gnawed Rib", 14.02, 130.8], ["Preserved Collarbone", 34.17, -83.54], ["Preserved Rib", 6.97, -64.98], ["Ulaman's Gaze", 3351.49, 4.29],
+];
+/** Made-up essences, enough of them for the cut of a large Price Group. */
+const ESSENCE_KINDS = ["the Body", "the Mind", "Enhancement", "Abrasion", "Flames", "Ice", "Electricity", "Ruin", "Battle", "Sorcery", "Haste", "the Infinite", "Seeking", "Insulation", "Thawing", "Grounding", "Alacrity", "Opulence", "Command", "Delirium"];
+const ESSENCES: [string, number, number][] = ESSENCE_KINDS.flatMap((kind, i): [string, number, number][] => [
+  [`Lesser Essence of ${kind}`, 0.2 + i * 0.05, -3 + i],
+  [`Essence of ${kind}`, 1 + i * 0.4, 5 - i],
+  [`Greater Essence of ${kind}`, 4 + i * 2.5, i * 2 - 12],
+  [`Perfect Essence of ${kind}`, 90 + i * 31, 8 - i * 3],
+]);
+
+function mockPrices(league: string, category: string): CurrencyPrices {
+  const list = category === "Essences" ? ESSENCES : category === "Abyss" ? BONES : [];
+  return { league, category, fetchedAt: Date.now() - 14 * 60_000, cached: true, divine: DIVINE, prices: list.map(([name, exalted, change7d]) => ({ name, exalted, change7d })) };
 }
 
 const check = (itemText: string, league = "Standard", listings: 10 | 20 = 10): CheckPayload => ({ itemText, league, listings });
@@ -36,7 +62,14 @@ export const MOCKS: Record<string, Mock> = {
   "rate-limited": { payload: check(gloves), search: { fail: "wait:42" } },
   "no-league": { payload: check(gloves, ""), search: { total: 0 } },
   "unknown-base": { payload: check("Item Class: Mystery Things\nRarity: Magic\nQqqq Zzzz of Nothing\n--------\nItem Level: 10\n"), search: { total: 0 } },
-  unsupported: { payload: check(divine), search: { total: 0 } },
+  unsupported: { payload: check(stackOf("Mysterious Pebble", 3)), search: { total: 0 } },
+  currency: { payload: { ...check(stackOf("Gnawed Jawbone", 1)), currencyPrices: true }, search: { total: 0 } },
+  "currency-stack": { payload: { ...check(stackOf("Ancient Rib", 12), "Standard"), currencyPrices: true, position: "panel" }, search: { total: 0 } },
+  "currency-large": { payload: { ...check(stackOf("Greater Essence of the Body", 3)), currencyPrices: true }, search: { total: 0 } },
+  "currency-loading": { payload: { ...check(stackOf("Gnawed Jawbone", 1)), currencyPrices: true }, search: { total: 0 }, prices: "never" },
+  "currency-off": { payload: check(divine), search: { total: 0 } },
+  "currency-unlisted": { payload: { ...check(stackOf("Preserved Vertebrae", 2)), currencyPrices: true }, search: { total: 0 } },
+  "currency-failed": { payload: { ...check(stackOf("Gnawed Jawbone", 1)), currencyPrices: true }, search: { total: 0 }, prices: { fail: "poe.ninja did not answer." } },
   error: { payload: check(gloves, "Old League"), search: { fail: "The trade site answered 400: Unknown league" } },
   "not-set-up": { payload: check(gloves), search: { fail: "Trade site requests are not set up in this build." } },
   tall: { payload: check(crossbow, "Standard", 20), search: { total: 412 } },
@@ -84,6 +117,16 @@ export function mockApi(mock: Mock, log: (text: string) => void = () => {}): Api
       log(`fetch ${ids.length}`);
       await new Promise((r) => setTimeout(r, 100));
       return ids.map((id) => listing(id, Number(id.replace("mock", ""))));
+    },
+    async currencyPrices(league: string, category: string) {
+      log(`currency prices ${category}`);
+      if (mock.prices === "never") return new Promise<never>(() => {});
+      await new Promise((r) => setTimeout(r, 150));
+      if (mock.prices) throw mock.prices.fail;
+      return mockPrices(league, category);
+    },
+    async openTradeExchange(league: string, id: string) {
+      log(`open trade exchange ${id} (${league})`);
     },
     initial: async () => mock.payload,
     onItem(handler: (p: CheckPayload) => void) {

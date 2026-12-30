@@ -138,3 +138,20 @@ html.gallery #root { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; }
 .frame { margin: 0; }
 .frame figcaption { color: var(--muted); margin-bottom: 4px; }
 .frame iframe { width: 452px; height: 800px; border: 1px solid var(--line); border-radius: 6px; }
+
+/* A Currency-like Item (spec 0007, part 3): its price and its Price Group. */
+.currency { display: flex; flex-direction: column; gap: 6px; }
+.own { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 2px; }
+.own-price, .own-stack { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.own-price .amount { font-size: 20px; font-weight: 700; color: var(--accent); }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+.change { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
+.change.up { color: #8fd694; }
+.change.down { color: #e58a8a; }
+.group { display: flex; flex-direction: column; }
+button.group-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: baseline; column-gap: 8px; padding: 3px 6px; text-align: left; background: none; border: 1px solid transparent; border-radius: 4px; }
+button.group-row:hover { background: rgba(255, 255, 255, 0.07); }
+button.group-row.on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.group-row .group-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-row .amount { text-align: right; }
+.currency .foot { margin-top: 4px; }

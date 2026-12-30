@@ -1,6 +1,6 @@
 # Currency prices come from poe.ninja, a second host beside the Trade Site
 
-Status: proposed with [spec 0007](../spec/0007-price-check-docking-presets-exchange.md), part 3; waits for the owner's decisions there. Amends [ADR 0004](0004-item-text-and-trade-site-for-the-price-check.md), which names the official Trade Site as the only host the Price Check contacts.
+Status: accepted on 2026-12-30 with [spec 0007](../spec/0007-price-check-docking-presets-exchange.md), part 3. Amends [ADR 0004](0004-item-text-and-trade-site-for-the-price-check.md), which names the official Trade Site as the only host the Price Check contacts.
 
 The Price Check is to show what a currency-like Item (an orb, a bone, an essence, a rune) is worth, and with it the prices of the other Items of the same league mechanic. The Trade Site's Currency Exchange was tried for this on 2026-12-29 and 2026-12-30 (spec 0007, "Findings from the Currency Exchange spike") and cannot carry it: it takes about one request per Item at ten requests in ninety seconds, its offers are players' own listings that need a request per currency to compare, and on the second day it answered `401 Unauthorized` without a login, which this tool never has.
 

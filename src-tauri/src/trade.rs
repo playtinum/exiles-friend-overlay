@@ -145,6 +145,11 @@ impl Site {
     }
 }
 
+/// The User-Agent of every request this tool sends, or none in a build without a contact.
+pub(crate) fn user_agent() -> Option<String> {
+    Site::official().user_agent()
+}
+
 /// A League as the Trade Site lists it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct League {
@@ -178,7 +183,7 @@ fn read(status: u16, body: &[u8]) -> Result<Value, String> {
 
 /// A League id is a name like `Standard` or `Rise of the Abyssal`: not
 /// empty, and nothing that could be read as part of a path.
-fn check_league(league: &str) -> Result<(), String> {
+pub(crate) fn check_league(league: &str) -> Result<(), String> {
     if league.trim().is_empty() {
         return Err("No league chosen: pick one in Settings.".into());
     }
@@ -199,7 +204,7 @@ fn check_ids(search_id: &str, ids: &[String]) -> Result<(), String> {
     ok.then_some(()).ok_or_else(|| format!("The trade site's listing ids are not usable ({} ids).", ids.len()))
 }
 
-fn urlencode(text: &str) -> String {
+pub(crate) fn urlencode(text: &str) -> String {
     let mut out = String::new();
     for b in text.bytes() {
         match b {
@@ -258,6 +263,27 @@ pub async fn trade_leagues() -> Result<Vec<League>, String> {
         Err(e) => logln!("trade leagues failed: {e}"),
     }
     leagues
+}
+
+/// The Trade Site's exchange page for one Item (its exchange id), paid with
+/// exalted orbs (an exalted orb: with divine orbs).
+fn trade_exchange_url(league: &str, id: &str) -> Result<String, String> {
+    check_league(league)?;
+    if id.is_empty() || id.len() > 80 || !id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
+        return Err("This is not an exchange item.".into());
+    }
+    let have = if id == "exalted" { "divine" } else { "exalted" };
+    let query = serde_json::json!({ "exchange": { "status": { "option": "securable" }, "have": [have], "want": [id] } });
+    Ok(format!("{HOST}/trade2/exchange/poe2/{}?q={}", urlencode(league), urlencode(&query.to_string())))
+}
+
+/// Opens the Trade Site's exchange for one Item in the default browser.
+/// Sends nothing from the app itself.
+#[tauri::command]
+pub fn open_trade_exchange(league: String, id: String) -> Result<(), String> {
+    let url = trade_exchange_url(&league, &id).inspect_err(|e| logln!("trade exchange link failed: {e}"))?;
+    logln!("trade exchange opened in the browser for {league:?}: {id}");
+    crate::platform::open_in_browser(&url).then_some(()).ok_or_else(|| "The browser could not be opened.".to_string())
 }
 
 /// Opens a search on the Trade Site in the default browser. Sends nothing
@@ -319,6 +345,16 @@ mod tests {
         let guard = SENDING.lock().unwrap_or_else(|e| e.into_inner());
         *LIMITS.lock().unwrap_or_else(|e| e.into_inner()) = None;
         guard
+    }
+
+    #[test]
+    fn the_exchange_link_is_the_trade_sites_own_page() {
+        let url = trade_exchange_url("Rise of the Abyssal", "gnawed-jawbone").unwrap();
+        assert!(url.starts_with("https://www.pathofexile.com/trade2/exchange/poe2/Rise%20of%20the%20Abyssal?q=%7B%22exchange%22"), "{url}");
+        assert!(url.contains("gnawed-jawbone") && url.contains("exalted"), "{url}");
+        assert!(trade_exchange_url("Standard", "exalted").unwrap().contains("divine"));
+        assert!(trade_exchange_url("Standard", "a/b").is_err());
+        assert!(trade_exchange_url("../x", "divine").is_err());
     }
 
     #[test]

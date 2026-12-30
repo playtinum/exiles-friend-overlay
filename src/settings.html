@@ -123,6 +123,15 @@
             <button type="button" role="radio" data-value="20">20</button>
           </div>
         </div>
+        <div class="field">
+          <label for="pc-currency" title="Price check orbs, bones, essences, runes and the like, with the prices of their group">Currency prices from poe.ninja</label>
+          <label class="switch">
+            <input type="checkbox" id="pc-currency" />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div id="pc-currency-error" class="field-error" role="alert"></div>
+        <p class="muted small">Asks poe.ninja for the prices of one category when you price check a currency. poe.ninja sees your IP address, the league and the category, not the item.</p>
       </section>
 
       <section class="module" id="crafting-section">

@@ -176,6 +176,8 @@ pub struct PriceCheckSettings {
     /// The first preset for Rare Items and for Magic ones (spec 0007).
     first_ticks: &'static str,
     first_ticks_magic: &'static str,
+    /// poe.ninja is asked for the prices of Currency-like Items (ADR 0008).
+    currency_prices: bool,
     /// `config.json` is malformed: the controls are disabled.
     config_error: Option<String>,
 }
@@ -193,6 +195,7 @@ pub fn get_price_check_settings(shared: tauri::State<'_, SharedState>) -> PriceC
         position: c.position.id(),
         first_ticks: c.first_ticks,
         first_ticks_magic: c.first_ticks_magic,
+        currency_prices: c.currency_prices,
         config_error: s.config_error.clone(),
     }
 }
@@ -208,6 +211,7 @@ pub struct PriceCheckPatch {
     position: Option<String>,
     first_ticks: Option<String>,
     first_ticks_magic: Option<String>,
+    currency_prices: Option<bool>,
 }
 
 /// Validates and saves Price Check settings to `config.json`
@@ -232,6 +236,9 @@ pub fn set_price_check(shared: tauri::State<'_, SharedState>, patch: PriceCheckP
                 return Err("This is not a league name.".into());
             }
             edits.push(("league", json!(league)));
+        }
+        if let Some(on) = patch.currency_prices {
+            edits.push(("currencyPrices", json!(on)));
         }
         if let Some(listings) = patch.listings {
             if listings != 10 && listings != 20 {

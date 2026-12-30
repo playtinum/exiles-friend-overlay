@@ -110,6 +110,10 @@ _Avoid_: Clipboard text, item data, tooltip
 GGG's official trade website for PoE2 (pathofexile.com/trade2), where players list Items for sale.
 _Avoid_: Trade API, market, the exchange (that is its bulk currency part)
 
+**Price Source**:
+A site prices are read from: the Trade Site for equipment, poe.ninja for Currency-like Items.
+_Avoid_: price API, backend
+
 **League**:
 A separate game economy on the Trade Site (e.g. a challenge league or Standard); prices are only comparable within one League.
 _Avoid_: Season, server, realm
@@ -121,6 +125,18 @@ _Avoid_: Offer, result, entry
 **Price Check**:
 The Module that, on its hotkey, reads the hovered Item's Item Text and shows the cheapest Listings of similar Items; also one such look-up.
 _Avoid_: Price lookup, appraisal, trade check
+
+**Currency-like Item**:
+A stackable Item without Modifiers that is traded for other currency: orbs, bones, essences, runes, fragments. The Price Check shows its price instead of Listings.
+_Avoid_: stackable, bulk item, currency (alone, when a rune or a bone is meant)
+
+**Price Group**:
+The Currency-like Items of one league mechanic or kind, shown together with their prices (the Abyssal Bones).
+_Avoid_: Exchange Group, category
+
+**Panel Slot**:
+The place directly beside one of the game's side panels (inventory or stash) where the Price Check window opens, as tall as the game.
+_Avoid_: dock, sidebar
 
 **Search Row**:
 One searchable property of the checked Item in the Price Check window (a modifier, a total, a defence, a DPS value), which the user ticks and bounds to shape the search.

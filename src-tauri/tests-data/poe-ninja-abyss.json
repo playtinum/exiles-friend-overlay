@@ -1,0 +1,334 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   },
+   {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "category": "Currency",
+    "detailsId": "exalted-orb"
+   },
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   }
+  ],
+  "rates": {
+   "exalted": 378.7,
+   "chaos": 13.98
+  },
+  "primary": "divine",
+  "secondary": "chaos"
+ },
+ "lines": [
+  {
+   "id": "altered-collarbone",
+   "primaryValue": 1.24,
+   "volumePrimaryValue": 507.6,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.05758,
+   "sparkline": {
+    "totalChange": 63.79,
+    "data": [
+     50.4,
+     63.79
+    ]
+   }
+  },
+  {
+   "id": "amanamus-gaze",
+   "primaryValue": 8.89,
+   "volumePrimaryValue": 1071,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 0.1125,
+   "sparkline": {
+    "totalChange": 4.12,
+    "data": [
+     6.76,
+     4.12
+    ]
+   }
+  },
+  {
+   "id": "ancient-collarbone",
+   "primaryValue": 2.46,
+   "volumePrimaryValue": 4129,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 0.4062,
+   "sparkline": {
+    "totalChange": -6.16,
+    "data": [
+     -11.83,
+     -6.16
+    ]
+   }
+  },
+  {
+   "id": "ancient-jawbone",
+   "primaryValue": 7.79,
+   "volumePrimaryValue": 21618,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 0.1285,
+   "sparkline": {
+    "totalChange": 28.1,
+    "data": [
+     12.92,
+     28.1
+    ]
+   }
+  },
+  {
+   "id": "ancient-rib",
+   "primaryValue": 2.5,
+   "volumePrimaryValue": 4707,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.02861,
+   "sparkline": {
+    "totalChange": -41.26,
+    "data": [
+     -37.86,
+     -41.26
+    ]
+   }
+  },
+  {
+   "id": "gnawed-jawbone",
+   "primaryValue": 0.01984,
+   "volumePrimaryValue": 8.66,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 0.1331,
+   "sparkline": {
+    "totalChange": -0.15,
+    "data": [
+     -8.09,
+     -0.15
+    ]
+   }
+  },
+  {
+   "id": "kurgals-gaze",
+   "primaryValue": 0.7652,
+   "volumePrimaryValue": 24.61,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.09351,
+   "sparkline": {
+    "totalChange": -73.6,
+    "data": [
+     -67.86,
+     -73.6
+    ]
+   }
+  },
+  {
+   "id": "preserved-cranium",
+   "primaryValue": 0.3816,
+   "volumePrimaryValue": 1121,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.1875,
+   "sparkline": {
+    "totalChange": 40.59,
+    "data": [
+     43.84,
+     40.59
+    ]
+   }
+  },
+  {
+   "id": "preserved-jawbone",
+   "primaryValue": 0.01137,
+   "volumePrimaryValue": 88.12,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 6.29,
+   "sparkline": {
+    "totalChange": -44.34,
+    "data": [
+     -42.43,
+     -44.34
+    ]
+   }
+  },
+  {
+   "id": "tecrods-gaze",
+   "primaryValue": 30.62,
+   "volumePrimaryValue": 4791,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 0.03266,
+   "sparkline": {
+    "totalChange": 39.81,
+    "data": [
+     26.8,
+     39.81
+    ]
+   }
+  },
+  {
+   "id": "gnawed-collarbone",
+   "primaryValue": 0.0283,
+   "volumePrimaryValue": 8.63,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 0.09332,
+   "sparkline": {
+    "totalChange": -20.62,
+    "data": [
+     -22.2,
+     -20.62
+    ]
+   }
+  },
+  {
+   "id": "gnawed-rib",
+   "primaryValue": 0.03703,
+   "volumePrimaryValue": 13.71,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 0.07131,
+   "sparkline": {
+    "totalChange": 130.8,
+    "data": [
+     70.53,
+     130.8
+    ]
+   }
+  },
+  {
+   "id": "preserved-collarbone",
+   "primaryValue": 0.09022,
+   "volumePrimaryValue": 794.3,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.7931,
+   "sparkline": {
+    "totalChange": -83.54,
+    "data": [
+     -73.39,
+     -83.54
+    ]
+   }
+  },
+  {
+   "id": "preserved-rib",
+   "primaryValue": 0.0184,
+   "volumePrimaryValue": 171.5,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 3.89,
+   "sparkline": {
+    "totalChange": -64.98,
+    "data": [
+     -57.21,
+     -64.98
+    ]
+   }
+  },
+  {
+   "id": "ulamans-gaze",
+   "primaryValue": 8.85,
+   "volumePrimaryValue": 381.8,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 0.1131,
+   "sparkline": {
+    "totalChange": 4.29,
+    "data": [
+     -4.7,
+     4.29
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "altered-collarbone",
+   "name": "Altered Collarbone",
+   "category": "Abyss",
+   "detailsId": "altered-collarbone"
+  },
+  {
+   "id": "amanamus-gaze",
+   "name": "Amanamu's Gaze",
+   "category": "Abyss",
+   "detailsId": "amanamus-gaze"
+  },
+  {
+   "id": "ancient-collarbone",
+   "name": "Ancient Collarbone",
+   "category": "Abyss",
+   "detailsId": "ancient-collarbone"
+  },
+  {
+   "id": "ancient-jawbone",
+   "name": "Ancient Jawbone",
+   "category": "Abyss",
+   "detailsId": "ancient-jawbone"
+  },
+  {
+   "id": "ancient-rib",
+   "name": "Ancient Rib",
+   "category": "Abyss",
+   "detailsId": "ancient-rib"
+  },
+  {
+   "id": "gnawed-jawbone",
+   "name": "Gnawed Jawbone",
+   "category": "Abyss",
+   "detailsId": "gnawed-jawbone"
+  },
+  {
+   "id": "kurgals-gaze",
+   "name": "Kurgal's Gaze",
+   "category": "Abyss",
+   "detailsId": "kurgals-gaze"
+  },
+  {
+   "id": "preserved-cranium",
+   "name": "Preserved Cranium",
+   "category": "Abyss",
+   "detailsId": "preserved-cranium"
+  },
+  {
+   "id": "preserved-jawbone",
+   "name": "Preserved Jawbone",
+   "category": "Abyss",
+   "detailsId": "preserved-jawbone"
+  },
+  {
+   "id": "tecrods-gaze",
+   "name": "Tecrod's Gaze",
+   "category": "Abyss",
+   "detailsId": "tecrods-gaze"
+  },
+  {
+   "id": "gnawed-collarbone",
+   "name": "Gnawed Collarbone",
+   "category": "Abyss",
+   "detailsId": "gnawed-collarbone"
+  },
+  {
+   "id": "gnawed-rib",
+   "name": "Gnawed Rib",
+   "category": "Abyss",
+   "detailsId": "gnawed-rib"
+  },
+  {
+   "id": "preserved-collarbone",
+   "name": "Preserved Collarbone",
+   "category": "Abyss",
+   "detailsId": "preserved-collarbone"
+  },
+  {
+   "id": "preserved-rib",
+   "name": "Preserved Rib",
+   "category": "Abyss",
+   "detailsId": "preserved-rib"
+  },
+  {
+   "id": "ulamans-gaze",
+   "name": "Ulaman's Gaze",
+   "category": "Abyss",
+   "detailsId": "ulamans-gaze"
+  }
+ ]
+}

@@ -86,7 +86,7 @@ No new tray items.
 
 ### Network
 
-- The only hosts contacted are `www.pathofexile.com` (HTTPS), under `/api/trade2/`: `search/poe2/{league}`, `fetch/{ids}?query={id}` and `data/leagues`. The browser is opened only at `https://www.pathofexile.com/trade2/search/poe2/…`.
+- The only hosts contacted are `www.pathofexile.com` (HTTPS), under `/api/trade2/`: `search/poe2/{league}`, `fetch/{ids}?query={id}` and `data/leagues`. The browser is opened only at `https://www.pathofexile.com/trade2/search/poe2/…` and, since spec 0007, `…/trade2/exchange/poe2/…`. Since spec 0007 (part 3, ADR 0008) a second host is contacted, only while `Currency prices from poe.ninja` is switched on and only by a Price Check on a Currency-like Item: `poe.ninja` (HTTPS), at `/poe2/api/economy/exchange/current/overview`.
 - Requests are made by the Rust side (the Trade Site allows no cross-origin calls from a page), with a 15 s timeout and the User-Agent `ExilesFriend/<version> (contact: <public repository URL>)`. The contact is one constant in `trade.rs`; a build in which it is empty refuses every Trade Site request and the window says `Trade site requests are not set up in this build.` (see "Decisions").
 - **No login, ever**: no `POESESSID`, no account name, no cookies kept between requests. Features that need a login (travel to hideout, live search, weighted sums) are not part of Exiles Friend.
 - The league list is fetched when Settings opens with the Module on, and on `Refresh`; never by a timer.

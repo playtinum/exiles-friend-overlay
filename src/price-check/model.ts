@@ -67,7 +67,7 @@ function presetOf(found: TradeRows, item: ParsedItem, preset: Preset): PresetRes
   return { picks: presetPicks(found, preset, options(start)), ...start };
 }
 
-/** Currency, other stackable Items and gems: not in this version. */
+/** Stackable Items and gems have no search. Currency-like ones get their own view (`currency.ts`), the rest a notice. */
 export function isSupported(item: ParsedItem): boolean {
   return !item.gem && item.stackSize === undefined && !["Currency", "Gem"].includes(item.rarity);
 }

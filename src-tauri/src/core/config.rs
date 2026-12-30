@@ -74,6 +74,9 @@ pub struct PriceCheckConfig {
     pub first_ticks: &'static str,
     /// The same for Magic Items: `"base"`, `"keyStats"` or `"similar"`.
     pub first_ticks_magic: &'static str,
+    /// Prices of Currency-like Items are read from poe.ninja (spec 0007,
+    /// part 3; ADR 0008). Off until the owner switches it on.
+    pub currency_prices: bool,
 }
 
 /// The presets a Price Check can start with, as `config.json` names them.
@@ -122,7 +125,7 @@ impl PriceCheckConfig {
 
 impl Default for PriceCheckConfig {
     fn default() -> Self {
-        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10, position: PriceCheckPosition::Panel, first_ticks: "keyStats", first_ticks_magic: "base" }
+        PriceCheckConfig { enabled: false, hotkey: Some(Self::default_hotkey()), league: String::new(), listings: 10, position: PriceCheckPosition::Panel, first_ticks: "keyStats", first_ticks_magic: "base", currency_prices: false }
     }
 }
 
@@ -355,6 +358,9 @@ impl Config {
         }
         if let Some(preset) = ticks("firstTicksMagic", true) {
             config.price_check.first_ticks_magic = preset;
+        }
+        if let Some(on) = pc.and_then(|m| m.get("currencyPrices")).and_then(Value::as_bool) {
+            config.price_check.currency_prices = on;
         }
 
         let crafting = module("crafting");
@@ -718,6 +724,10 @@ mod tests {
         assert_eq!((c.first_ticks, c.first_ticks_magic), ("keyStats", "base"));
         let c = Config::parse(r#"{"modules":{"priceCheck":{"firstTicks":"similar","firstTicksMagic":"keyStats"}}}"#).unwrap().price_check;
         assert_eq!((c.first_ticks, c.first_ticks_magic), ("similar", "keyStats"));
+        // poe.ninja is asked only once it is switched on.
+        assert!(!c.currency_prices);
+        assert!(Config::parse(r#"{"modules":{"priceCheck":{"currencyPrices":true}}}"#).unwrap().price_check.currency_prices);
+        assert!(!Config::parse(r#"{"modules":{"priceCheck":{"currencyPrices":"yes"}}}"#).unwrap().price_check.currency_prices);
         // The base preset is for Magic Items only; anything unknown means the default.
         let c = Config::parse(r#"{"modules":{"priceCheck":{"firstTicks":"base","firstTicksMagic":"exact"}}}"#).unwrap().price_check;
         assert_eq!((c.first_ticks, c.first_ticks_magic), ("keyStats", "base"));

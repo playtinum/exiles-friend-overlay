@@ -19,6 +19,7 @@ mod overlay;
 mod persist;
 mod platform;
 mod price_check;
+mod prices;
 mod settings;
 mod siege_planner;
 mod trade;
@@ -89,6 +90,8 @@ fn main() {
             trade::trade_fetch,
             trade::trade_leagues,
             trade::open_trade_site,
+            trade::open_trade_exchange,
+            prices::currency_prices,
             price_check::get_price_check,
             price_check::report_price_check_size,
             price_check::focus_price_check,

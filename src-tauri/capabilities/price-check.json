@@ -1,6 +1,6 @@
 {
   "identifier": "price-check",
-  "description": "The Price Check window (spec 0004): listen to its events, search the Trade Site, fetch Listings, open a search in the browser, report its size, ask for the keyboard, hand its Item to the Crafting window, close itself and write to the log file.",
+  "description": "The Price Check window (spec 0004): listen to its events, search the Trade Site, fetch Listings, open a search or the exchange in the browser, ask poe.ninja for the prices of one currency category (spec 0007, ADR 0008), report its size, ask for the keyboard, hand its Item to the Crafting window, close itself and write to the log file.",
   "windows": ["price-check"],
   "permissions": [
     "core:event:allow-listen",
@@ -8,6 +8,8 @@
     "allow-trade-search",
     "allow-trade-fetch",
     "allow-open-trade-site",
+    "allow-open-trade-exchange",
+    "allow-currency-prices",
     "allow-get-price-check",
     "allow-report-price-check-size",
     "allow-focus-price-check",

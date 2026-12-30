@@ -20,6 +20,8 @@ fn main() {
             "trade_fetch",
             "trade_leagues",
             "open_trade_site",
+            "open_trade_exchange",
+            "currency_prices",
             "get_price_check",
             "report_price_check_size",
             "focus_price_check",

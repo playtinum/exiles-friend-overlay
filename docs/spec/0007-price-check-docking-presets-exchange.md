@@ -1,6 +1,6 @@
 # Spec 0007: Price Check beside the game panel, a `Key stats` preset, and currency with its Price Group
 
-Status: parts 1 and 2 implemented (the owner confirmed part 1 in the game on 2026-12-28); part 3 planned anew on 2026-12-30 with poe.ninja as the price source ([ADR 0008](../adr/0008-poe-ninja-for-currency-prices.md)) after the Currency Exchange spike; not built, its decisions 8 to 12 are open
+Status: parts 1 and 2 implemented (the owner confirmed part 1 in the game on 2026-12-28); part 3 built on 2026-12-30 with poe.ninja as the Price Source ([ADR 0008](../adr/0008-poe-ninja-for-currency-prices.md)) after the Currency Exchange spike; to be checked by the owner in the game
 Context: read [GLOSSARY.md](../../GLOSSARY.md), [spec 0004](0004-price-check-module.md) (the Price Check this spec changes) and [ADR 0004](../adr/0004-item-text-and-trade-site-for-the-price-check.md) first. Everything of spec 0004 that is not named here stays as it is: one item copy per key press, no login, the Trade Site as the only host, the window technique. The other Modules are untouched.
 
 ## Goal
@@ -120,9 +120,9 @@ Offers and sellers of the Trade Site's exchange, gems, waystones, price charts, 
 
 - Payload of `price-check://item` and `get_price_check()` gains `position: "panel" | "cursor"` (how the window was placed: the page fills the height or fits its content), `firstTicks` and `firstTicksMagic`.
 - `report_price_check_size` is ignored while the window is in a Panel Slot.
-- New command for the page: `currency_prices({ league, category })` → `{ league, category, fetchedAt, prices: [{ name, exalted, change7d? }], divine }` (one divine orb in exalted orbs), from memory when younger than 30 minutes; errors as text. Added to the `price-check` capability. The payload gains `currencyPrices: boolean`.
+- New command for the page: `currency_prices({ league, category })` → `{ league, category, fetchedAt, prices: [{ name, exalted, change7d? }], divine }` (one divine orb in exalted orbs), from memory when younger than 30 minutes; errors as text. Added to the `price-check` capability, as is `open_trade_exchange({ league, id })`, which opens the Trade Site's exchange page for one Item in the browser. `fetchedAt` is in milliseconds since 1970 and `cached` says whether the answer came from memory. The payload gains `currencyPrices: boolean`.
 - `set_price_check` accepts `position`, `firstTicks`, `firstTicksMagic` and `currencyPrices`.
-- Browser mocks: `price-check.html?mock=docked` (full height), `rare` (now `Key stats`), `similar`, `key-stats-boots`, `key-stats-weapon`, `magic-base`, `magic-key-stats`, `currency`, `currency-stack`, `currency-loading`, `currency-off`, `currency-unlisted`, `currency-failed`; `settings.html?mock=price-check-on` shows the two new settings.
+- Browser mocks: `price-check.html?mock=docked` (full height), `rare` (now `Key stats`), `similar`, `key-stats-boots`, `key-stats-weapon`, `magic-base`, `magic-key-stats`, `currency`, `currency-stack`, `currency-large`, `currency-loading`, `currency-off`, `currency-unlisted`, `currency-failed`; `settings.html?mock=price-check-on` shows the two new settings.
 
 ## Acceptance criteria
 
@@ -139,10 +139,10 @@ Offers and sellers of the Trade Site's exchange, gems, waystones, price charts, 
 2. (Done.) Placement in `price_check.rs` (pure function with tests, as `placement` today), the setting, the page's full-height layout, mock `docked`.
 3. (Done: `presets.ts` with tests on the fixtures, mocks checked in the browser; `Base item` added on the owner's request.) `Key stats`: first a table of every rule against the rows the vendored logic gives for the fixtures (which rules have a row, which are dropped), then `key-stats.ts` with tests, the button, the setting, mocks.
 4. (Done, 2026-12-30: the exchange cannot carry part 3; findings at the end.) **Spike, Currency Exchange**.
-5. `currency_prices` in Rust (`prices.rs`: request, reading, 30-minute memory, log, tests against a saved answer and a local server), the setting with its notice.
-6. The page: category table with its test, the currency view, the Price Group with decision 4's cut, mocks.
+5. (Done.) `currency_prices` in Rust (`prices.rs`: request, reading, 30-minute memory, log, tests against a saved answer and a local server), the setting with its notice.
+6. (Done; the categories come from the vendored catalogue's own poe.ninja categories, with the table as the fall-back.) The page: category table with its test, the currency view, the Price Group with decision 4's cut, mocks.
 7. The owner checks it in the game: a bone, a stack of orbs, an essence, an Item without a price.
-8. README, GLOSSARY, `NOTICE.md` (EE2 named as the origin of the placement constant and the `Key stats` rules; LazyPoe2's `prices.ts` as the pattern), spec 0004's network list, ADR 0008 accepted.
+8. (Done.) README, GLOSSARY, `NOTICE.md` (EE2 named as the origin of the placement constant and the `Key stats` rules; LazyPoe2's `prices.ts` as the pattern), spec 0004's network list, ADR 0008 accepted.
 
 Parts 1 and 2 do not depend on part 3 and can be released first.
 
@@ -158,7 +158,7 @@ Taken by the owner on 2026-12-28, each as recommended with the draft:
 6. **Corrupted and mirrored filters set by `Key stats`** (`no` for an Item that is neither): recommended, an uncorrupted Item should not be priced against corrupted ones; the chips show it and one click changes it.
 7. **Magic Items start with `Base item`, built after EE2's base search, with its own setting** (asked for by the owner on 2026-12-28 after trying part 1): a Magic Item is usually worth its base, not its two Modifiers.
 
-Open, with the plan of 2026-12-30 (the owner chose poe.ninja over the exchange and over dropping part 3 that day):
+Taken by the owner on 2026-12-30, each as recommended (the owner chose poe.ninja over the exchange and over dropping part 3 that day):
 
 8. **Its own switch, off at first**: recommended. A second host is a new thing the owner of an installation agrees to, as with the Module itself; the alternative is to switch it on together with the Price Check.
 9. **One category per check, kept 30 minutes**: recommended over loading all fifteen categories at once; a request follows a key press and asks for what is looked at.

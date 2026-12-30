@@ -9,6 +9,7 @@
 // window was hidden. The page reports its height, asks for the keyboard when
 // a number field is clicked, and asks to be closed.
 import { tauri, tauriApi, type Api, type CheckPayload } from "./api";
+import { GROUP_NAMES, agoText, changeText, currencyItem, exchangeId, priceGroup, priceText, type CurrencyItem, type CurrencyPrices } from "./currency";
 import { MOCKS, mockApi } from "./mocks";
 import {
   ITEM_STATES,
@@ -74,6 +75,110 @@ function mount(root: HTMLElement, api: Api): void {
   root.append(panel);
 
   const search = new PriceSearch(api, () => renderResults());
+
+  // --- A Currency-like Item (spec 0007, part 3): prices from poe.ninja, no search ----------------
+  /** The copied Item, the name looked at (a click in the group changes it) and what poe.ninja said. */
+  let currency: { item: CurrencyItem; name: string; prices?: CurrencyPrices; error?: string; loading: boolean } | null = null;
+
+  function loadCurrency(): void {
+    const c = currency;
+    const p = payload;
+    if (!c || !p?.currencyPrices || !p.league.trim()) return;
+    c.loading = true;
+    c.error = undefined;
+    renderCurrency();
+    api.currencyPrices(p.league, c.item.category).then(
+      (prices) => {
+        if (currency !== c) return;
+        c.loading = false;
+        c.prices = prices;
+        api.log(`price check: ${prices.prices.length} prices of ${prices.category}${prices.cached ? " from memory" : ""}, ${c.name} ${prices.prices.some((x) => x.name === c.name) ? "listed" : "not listed"}`);
+        renderCurrency();
+      },
+      (e) => {
+        if (currency !== c) return;
+        c.loading = false;
+        c.error = String(e);
+        api.log(`price check: currency prices failed: ${c.error}`);
+        renderCurrency();
+      },
+    );
+  }
+
+  function renderCurrency(): void {
+    const c = currency;
+    if (!c || !payload) return;
+    renderHead();
+    filtersBox.replaceChildren();
+    actionsBox.replaceChildren();
+    resultsBox.replaceChildren();
+    rowsBox.replaceChildren();
+    const box = el("div", "currency");
+    rowsBox.append(box);
+    if (!payload.currencyPrices) return void box.append(el("div", "notice", "Currency prices come from poe.ninja and are switched off: Settings → Price Check."));
+    if (!payload.league.trim()) return void box.append(el("div", "notice", NOTICES["no-league"]));
+    if (c.loading) return void box.append(el("div", "notice", "Loading prices…", { role: "status" }));
+    if (c.error || !c.prices) {
+      box.append(el("div", "notice error", c.error ?? "poe.ninja did not answer.", { role: "alert" }));
+      const again = el("button", undefined, "Try again", { type: "button" });
+      again.addEventListener("click", loadCurrency);
+      box.append(again);
+      return;
+    }
+    const { prices, divine, fetchedAt } = c.prices;
+    const mine = prices.find((x) => x.name === c.name);
+    const stack = c.name === c.item.name ? c.item.stack : 1;
+    const own = el("div", "own");
+    if (!mine) own.append(el("div", "notice", "No price for this item on poe.ninja."));
+    else {
+      const one = priceText(mine.exalted, divine);
+      const line = el("div", "own-price");
+      line.append(el("span", "amount", one.main));
+      if (one.small) line.append(el("span", "muted", one.small));
+      line.append(el("span", "muted", "for one"));
+      if (mine.change7d !== undefined) line.append(el("span", `change ${mine.change7d > 0.5 ? "up" : mine.change7d < -0.5 ? "down" : ""}`, `${changeText(mine.change7d)} in 7 days`));
+      own.append(line);
+      if (stack > 1) {
+        const all = priceText(mine.exalted * stack, divine);
+        const whole = el("div", "own-stack");
+        whole.append(el("span", "muted", `Stack of ${stack}:`), el("span", "amount", all.main));
+        if (all.small) whole.append(el("span", "muted", all.small));
+        own.append(whole);
+      }
+    }
+    box.append(own);
+
+    const group = priceGroup(prices, c.name);
+    if (group.length) {
+      box.append(el("h3", undefined, group.length < prices.length ? `Same group: ${group.length} of ${prices.length} ${GROUP_NAMES[c.item.category] ?? c.item.category}` : "Same group"));
+      const list = el("div", "group");
+      for (const g of group) {
+        const on = g.name === c.name;
+        const row = el("button", on ? "group-row on" : "group-row", undefined, { type: "button", "aria-current": on ? "true" : false });
+        const text = priceText(g.exalted, divine);
+        row.append(el("span", "group-name", g.name));
+        if (g.change7d !== undefined) row.append(el("span", `change ${g.change7d > 0.5 ? "up" : g.change7d < -0.5 ? "down" : ""}`, changeText(g.change7d)));
+        row.append(el("span", "amount", text.main));
+        row.addEventListener("click", () => {
+          c.name = g.name;
+          api.log(`price check: ${g.name} chosen in its group`);
+          renderCurrency();
+        });
+        list.append(row);
+      }
+      box.append(list);
+    }
+
+    const foot = el("div", "foot");
+    foot.append(el("span", "muted", `Prices: poe.ninja, ${agoText(fetchedAt, Date.now())}`));
+    const id = exchangeId(c.name);
+    if (id) {
+      const site = el("button", undefined, "Trade site ↗", { type: "button", title: "Open the exchange for this item on pathofexile.com" });
+      site.addEventListener("click", () => void api.openTradeExchange(payload!.league, id).catch((e) => api.log(`price check: exchange link failed: ${e}`)));
+      foot.append(site);
+    }
+    box.append(foot);
+  }
   let countdown: number | undefined;
 
   const canSearch = () => !!check && !refusal(check) && !!payload?.league.trim();
@@ -86,10 +191,20 @@ function mount(root: HTMLElement, api: Api): void {
     if (!next) return;
     payload = p;
     check = next;
+    const asCurrency = currencyItem(next.item);
+    currency = asCurrency ? { item: asCurrency, name: asCurrency.name, loading: false } : null;
     expanded.clear();
     panel.className = `panel rarity-${RARITY_CLASS[next.item.rarity] ?? "normal"}`;
     // In the Panel Slot the window is as tall as the game and the panel fills it.
     document.documentElement.classList.toggle("docked", p.position === "panel");
+    if (currency) {
+      search.clear();
+      api.log(`price check: currency ${currency.name} (${currency.item.category}), stack of ${currency.item.stack}, poe.ninja ${p.currencyPrices ? "on" : "off"}`);
+      renderCurrency();
+      loadCurrency();
+      body.scrollTop = 0;
+      return;
+    }
     renderHead();
     renderRows();
     renderFilters();
@@ -102,13 +217,16 @@ function mount(root: HTMLElement, api: Api): void {
   function renderHead(): void {
     const item = check!.item;
     const title = el("div", "title");
-    if (item.name) title.append(el("div", "name", item.name));
-    title.append(el("div", item.name ? "base" : "name", item.baseType));
-    const meta = [item.itemLevel ? `Item level ${item.itemLevel}` : "", item.corrupted ? "Corrupted" : "", payload?.league ?? ""].filter(Boolean).join(" · ");
+    if (currency) title.append(el("div", "name", currency.name));
+    else {
+      if (item.name) title.append(el("div", "name", item.name));
+      title.append(el("div", item.name ? "base" : "name", item.baseType));
+    }
+    const meta = currency ? [GROUP_NAMES[currency.item.category] ?? currency.item.category, payload?.league ?? ""].filter(Boolean).join(" · ") : [item.itemLevel ? `Item level ${item.itemLevel}` : "", item.corrupted ? "Corrupted" : "", payload?.league ?? ""].filter(Boolean).join(" · ");
     if (meta) title.append(el("div", "meta", meta));
     const close = el("button", "close", "×", { type: "button", title: "Close (Esc)", "aria-label": "Close" });
     close.addEventListener("click", () => api.close());
-    if (payload?.crafting) {
+    if (payload?.crafting && !currency) {
       const craft = el("button", "craft", "Craft", { type: "button", title: "Open this item in the Crafting window" });
       craft.addEventListener("click", () => {
         api.log("price check: craft button clicked");
@@ -285,7 +403,7 @@ function mount(root: HTMLElement, api: Api): void {
   function renderResults(): void {
     window.clearTimeout(countdown);
     resultsBox.replaceChildren();
-    if (!check) return;
+    if (!check || currency) return;
     const go = actionsBox.querySelector<HTMLButtonElement>("#search");
     const site = actionsBox.querySelector<HTMLButtonElement>("#site");
     const ticked = actionsBox.querySelector<HTMLElement>(".ticked");
