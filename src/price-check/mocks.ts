@@ -45,6 +45,20 @@ function mockPrices(league: string, category: string): CurrencyPrices {
 
 const check = (itemText: string, league = "Standard", listings: 10 | 20 = 10): CheckPayload => ({ itemText, league, listings });
 
+/** A Magic amulet with Spirit, which is searched under two stat ids. */
+const AMULET = `Item Class: Amulets
+Rarity: Magic
+Countess' Stellar Amulet
+--------
+Item Level: 82
+--------
+{ Implicit Modifier — Attribute }
++7(5-7) to all Attributes (implicit)
+--------
+{ Prefix Modifier "Countess'" (Tier: 1) }
++50(47-50) to Spirit
+`;
+
 export const MOCKS: Record<string, Mock> = {
   rare: { payload: check(gloves), search: { total: 143 } },
   "rare-craft": { payload: { ...check(gloves), crafting: true }, search: { total: 143 } },
@@ -71,6 +85,7 @@ export const MOCKS: Record<string, Mock> = {
   "currency-unlisted": { payload: { ...check(stackOf("Preserved Vertebrae", 2)), currencyPrices: true }, search: { total: 0 } },
   "currency-failed": { payload: { ...check(stackOf("Gnawed Jawbone", 1)), currencyPrices: true }, search: { total: 0 }, prices: { fail: "poe.ninja did not answer." } },
   error: { payload: check(gloves, "Old League"), search: { fail: "The trade site answered 400: Unknown league" } },
+  "too-complex": { payload: { ...check(AMULET), firstTicksMagic: "base" }, search: { fail: "The trade site answered 400: Query is too complex. Please reduce the amount of filters used. Logging in will increase this limit." } },
   "not-set-up": { payload: check(gloves), search: { fail: "Trade site requests are not set up in this build." } },
   tall: { payload: check(crossbow, "Standard", 20), search: { total: 412 } },
 };

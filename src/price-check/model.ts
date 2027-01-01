@@ -20,7 +20,7 @@ import {
   type TradeRows,
 } from "../../vendor/lazypoe2/src/item/trade";
 import { modData, readItem, type ParsedItem } from "../item/item-data";
-import { baseItem, emptySlotsRow, keyStats, startFilters, usefulItemLevel, type Preset, type PresetResult } from "./presets";
+import { baseItem, EMPTY_SLOTS_KEY, emptySlotsRow, keyStats, startFilters, usefulItemLevel, type Preset, type PresetResult } from "./presets";
 
 export { ITEM_STATES, usefulItemLevel };
 export type { ItemStates, Picks, Preset, SearchRarity, StateChoice, TradeRow };
@@ -165,6 +165,31 @@ export function setBound(check: Check, r: TradeRow, bound: "min" | "max", raw: s
 }
 
 export const tickedCount = (check: Check) => check.found.rows.filter((r) => check.picks[r.key]?.checked).length;
+
+/** The Trade Site's answer to a search with more filters than it allows without a login. */
+export const isTooComplex = (message: string) => /query is too complex/i.test(message);
+
+/** What can go from a search the Trade Site found too complex, the least important first. */
+function lighterStep(check: Check): { label: string; apply: () => void } | null {
+  const side = (["sanctified", "fractured_item"] as const).filter((id) => check.states[id] !== "any");
+  if (side.length) {
+    const names = side.map((id) => ITEM_STATES.find((s) => s.id === id)?.label ?? id);
+    return { label: names.join(" and "), apply: () => (check.states = { ...check.states, ...Object.fromEntries(side.map((id) => [id, "any"])) }) };
+  }
+  const on = check.found.rows.filter((r) => check.picks[r.key]?.checked);
+  // The last row left is the search itself.
+  if (on.length < 2) return null;
+  const row = on.find((r) => r.key === EMPTY_SLOTS_KEY) ?? on.filter((r) => r.target.kind === "stat" && r.target.alts).pop() ?? on[on.length - 1];
+  return { label: rowLabel(row), apply: () => toggle(check, row) };
+}
+
+/** The name of what [`makeLighter`] would drop; undefined: nothing is left to drop. */
+export const lighterLabel = (check: Check): string | undefined => lighterStep(check)?.label;
+
+/** Drops one filter or row from the search. */
+export function makeLighter(check: Check): void {
+  lighterStep(check)?.apply();
+}
 
 /** The Trade Site search as ticked now. */
 export function queryOf(check: Check): object {

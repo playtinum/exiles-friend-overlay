@@ -93,6 +93,20 @@ function untouched(item: ParsedItem): ItemStates {
   return { ...startStates(), corrupted: item.corrupted ? "any" : "false", mirrored: item.mirrored ? "any" : "false" };
 }
 
+/**
+ * The Trade Site refuses a search it finds too complex ("Logging in will
+ * increase this limit", and this app never logs in). It does not say what
+ * counts how much. Seen on 2026-12-30: the empty slots, a row searched under
+ * two stat ids and two more rows were refused next to all filters of
+ * `Base item`, and accepted without the empty slots. From that size on
+ * `Base item` leaves the two least important filters out.
+ */
+function tooComplex(found: TradeRows, picks: Picks): boolean {
+  const rows = found.rows.filter((r) => picks[r.key]?.checked);
+  const either = rows.filter((r) => r.target.kind === "stat" && r.target.alts).length;
+  return rows.some((r) => r.key === EMPTY_SLOTS_KEY) && either > 0 && rows.length - either - 1 >= 2;
+}
+
 /** Every row unticked, each with its minimum at a share of the Item's value. */
 const unticked = (found: TradeRows, percent: number): Picks => presetPicks(found, "base", { ...DEFAULT_TRADE_OPTIONS, minPercent: percent });
 
@@ -164,11 +178,12 @@ export function baseItem(found: TradeRows, item: ParsedItem): PresetResult {
       if (!fractured) tick(picks, r);
     } else if (r.group === "enchant" || r.group === "skill" || r.key === EMPTY_SLOTS_KEY) tick(picks, r);
   }
+  const light = tooComplex(found, picks);
   return {
     picks,
     sameBase: true,
     rarity: item.rarity === "Magic" ? "magic" : "any",
-    states: { ...untouched(item), sanctified: item.sanctified ? "any" : "false", fractured_item: fractured ? "any" : "false" },
+    states: { ...untouched(item), sanctified: item.sanctified || light ? "any" : "false", fractured_item: fractured || light ? "any" : "false" },
     minItemLevel: usefulItemLevel(item),
   };
 }

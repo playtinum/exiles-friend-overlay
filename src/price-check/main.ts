@@ -17,6 +17,9 @@ import {
   applyPreset,
   bounds,
   groupsOf,
+  isTooComplex,
+  lighterLabel,
+  makeLighter,
   newCheck,
   priceLabel,
   queryOf,
@@ -399,6 +402,22 @@ function mount(root: HTMLElement, api: Api): void {
     renderResults();
   }
 
+  /** Too many filters for a search without login: one click drops the least important one and searches again. */
+  function renderTooComplex(c: Check): void {
+    resultsBox.append(el("div", "notice error", "Too many filters for the trade site. Untick a row, or set a filter to any.", { role: "alert" }));
+    const label = lighterLabel(c);
+    if (!label) return;
+    const again = el("button", undefined, `Search without ${label}`, { type: "button", id: "lighter" });
+    again.addEventListener("click", () => {
+      api.log(`price check: too complex, searching without ${label}`);
+      makeLighter(c);
+      renderRows();
+      renderFilters();
+      runSearch();
+    });
+    resultsBox.append(again);
+  }
+
   /** The Listings and the notices in their place; also keeps the buttons in step. */
   function renderResults(): void {
     window.clearTimeout(countdown);
@@ -417,7 +436,8 @@ function mount(root: HTMLElement, api: Api): void {
     else if (wait > 0) {
       resultsBox.append(el("div", "notice warn", `Trade site limit reached: wait ${wait} s.`, { role: "status" }));
       countdown = window.setTimeout(renderResults, 1000);
-    } else if (search.notice.kind === "error") resultsBox.append(el("div", "notice error", search.notice.message, { role: "alert" }));
+    } else if (search.notice.kind === "error" && isTooComplex(search.notice.message)) renderTooComplex(check);
+    else if (search.notice.kind === "error") resultsBox.append(el("div", "notice error", search.notice.message, { role: "alert" }));
     if (lastError) {
       resultsBox.append(el("div", "notice error", lastError, { role: "alert" }));
       lastError = "";

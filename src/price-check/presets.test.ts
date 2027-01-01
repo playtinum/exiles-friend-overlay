@@ -6,7 +6,7 @@ import crossbow from "../../vendor/lazypoe2/src/item/fixtures/rare-crossbow.txt?
 import gloves from "../../vendor/lazypoe2/src/item/fixtures/rare-gloves.txt?raw";
 import flask from "../../vendor/lazypoe2/src/item/fixtures/normal-flask.txt?raw";
 import helmet from "../../vendor/lazypoe2/src/item/fixtures/unique-helmet.txt?raw";
-import { applyPreset, newCheck, queryOf, type Check, type FirstTicks } from "./model";
+import { applyPreset, isTooComplex, lighterLabel, makeLighter, newCheck, queryOf, toggle, type Check, type FirstTicks } from "./model";
 
 const FIRST: FirstTicks = { rare: "keyStats", magic: "base" };
 const ticked = (c: Check) => c.found.rows.filter((r) => c.picks[r.key]?.checked).map((r) => r.key);
@@ -106,6 +106,63 @@ describe("Base item", () => {
     expect(JSON.stringify(queryOf(c))).toContain('{"id":"pseudo.pseudo_number_of_empty_suffix_mods","value":{"min":1}');
     // A unique has no slots to fill.
     expect(newCheck(helmet, FIRST)!.found.rows.some((r) => r.key === "empty-slots")).toBe(false);
+  });
+
+  /** As the amulet whose search the Trade Site refused on 2026-12-30: two empty prefixes, Spirit under two stat ids. */
+  const amulet = (suffix: string) => `Item Class: Amulets
+Rarity: Rare
+Rift Noose
+Stellar Amulet
+--------
+Item Level: 82
+--------
+{ Implicit Modifier — Attribute }
++7(5-7) to all Attributes (implicit)
+--------
+{ Prefix Modifier "Countess'" (Tier: 1) }
++48(47-50) to Spirit
+${suffix}{ Suffix Modifier "of the Newt" (Tier: 8) — Life }
+2(1-2) Life Regeneration per second
+`;
+  const CRITICAL = '{ Suffix Modifier "of Ferocity" (Tier: 2) — Damage, Critical }\n34(30-34)% increased Critical Damage Bonus\n';
+
+  it("leaves two filters out when the search would be too complex for the Trade Site", () => {
+    const c = newCheck(amulet(CRITICAL), FIRST)!;
+    applyPreset(c, "base");
+    // The rows the Trade Site refused, all still searched.
+    expect(ticked(c)).toHaveLength(4);
+    const query = JSON.stringify(queryOf(c));
+    expect(query).toContain("pseudo_number_of_empty");
+    expect(query).toContain('"type":"count"');
+    expect(c.states).toEqual({ corrupted: "false", mirrored: "false", sanctified: "any", fractured_item: "any" });
+    // One row less was accepted: the filters stay.
+    const smaller = newCheck(amulet(""), FIRST)!;
+    applyPreset(smaller, "base");
+    expect(ticked(smaller)).toHaveLength(3);
+    expect(smaller.states.fractured_item).toBe("false");
+  });
+
+  it("makes a refused search lighter, one step a click, and keeps the last row", () => {
+    expect(isTooComplex("The trade site answered 400: Query is too complex. Please reduce the amount of filters used.")).toBe(true);
+    expect(isTooComplex("The trade site answered 400: Unknown league")).toBe(false);
+    const c = newCheck(amulet(""), FIRST)!;
+    applyPreset(c, "base");
+    const dropped: string[] = [];
+    for (let label = lighterLabel(c); label; label = lighterLabel(c)) {
+      dropped.push(label);
+      makeLighter(c);
+      expect(dropped.length).toBeLessThan(10);
+    }
+    expect(dropped).toHaveLength(3);
+    expect(dropped[0]).toMatch(/Sanctified and Fractured/i);
+    expect(dropped[1]).toMatch(/^Empty /);
+    expect(dropped[2]).toMatch(/Spirit/);
+    expect(ticked(c)).toHaveLength(1);
+    // Nothing left to drop: no step, no change.
+    makeLighter(c);
+    expect(ticked(c)).toHaveLength(1);
+    toggle(c, c.found.rows.find((r) => r.key === "empty-slots")!);
+    expect(lighterLabel(c)).toMatch(/^Empty /);
   });
 
   it("leaves a unique to LazyPoe2's base preset", () => {
