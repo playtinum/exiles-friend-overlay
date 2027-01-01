@@ -402,11 +402,21 @@ function mount(root: HTMLElement, api: Api): void {
     renderResults();
   }
 
-  /** Too many filters for a search without login: one click drops the least important one and searches again. */
+  /** Too many filters for a search without login: one click drops the least
+   *  important one and searches again, another opens the search in the browser, where the user may be logged in. */
   function renderTooComplex(c: Check): void {
     resultsBox.append(el("div", "notice error", "Too many filters for the trade site. Untick a row, or set a filter to any.", { role: "alert" }));
+    // Only the ticked rows, unlike `Trade site ↗`: the site may count switched-off ones too.
+    const open = el("button", undefined, "Open on trade site (log in there for more filters)", { type: "button", id: "too-complex-site", title: "Open this search on pathofexile.com in your browser" });
+    open.addEventListener("click", () => {
+      api.log("price check: too complex, opening the search on the trade site");
+      if (payload) void api.openTradeSite(payload.league, queryOf(c)).catch((e) => showError(String(e)));
+    });
     const label = lighterLabel(c);
-    if (!label) return;
+    if (!label) {
+      resultsBox.append(open);
+      return;
+    }
     const again = el("button", undefined, `Search without ${label}`, { type: "button", id: "lighter" });
     again.addEventListener("click", () => {
       api.log(`price check: too complex, searching without ${label}`);
@@ -415,7 +425,7 @@ function mount(root: HTMLElement, api: Api): void {
       renderFilters();
       runSearch();
     });
-    resultsBox.append(again);
+    resultsBox.append(again, open);
   }
 
   /** The Listings and the notices in their place; also keeps the buttons in step. */
